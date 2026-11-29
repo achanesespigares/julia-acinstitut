@@ -59,7 +59,13 @@ project:
         - file: capitulos/27-proyecto-derivadas.md
 site:
   template: book-theme
+  # Vuelta al hub (regla hub ↔ satélites de antonychanes.com), como en el libro de Python.
+  nav:
+    - title: antonychanes.com
+      url: https://antonychanes.com
   options:
+    # La vuelta al hub se abre en la misma pestaña (sin icono de enlace externo).
+    internal_domains: antonychanes.com
     logo_text: ac | institut · Julia
     style: estilo/ac-institut.css
     folders: true

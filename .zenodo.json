@@ -6,5 +6,5 @@
   "license": "cc-by-nc-sa-4.0",
   "language": "spa",
   "keywords": ["Julia", "programación", "cálculo científico", "educación", "visualización de código", "Jupyter Book"],
-  "related_identifiers": [{ "identifier": "https://achanesespigares.github.io/julia-acinstitut/", "relation": "isDocumentedBy", "resource_type": "publication-book" }]
+  "related_identifiers": [{ "identifier": "https://julia.antonychanes.com/", "relation": "isDocumentedBy", "resource_type": "publication-book" }]
 }

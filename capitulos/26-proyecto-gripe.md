@@ -44,7 +44,7 @@ Y se avanza en cinco pasos: **mirar** los datos (capítulos 2 y 6), escribir **e
 El modelo tiene dos números que no conocemos, β y γ, y los datos son catorce. Si dos números bastan para seguir catorce datos, el modelo ha capturado algo de verdad sobre la gripe. Y donde no los siga, también nos estará diciendo algo: qué le falta.
 :::
 
-La carpeta entera se puede descargar: [gripe.zip](https://achanesespigares.github.io/julia-acinstitut/datos/proyectos/gripe.zip). Para repetir el proyecto basta con abrir Julia en ella y escribir `julia --project=. analisis.jl`.
+La carpeta entera se puede descargar: [gripe.zip](https://julia.antonychanes.com/datos/proyectos/gripe.zip). Para repetir el proyecto basta con abrir Julia en ella y escribir `julia --project=. analisis.jl`.
 
 ## Construcción
 
