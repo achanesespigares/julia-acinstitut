@@ -78,4 +78,4 @@ sabe, se añade al intérprete y a `lab/pruebas/` hasta que la conformidad vuelv
 
 ## Licencia
 
-Antonio Chanes Espigares · CC BY-NC-SA 4.0
+Antonio Chanes Espigares · [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es). Además, los programas de ejemplo del libro y del laboratorio pueden copiarse, modificarse y compartirse libremente para aprender o enseñar.

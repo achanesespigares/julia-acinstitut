@@ -32,3 +32,7 @@ El libro está completo: cinco partes y dos proyectos. Puedes leer [Julia como c
 | IV · Julia por dentro | **El sistema de tipos** · **Despacho múltiple** · **Rendimiento** · **Metaprogramación** · **Memoria: copias y vistas** |
 | V · Trabajar como profesional | **Errores y pruebas** · **Entornos y paquetes** · **Cuadernos reactivos con Pluto** · **Paralelismo** |
 | Proyectos | **La gripe del internado** · **Un derivador para el aula** |
+
+:::{note} Licencia
+Texto, diagramas, diseño y laboratorio: [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es) © Antonio Chanes Espigares. Además, los programas de ejemplo del libro y del laboratorio pueden copiarse, modificarse y compartirse libremente para aprender o enseñar.
+:::

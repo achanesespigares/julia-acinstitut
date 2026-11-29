@@ -8,7 +8,7 @@
     "start": "myst start",
     "conformidad": "node herramientas/conformidad.mjs"
   },
-  "license": "CC-BY-NC-SA-4.0",
+  "license": "CC-BY-NC-ND-4.0",
   "dependencies": {
     "mystmd": "1.12.0"
   },

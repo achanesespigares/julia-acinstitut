@@ -7,7 +7,7 @@ project:
   subtitle: cómo piensa tu código
   authors:
     - name: Antonio Chanes Espigares
-  license: CC-BY-NC-SA-4.0
+  license: CC-BY-NC-ND-4.0
   github: https://github.com/achanesespigares/julia-acinstitut
   exclude:
     - herramientas/**
