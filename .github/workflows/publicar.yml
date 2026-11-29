@@ -22,8 +22,8 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     env:
-      # Si publicas en un dominio propio (p. ej. julia.acinstitut.com), borra esta línea
-      BASE_URL: /${{ github.event.repository.name }}
+      # La web vive en la raíz de julia.antonychanes.com (dominio propio), así que no hay BASE_URL.
+      # (En github.io sin dominio propio sería BASE_URL: /julia-acinstitut.)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

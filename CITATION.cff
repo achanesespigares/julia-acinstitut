@@ -6,6 +6,6 @@ authors:
   - family-names: "Chanes Espigares"
     given-names: "Antonio"
 license: CC-BY-NC-SA-4.0
-url: "https://achanesespigares.github.io/julia-acinstitut/"
+url: "https://julia.antonychanes.com/"
 repository-code: "https://github.com/achanesespigares/julia-acinstitut"
 keywords: ["Julia", "programación", "cálculo científico", "educación", "visualización de código", "Jupyter Book"]
