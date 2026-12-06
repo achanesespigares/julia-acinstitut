@@ -22,9 +22,9 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     env:
-      # Provisional: mientras julia.antonychanes.com no esté configurado (DNS y Settings → Pages),
-      # la web sigue en github.io bajo /julia-acinstitut. Con el dominio listo, se borra esta línea.
-      BASE_URL: /${{ github.event.repository.name }}
+      # La web vive en la raíz de julia.antonychanes.com (dominio propio en Settings → Pages),
+      # así que no hay BASE_URL. (En github.io sin dominio propio sería BASE_URL=/julia-acinstitut.)
+      SITIO: https://julia.antonychanes.com
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
