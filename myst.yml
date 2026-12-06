@@ -66,6 +66,10 @@ site:
   options:
     # La vuelta al hub se abre en la misma pestaña (sin icono de enlace externo).
     internal_domains: antonychanes.com
-    logo_text: ac | institut · Julia
+    # Logo de AC Institut (marca 0.4.0, copia de ac-institut/marca/svg; no se redibuja), como en el libro de Python
+    logo: estilo/acinstitut-linea.svg
+    logo_dark: estilo/acinstitut-linea-blanco.svg
+    logo_text: Julia
+    favicon: estilo/favicon.ico
     style: estilo/ac-institut.css
     folders: true
