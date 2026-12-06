@@ -60,3 +60,13 @@ html.dark .myst-top-nav-item a[href*="antonychanes"]::before, html.dark .myst-pr
   .myst-top-nav-item a[href*="antonychanes"]{ font-size:0; }
   .myst-top-nav-item a[href*="antonychanes"]::before{ margin-right:0; }
 }
+
+/* Móvil: la barra de arriba (logo, nombre del libro, vuelta al hub, buscar y tema) no cabía en 390 px
+   y empujaba la página hacia un lado. En pantallas estrechas, el logo más bajo y menos margen. */
+@media (max-width: 479px){
+  .myst-home-link{ margin-left:.5rem; }
+  .myst-home-link-logo{ margin-right:.4rem; }
+  .myst-home-link-logo img{ height:1.45rem; width:auto; }
+  .myst-home-link > span{ font-size:1rem; }
+  .myst-top-nav-bar .myst-theme-button{ margin-left:.35rem; }
+}
