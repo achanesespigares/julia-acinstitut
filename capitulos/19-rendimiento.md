@@ -226,6 +226,80 @@ Dos tercios de la primera vez fueron compilar. Por eso una medida que importe nu
 **Y en el laboratorio.** Las cinco construcciones funcionan en el laboratorio, con los mismos pasos que en Julia. Lo que no hace es medir: `@time`, `@btime`, `@allocated` o `@code_warntype` dependen del ordenador y de cómo compila Julia por dentro, y el laboratorio te dice que los pruebes en la nube o en tu ordenador. El intérprete del laboratorio no compila nada: va línea a línea, y por eso no tiene sentido cronometrarlo.
 ::::
 
+(llamar-a-c)=
+### 7 · Llamar a C en una línea
+
+En Python y en R, el consejo para ir deprisa es llamar a funciones escritas en C (lo verás en la caja de abajo). Julia también puede llamarlas, y sin nada en medio: una función de una biblioteca de C se usa en una sola línea, con la macro `@ccall`.
+
+:::{tip} Predice
+Una biblioteca de C guarda el código de cada función y su nombre, pero no los tipos que recibe. Si escribes mal el tipo de un argumento, ¿quién crees que se da cuenta?
+:::
+
+```julia
+julia> @ccall strlen("hola"::Cstring)::Csize_t
+0x0000000000000004
+
+julia> @ccall abs(-5::Cint)::Cint
+5
+
+julia> @ccall "libm.so.6".cos(1.0::Cdouble)::Cdouble
+0.5403023058681398
+```
+
+La llamada se escribe como la declaración de la función en C: el nombre, cada argumento con `::` y su tipo de C, y detrás del paréntesis el tipo que devuelve. `strlen` y `abs` están en la biblioteca básica de C, que Julia ya tiene cargada, y no hace falta decir dónde. `cos` está en la biblioteca matemática, `libm`, y su nombre va delante, con un punto: `"libm.so.6"` es el nombre del archivo en Linux. Da lo mismo que `cos(1.0)` de Julia.
+
+Cada tipo de C tiene en Julia un nombre que empieza por `C`:
+
+| En C | En Julia | Qué es en Julia |
+|---|---|---|
+| `int` | `Cint` | `Int32` |
+| `double` | `Cdouble` | `Float64` |
+| `size_t` | `Csize_t` | `UInt64`; por eso `strlen` da `0x0000000000000004`, un 4 sin signo |
+| `char *`, un texto | `Cstring` | la dirección de los bytes del texto, que en C acaba con un cero |
+| `T *`, cualquier dirección | `Ptr{T}` | una dirección, como `Ptr{Cchar}` |
+
+Una función de C que devuelve una dirección se recibe como `Ptr`. `strchr` busca una letra en un texto y devuelve la dirección donde está, o `NULL` si no está, y `unsafe_string` lee desde una dirección hasta el cero:
+
+```julia
+julia> p = @ccall strchr("hola"::Cstring, 'l'::Cint)::Ptr{Cchar};
+
+julia> unsafe_string(p)
+"la"
+
+julia> q = @ccall strchr("hola"::Cstring, 'z'::Cint)::Ptr{Cchar}
+Ptr{Int8}(0x0000000000000000)
+
+julia> unsafe_string(q)
+ERROR: ArgumentError: cannot convert NULL to string
+```
+
+**Si te equivocas de tipo.** Julia comprueba lo que puede: convierte cada valor al tipo que escribes, y si no sabe, se para. `@ccall strlen(42::Cstring)::Csize_t` da un `MethodError` (un número no es un texto), y con `"ho\0la"` da `ArgumentError: embedded NULs are not allowed in C strings`, porque C cortaría el texto en ese cero. Lo que no puede comprobar es que la declaración que escribes sea la verdadera: la biblioteca solo le da la dirección de `abs`, no sus tipos. Si escribes que `abs` recibe un decimal, Julia te cree y lo pone donde van los decimales, mientras `abs` lee donde van los enteros:
+
+```julia
+julia> @ccall abs(-5.0::Cdouble)::Cint
+0
+```
+
+En una sesión recién abierta salió `0`; después de otras llamadas, `765033280` o `340165824`: lo que hubiera en ese sitio. Sin ningún aviso. Y si le pasas una dirección que no es de nadie, `@ccall strlen(C_NULL::Ptr{UInt8})::Csize_t`, no hay excepción que atrapar con `try`: Julia escribe `signal 11 (1): Segmentation fault` y se cierra entera. Es lo mismo que pasa en Python con `ctypes`: al otro lado de la frontera no hay red, y lo único que te protege es escribir bien la declaración.
+
+**Sin módulo aparte.** En Python, para usar una función de C hace falta un intermediario: `ctypes`, que traduce los valores en cada llamada, o un módulo de extensión escrito y compilado aparte. En Julia, `@ccall` es una llamada más, y Julia la compila con el resto del código. Se ve con `@code_llvm`, que enseña lo que compila Julia, en una función que la envuelve:
+
+```julia
+julia> mi_cos(x) = @ccall "libm.so.6".cos(x::Cdouble)::Cdouble;
+
+julia> @code_llvm debuginfo=:none mi_cos(1.0)
+; Function Signature: mi_cos(Float64)
+define double @julia_mi_cos_784(double %"x::Float64") local_unnamed_addr #0 {
+top:
+  %0 = call double @jlplt_cos_789_got.jit(double %"x::Float64")
+  ret double %0
+}
+```
+
+Dos instrucciones: llamar a `cos` con el decimal y devolver lo que dé. Por eso cruzar no cuesta casi nada. Medido con BenchmarkTools, `mi_cos(1.0)` tardó 5,1 nanosegundos, y el `cos` de Julia, que está escrito en Julia, 4,2. Desde Python, con `ctypes`, la misma `cos` de `libm` tardó 228 nanosegundos por llamada, y `math.cos`, 36: casi todo el tiempo se va en cruzar.
+
+En el laboratorio del navegador no hay bibliotecas de C a las que llamar, y `@ccall` te manda a la nube o a tu ordenador.
+
 :::{admonition} La misma idea en tres lenguajes
 :class: seealso
 | | Julia | Python | R |
@@ -244,6 +318,8 @@ Los tiempos son de la misma suma de la sección 5, medidos en el mismo ordenador
 - El `Vector{Real}` lento de *El sistema de tipos* y el campo `x::Real` de la sección 4 son el mismo problema: un tipo que Julia no puede prever.
 - Las versiones compiladas para cada combinación de tipos de *Despacho múltiple* son la razón de que la primera llamada tarde más.
 - `total` global frente a local es el ámbito de *Decidir y repetir* y *Funciones*, visto ahora desde la velocidad.
+- `Cstring` es la cadena de C, una dirección y un cero al final: en el libro de C, [*Cadenas: un cero al final*](https://c.antonychanes.com/capitulos/cadenas).
+- La misma frontera, vista desde Python con `ctypes`, y lo que cuesta cruzarla: en el libro de Rust, [*Rust desde Python y con C*](https://rust.antonychanes.com/capitulos/frontera).
 - `memo` es un diccionario de *Tuplas y diccionarios*: buscar una clave cuesta más o menos lo mismo con 10 claves que con un millón, gracias a la tabla hash.
 
 ## La grieta

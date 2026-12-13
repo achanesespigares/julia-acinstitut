@@ -13,6 +13,7 @@ import * as V from "./valores.mjs";
 import { ErrorJulia, NoSoportado, I, F, B, S, Ch, NADA, FALTA } from "./valores.mjs";
 import { crearPrimitivas, TIPOS, CONOCIDAS } from "./primitivas.mjs";
 import { NOMBRES_BASE, NOMBRES_PAQUETES } from "./nombres-base.mjs";
+const LLAMAR_A_C = "llamar a una función de C: en el navegador no hay bibliotecas de C a las que llamar. Pruébalo en la nube o en tu ordenador";
 import * as MX from "./matrices.mjs";
 import * as EX from "./expr.mjs";
 import * as ER from "./errores.mjs";
@@ -278,6 +279,7 @@ class Programa {
       if (p === "Plots") throw new ErrorJulia(base.replace(/\n$/, ""));
       throw new ErrorJulia(base + "Hint: a global variable of this name also exists in " + p + ".");
     }
+    if (nombre === "ccall" || nombre === "cglobal") throw new NoSoportado(nombre + ": " + LLAMAR_A_C);
     if (nombre === "Threads" || nombre === "Distributed") throw new NoSoportado("los hilos y los procesos de Julia (" + nombre + "): cuántos hay y en qué orden avanzan depende del ordenador, y el laboratorio no los puede imitar. Pruébalo en tu ordenador con julia -t auto");
     if (CONOCIDAS.has(nombre) || NOMBRES_BASE.has(nombre)) throw new NoSoportado("la función " + nombre + "()");
     for (const [p, ns] of Object.entries(NOMBRES_PAQUETES)) if (ns.has(nombre)) throw new NoSoportado(nombre + ", de " + p);
@@ -1637,6 +1639,7 @@ class Programa {
       throw new NoSoportado("la macro @" + nombre + ": medir tiempos o memoria depende del ordenador y de cómo compila Julia por dentro, y el laboratorio no lo puede imitar. Mídelo en la nube o en tu ordenador");
     if (["code_warntype", "code_typed", "code_llvm", "code_native", "code_lowered", "which", "profile"].includes(nombre))
       throw new NoSoportado("la macro @" + nombre + ": enseña lo que hace el compilador de Julia, que el laboratorio no tiene. Pruébalo en la nube o en tu ordenador");
+    if (["ccall", "cfunction"].includes(nombre)) throw new NoSoportado("la macro @" + nombre + ": " + LLAMAR_A_C);
     throw new NoSoportado("la macro @" + nombre);
   }
   // @test y @test_throws (capítulo 22), como Test de Julia 1.13 fuera de un @testset: si pasa, «Test Passed»;
