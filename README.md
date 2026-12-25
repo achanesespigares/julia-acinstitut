@@ -1,5 +1,7 @@
 # Mirar y ver · Julia · cómo piensa tu código
 
+[![DOI](https://zenodo.org/badge/github/1465833938.svg)](https://doi.org/10.5281/zenodo.25641581)
+
 Aprender Julia viendo cómo se ejecuta cada programa, línea a línea y con la memoria a la vista. Es el tercer libro de la colección, después de los de Python y R. Está hecho con Jupyter Book 2 (motor MyST) y se publica en GitHub Pages.
 
 ## Las dos rutas
@@ -75,6 +77,12 @@ intérprete, y compara las trazas: variables, tipos, consola, tabla y errores. T
 cada push (`.github/workflows/conformidad.yml`). Lo que el intérprete no sabe hacer lanza `NoSoportado` y el
 laboratorio lo dice; nunca inventa un resultado. Cuando un capítulo nuevo usa algo que el intérprete aún no
 sabe, se añade al intérprete y a `lab/pruebas/` hasta que la conformidad vuelva a ser total.
+
+## Cómo citarlo
+
+Chanes Espigares, A. (2026). *Mirar y ver · Julia · cómo piensa tu código* (versión 0.1.0). AC Institut. <https://doi.org/10.5281/zenodo.25641582>
+
+Ese DOI lleva siempre a la 0.1.0. Para recomendar el libro en general, usa <https://doi.org/10.5281/zenodo.25641581>, que lleva a la última versión.
 
 ## Licencia
 
