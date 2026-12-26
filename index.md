@@ -33,6 +33,12 @@ El libro está completo: cinco partes y dos proyectos. Puedes leer [Julia como c
 | V · Trabajar como profesional | **Errores y pruebas** · **Entornos y paquetes** · **Cuadernos reactivos con Pluto** · **Paralelismo** |
 | Proyectos | **La gripe del internado** · **Un derivador para el aula** |
 
+:::{note} Cómo citar este libro
+Chanes Espigares, A. (2026). *Mirar y ver · Julia · cómo piensa tu código* (versión 0.1.0). AC Institut. [https://doi.org/10.5281/zenodo.25641582](https://zenodo.org/records/25641582)
+
+Esa versión está guardada en Zenodo y no cambia. Para recomendar el libro, usa [https://doi.org/10.5281/zenodo.25641581](https://zenodo.org/records/25641581), que lleva siempre a la última.
+:::
+
 :::{note} Licencia
 Texto, diagramas, diseño y laboratorio: [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es) © Antonio Chanes Espigares. Además, los programas de ejemplo del libro y del laboratorio pueden copiarse, modificarse y compartirse libremente para aprender o enseñar.
 :::
