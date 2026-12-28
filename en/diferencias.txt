@@ -57,7 +57,7 @@ lab.md | texto | Original: «los textos se cuentan en bytes»: son las posicione
 14-equations-and-optimization.md | texto | Original: x³ − x − 2 = 0 sí tiene fórmula (la de Cardano): se dice «simple formula». Newton tarda 4 vueltas empezando en 1.5.
 15-differential-equations.md | texto | Original, ejercicio 7: con «while t < 1» salen 11 y 13 pasos, no 10 y 12: hay que contar los pasos con un for. Un temperature «rate», no «speed».
 16-data-and-statistics.md | texto | Original: solo una medida se va más de un grado; count está en el capítulo 3, no en el 2; el intervalo del ejercicio 8 sale con Random.seed!(1) delante.
-17-type-system.md | cifras | Original: un Vector{Real} de 10⁷ decimales ocupa tres veces más (240 MB), no el doble (160 MB).
+17-type-system.md | cifras | Original: un Vector{Real} de 10⁷ decimales ocupa el triple (240 MB de memoria viva), no el doble (160 MB es lo que dice Base.summarysize, que no cuenta la cabecera de cada número).
 17-type-system.md | texto | Original: Rendimiento no tiene un «primer secreto»; Real[1, 2.5] lleva delante el tipo de los elementos, no el del vector; en R, S4 sí mira todos los argumentos.
 18-multiple-dispatch.md | texto | Original: no hay un método de + para un entero y un decimal: es el de dos números de tipos distintos. En Python, singledispatch no da error con la herencia múltiple normal.
 19-performance.md | texto | Original: la variable de suma_mitades es total, no s, y @code_warntype la marca en amarillo. Una global ya usada no se puede declarar const ni con tipo. En el ejercicio 8, busqueda_binaria no estaba definida.
