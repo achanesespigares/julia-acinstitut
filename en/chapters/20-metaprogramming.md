@@ -16,7 +16,7 @@ In *Data tables* you wrote `class[2, :grade]`, with a **symbol**: a name that Ju
 
 ## The question
 
-How can a program hold a piece of code in its hand without running it? What shape does that code have on the inside? Can you change it, or build it piece by piece, and run it later? And what is a macro really, such as `@time`?
+How can a program hold a piece of code in its hand without running it? What shape does that code have internally? Can you change it, or build it piece by piece, and run it later? And what is a macro really, such as `@time`?
 
 ## The idea
 
@@ -78,7 +78,7 @@ eval(other)
 
 `eval(ex)` runs the code stored in `ex`, `x + 1`, and gives `11`: it looks up `x` in the main program, where it is 10. It is the same as if the line said `x + 1`.
 
-`ex.args[1] = :*` changes the first box of the arguments, the function being called. The viewer marks the leaf that changes: the tree is the same object, but now it is `:(x * 1)`. An `Expr` can be changed on the inside, like a vector, and the second time `eval(ex)` gives `10`.
+`ex.args[1] = :*` changes the first box of the arguments, the function being called. The viewer marks the leaf that changes: the tree is the same object, but now it is `:(x * 1)`. An `Expr` can be changed internally, like a vector, and the second time `eval(ex)` gives `10`.
 
 `Expr(:call, :-, :x, 3)` builds an expression **piece by piece**: first the head and then the arguments, in the same order in which they appear in the tree. It is the same expression as writing `:(x - 3)`, and `eval(other)` gives `7`. Written like this, without `:( … )`, an expression can be made from pieces that are only known once the program is already running.
 
@@ -254,7 +254,7 @@ In section 3, each new `total` stored inside it the one from the previous pass, 
    ```
 
    `@square x + 1` gives `16`, and `@macroexpand @square x + 1` gives `:((x + 1) ^ 2)`. Nobody wrote the parentheses: the addition hangs from the power in the tree, and Julia adds them when it writes it. That is the difference from gluing strings together: `"x + 1" * "^2"` would give `x + 1^2`, which is something else.
-6. Yes: `b` becomes `:(0 * 1 + 2)`, and `eval(b)` gives `2`. `b` didn't store a copy of `a`, but the same expression, as a branch. When you change `a` on the inside, the branch of `b` changes. (Julia no longer writes the parentheses, because multiplication comes before addition.)
+6. Yes: `b` becomes `:(0 * 1 + 2)`, and `eval(b)` gives `2`. `b` didn't store a copy of `a`, but the same expression, as a branch. When you change `a` internally, the branch of `b` changes. (Julia no longer writes the parentheses, because multiplication comes before addition.)
 
 ::::{div}
 :class: afondo

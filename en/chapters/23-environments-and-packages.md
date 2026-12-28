@@ -16,13 +16,13 @@ Since *Data tables* you have been writing `using DataFrames`; since *Plots*, `us
 
 ## The question
 
-What is a package, on the inside? What exactly does `using` do? If a package changes over time and comes out in versions, how does Julia decide which one to use? And how do you get your program to use the same ones on another computer?
+What is a package, on the inside? What exactly does `using` do? If a package changes over time and is released in versions, how does Julia decide which one to use? And how do you get your program to use the same ones on another computer?
 
 ## The idea
 
 A package is, on the inside, a **module**: a box with a name that stores its functions and its variables, and that decides which ones it **exports**, that is, which ones can be used from outside without writing the name of the box in front. `using` opens the box.
 
-Each package comes out in numbered **versions**, such as `1.8.3`, and the numbers say what has changed. An **environment** is a folder with two lists. `Project.toml` says which packages you want and which versions you accept. `Manifest.toml` writes down the exact versions that were chosen, including those of the packages that these use internally. With the second list, another computer can repeat the same environment.
+Each package is released in numbered **versions**, such as `1.8.3`, and the numbers say what has changed. An **environment** is a folder with two lists. `Project.toml` says which packages you want and which versions you accept. `Manifest.toml` writes down the exact versions that were chosen, including those of the packages that these use internally. With the second list, another computer can repeat the same environment.
 
 :::{important} What you can see and what you can't
 Installing a package depends on the network and on the computer, and it can't be repeated in the viewer. The viewers show what is the same on any computer: modules, version numbers and the rule used to choose them. Installing, package mode and a package's tests are in the “In depth” section, with what they gave on the test computer.

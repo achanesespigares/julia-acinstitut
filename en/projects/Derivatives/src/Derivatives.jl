@@ -83,7 +83,7 @@ end
 """
     evaluate(ex, x, v)
 
-The number the expression `ex` is worth when the variable `x` is `v`.
+The value of the expression `ex` when the variable `x` is `v`.
 """
 evaluate(c::Number, x, v) = c
 evaluate(s::Symbol, x, v) = s == x ? v : error("don't know the value of $s")

@@ -196,7 +196,7 @@ end
 counter
 ```
 
-With two threads, in five runs, `counter` ended up at 502,257, 500,034, 506,013, 596,332 and 500,000: almost half of the additions, lost, and a different number each time. It is the race from section 2, for real. With the same count in a box of a vector, `total[1] += 1`, it came out right all five times, because the compiler, on its own, joined together the additions of each thread. But you can't rely on that: Julia's manual warns that, with races, Julia isn't memory safe. The documentation of `@threads` gives the rule: write only to what the passes don't share, unless you use a lock or an atomic operation.
+With two threads, in five runs, `counter` ended up at 502,257, 500,034, 506,013, 596,332 and 500,000: almost half of the additions, lost, and a different number each time. It is the race from section 2, for real. With the same count in a box of a vector, `total[1] += 1`, it was right all five times, because the compiler, on its own, joined together the additions of each thread. But you can't rely on that: Julia's manual warns that, with races, Julia isn't memory safe. The documentation of `@threads` gives the rule: write only to what the passes don't share, unless you use a lock or an atomic operation.
 
 **Atomic operations.** `t = Threads.Atomic{Int}(0)` is an integer that can be changed from several threads at the same time without races: `Threads.atomic_add!(t, 1)` reads, adds and writes in a single step that nobody can interrupt, and `t[]` gives its value. With the million additions it gave 1,000,000, in 5.6 milliseconds.
 

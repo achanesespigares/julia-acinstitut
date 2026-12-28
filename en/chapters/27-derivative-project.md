@@ -236,7 +236,7 @@ In the package, `differentiate` puts all the rules together in a single method f
 
 ### 5 · Checking a student
 
-A student differentiates `sin(2x)` and writes `2 * cos(2x)`. Our program would give `cos(2x) * 2`. Is it right? As trees they are different, and `==` compares trees. And simplifying more doesn't help: there are infinitely many correct ways of writing a derivative. The idea is a different one: **calculating**. If two expressions are worth the same at several points, they are almost certainly the same function. `evaluate` calculates what an expression is worth for a value of `x`, going through the tree like `differentiate`, and `check` compares at three points, 0.5, 1.5 and 2.5, with `≈` (chapter 22).
+A student differentiates `sin(2x)` and writes `2 * cos(2x)`. Our program would give `cos(2x) * 2`. Is it right? As trees they are different, and `==` compares trees. And simplifying more doesn't help: there are infinitely many correct ways of writing a derivative. The idea is a different one: **calculating**. If two expressions have the same value at several points, they are almost certainly the same function. `evaluate` calculates the value of an expression for a given `x`, going through the tree like `differentiate`, and `check` compares at three points, 0.5, 1.5 and 2.5, with `≈` (chapter 22).
 
 :::{tip} Predict
 What will `:(2 * cos(2x)) == :(cos(2x) * 2)` give? And what will `check` say about `2 * cos(2x)` and about `cos(2x)` as derivatives of `sin(2x)`?
@@ -290,7 +290,7 @@ check(:(cos(2x)), :(sin(2x)), :x)
 {"archivo":"datos/trazas/27-derivative-project-5.json","config":{"etiqueta":"checking","idea":"The two trees are different, and == says so. check calculates the student's answer and the derivative at three points: 2 * cos(2x) matches at all three; cos(2x), which is missing the 2 from the chain rule, fails at the first one.","titulo":"Calculating instead of comparing"}}
 ```
 
-`==` says `false`: the trees are different. But `check` accepts `2 * cos(2x)`, because it is worth the same as the derivative at all three points. And it rejects `cos(2x)` as soon as it calculates the first one: for `x = 0.5`, the answer is worth `cos(1) ≈ 0.54` and the derivative, `2 cos(1) ≈ 1.08`. It is the most typical mistake with the chain rule: forgetting the derivative of what is inside.
+`==` says `false`: the trees are different. But `check` accepts `2 * cos(2x)`, because it has the same value as the derivative at all three points. And it rejects `cos(2x)` as soon as it calculates the first one: for `x = 0.5`, the answer is `cos(1) ≈ 0.54` and the derivative is `2 cos(1) ≈ 1.08`. It is the most typical mistake with the chain rule: forgetting the derivative of what is inside.
 
 Checking at a few points isn't a proof. A wrong answer that happened to match the right one at exactly 0.5, 1.5 and 2.5 would pass. We will see that in exercise 8, and why in practice random points are used.
 
@@ -372,7 +372,7 @@ Without the test, that fault would have reached the classroom.
 
 **The real packages.** Symbolics.jl differentiates expressions with `expand_derivatives(Differential(x)(sin(x^2)))` and knows much more algebra than `simplify`. And to differentiate numerically, without trees, ForwardDiff (chapter 14) uses **dual numbers**: a number that carries its value and its derivative at the same time, and a method of `+`, `*`, `sin`… for them. Multiple dispatch again: the same code for the function, with another type of number, calculates the derivative.
 
-**What it doesn't do.** `simplify` doesn't combine terms (`x + x`), doesn't take out common factors and doesn't know that `(1 / x) * x` is 1. `differentiate` can't differentiate `x ^ x`, where the exponent depends on `x` too, or `tan`. And `evaluate` can't calculate expressions with other letters, such as `a * x`. Each of these is an exercise.
+**What it doesn't do.** `simplify` doesn't combine terms (`x + x`), doesn't factor out common terms and doesn't know that `(1 / x) * x` is 1. `differentiate` can't differentiate `x ^ x`, where the exponent depends on `x` too, or `tan`. And `evaluate` can't calculate expressions with other letters, such as `a * x`. Each of these is an exercise.
 ::::
 
 :::{admonition} The same idea in three languages
@@ -425,9 +425,9 @@ From here on, the path is yours. You can improve the two projects with the exerc
 1. By hand: `3x²`, `sin(x) + x·cos(x)` and `2(x + 1)`. The package gives `3 * x ^ 2`, `sin(x) + x * cos(x)` and `2 * (x + 1)`: the same, written the way Julia writes it.
 2. `2 * (x + x)`. It is correct, because `2(x + x) = 4x`, but `simplify` can't combine equal terms: it would have to recognize that the two terms are the same tree and turn them into `2 * x`, and then multiply the numbers.
 3. `1 - 1` only has numbers, and `simplify` does the calculations for the nodes whose arguments are all numbers, with `eval`. `x - x` has symbols, and `simplify` doesn't know that subtracting two equal symbols gives 0: it doesn't have that rule.
-4. In `differentiate`, `elseif op == :sqrt` and `return :($(differentiate(a, x)) / (2 * sqrt($a)))`; in `evaluate`, `elseif op == :sqrt` and `return sqrt(a[1])`. `check` gives `true`, because the answer is worth the same as the derivative at all three points.
+4. In `differentiate`, `elseif op == :sqrt` and `return :($(differentiate(a, x)) / (2 * sqrt($a)))`; in `evaluate`, `elseif op == :sqrt` and `return sqrt(a[1])`. `check` gives `true`, because the answer has the same value as the derivative at all three points.
 5. `check(:(exp(x^2)), :(exp(x^2)), :x)` gives `false`: the derivative of what is inside is missing. `check(:(2x * exp(x^2)), :(exp(x^2)), :x)` gives `true`.
-6. `@test simplify(differentiate(:(log(x)), :x)) == :(1 / x)` passes, because the rule writes exactly `1 / x`. With `@test check(:(1 / x), :(log(x)), :x)` it passes too. But if the student wrote `x ^ -1`, only the second one would pass: the test with `==` depends on how the tree is written, and the one with `check`, on what it is worth.
+6. `@test simplify(differentiate(:(log(x)), :x)) == :(1 / x)` passes, because the rule writes exactly `1 / x`. With `@test check(:(1 / x), :(log(x)), :x)` it passes too. But if the student wrote `x ^ -1`, only the second one would pass: the test with `==` depends on how the tree is written, and the one with `check`, on its value.
 
 ::::{div}
 :class: afondo

@@ -250,7 +250,7 @@ A matrix stores the grades, but only the grades: all its boxes have to be of the
 
 ::::{div}
 :class: afondo
-7. **Going by rows.** Write `by_rows(A)`, the same sum as `by_columns` but with the loop over the columns on the inside. In what order does each function visit the boxes of `[1 2 3; 4 5 6]`? Give the list of linear indices.
+7. **Going by rows.** Write `by_rows(A)`, the same sum as `by_columns` but with the loop over the columns inside. In what order does each function visit the boxes of `[1 2 3; 4 5 6]`? Give the list of linear indices.
 
 8. **The product with three loops.** Write a function `product(A, B)` that calculates the matrix product with three loops, adding into `C[i, j]` the products `A[i, k] * B[k, j]`, and check that `product(M, N) == M * N`. How many multiplications does it do for two n × n matrices?
 ::::

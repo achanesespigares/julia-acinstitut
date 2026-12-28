@@ -187,12 +187,12 @@ ana.grades = [10.0]
 ```
 
 ```{anywidget} ../widgets/traza-jl.mjs
-{"archivo":"datos/trazas/09-your-own-types-5.json","config":{"etiqueta":"immutable from the outside","idea":"An immutable struct won't let you change which vector its field points to, but the vector, which is mutable, can change on the inside. When it builds the object, Julia stores the same vector, without copying it.","titulo":"Immutable, but not completely"}}
+{"archivo":"datos/trazas/09-your-own-types-5.json","config":{"etiqueta":"immutable from the outside","idea":"An immutable struct won't let you change which vector its field points to, but the vector, which is mutable, can change internally. When it builds the object, Julia stores the same vector, without copying it.","titulo":"Immutable, but not completely"}}
 ```
 
 When it builds `ana` with the variable `grades`, Julia doesn't copy the vector: the field `ana.grades` and the variable `grades` are the **same vector**, and the viewer links them with “↔”.
 
-`push!(ana.grades, 7.0)` works, even though `ana` is immutable. What you can't change is the field, that is, **which** vector it stores. But the vector is mutable, and adding a grade to it changes it on the inside without changing the field. Since it is the same vector, `grades` now has three grades too. That is why the console prints the same vector twice: once because `push!` returns the changed vector, and again when you ask for `grades`.
+`push!(ana.grades, 7.0)` works, even though `ana` is immutable. What you can't change is the field, that is, **which** vector it stores. But the vector is mutable, and adding a grade to it changes it internally without changing the field. Since it is the same vector, `grades` now has three grades too. That is why the console prints the same vector twice: once because `push!` returns the changed vector, and again when you ask for `grades`.
 
 `ana == other` gives `false`, even though both say the same thing. In a type of your own, `==` compares each field with `===`, “is it exactly the same one?”, and the two vectors have the same grades but are different objects. To compare by content, compare the fields: `ana.grades == other.grades` gives `true`.
 

@@ -56,7 +56,7 @@ You already know what the first three lines do: `b = a` doesn't copy, and `b[1] 
 
 `c = copy(a)` creates a new vector, with the same values. That is why `c == a` gives `true` and `c === a` gives `false`: they are equal, but they aren't the same one. The viewer doesn't link them with “↔”. And `c[2] = 0` changes `c`, but `a` stays as it was.
 
-With numbers, the two questions give the same answer: `5 === 5` is `true`, because a number isn't an object that can be changed on the inside, and it makes no difference whether there is one or two.
+With numbers, the two questions give the same answer: `5 === 5` is `true`, because a number isn't an object that can be changed internally, and it makes no difference whether there is one or two.
 
 ### 2 · Sticking on a label or changing the boxes
 
@@ -86,7 +86,7 @@ With `w = v`, both names point to the same vector. But `w = w .+ 10` doesn't tou
 
 `w .+= 10` is something else. It is `w .= w .+ 10`, and the `.=` doesn't stick on any label: it **writes in the boxes** of the vector it already has. Since that vector is the one `v` has, `v` is now `[11, 12, 13]`. The difference between the two lines is a single dot, and that is why you should read it slowly: an `=` only sticks on a label; a `.=`, an index such as `w[1] =` or a function with `!` changes the object.
 
-With numbers, `y += 1` is `y = y + 1`: it calculates a new number and sticks the label `y` on it. `x` is still 5. There is no way to change a number on the inside, so with numbers there are never any surprises.
+With numbers, `y += 1` is `y = y + 1`: it calculates a new number and sticks the label `y` on it. `x` is still 5. There is no way to change a number internally, so with numbers there are never any surprises.
 
 ### 3 · A copy one level deep
 
@@ -118,7 +118,7 @@ Yes, they change: `class[1]` now has 5 absences too. `copy(class)` makes a new v
 
 The vector is a different one, though. `dup[2] = Card("Carla", 1)` changes a box of `dup`, which now points to a new card, and `class[2]` is still Biel. Changing a box of the copied vector doesn't affect the original; changing, on the inside, something that both share does.
 
-`deepcopy` copies every level: the vector and also each card. `deep[1]` is another Ana, with her own absences, and setting them to 0 doesn't change the Ana in `class`, who still has 5. With a vector of numbers you don't need it: numbers aren't objects that can be changed on the inside, and `copy` is enough.
+`deepcopy` copies every level: the vector and also each card. `deep[1]` is another Ana, with her own absences, and setting them to 0 doesn't change the Ana in `class`, who still has 5. With a vector of numbers you don't need it: numbers aren't objects that can be changed internally, and `copy` is enough.
 
 ### 4 · A slice copies, a view doesn't
 
@@ -190,7 +190,7 @@ If you passed it `grades[1:2]` instead of the view, the function would change a 
 
 **`===` and `objectid`.** For objects that can be changed, `a === b` looks at whether they are the same object; `objectid(a)` gives a number that identifies the object, and it is the same for two names that point to it. For values that can't be changed (numbers, tuples, cards from a `struct` without `mutable`), `===` compares their content, bit by bit: two tuples `(1, 2)` are `===` even if they are written in different places, because there is no way to tell them apart.
 
-**`ismutable`.** `ismutable(x)` says whether `x` is an object that can be changed on the inside: `true` for vectors, matrices, dictionaries and cards from a `mutable struct`; `false` for numbers, characters, tuples, ranges and ordinary structs. There are two surprises: `ismutable("hello")` gives `true`, because internally a string is an object in memory, even though Julia won't let you change it; and a view gives `false`, because what changes isn't the view but the vector it looks at.
+**`ismutable`.** `ismutable(x)` says whether `x` is an object that can be changed internally: `true` for vectors, matrices, dictionaries and cards from a `mutable struct`; `false` for numbers, characters, tuples, ranges and ordinary structs. There are two surprises: `ismutable("hello")` gives `true`, because internally a string is an object in memory, even though Julia won't let you change it; and a view gives `false`, because what changes isn't the view but the vector it looks at.
 
 **Views and performance.** A slice copies the boxes, and copying costs memory. With a vector of 10,000 numbers, `sum(v[2:end])` asks for about 80,000 bytes for the copy; `sum(@view v[2:end])` asks for none. You can measure it with `@allocated`, one of the measuring macros mentioned in *Performance*. `@views` in front of a function, a loop or a line turns all its slices into views in one go. Views don't always win: a view of scattered boxes, such as `view(v, [3, 1, 4])`, is slower to go through than a vector of its own, and if you are going to use the slice many times, it is sometimes worth copying it once.
 
