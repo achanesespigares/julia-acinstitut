@@ -143,6 +143,35 @@ def textos_r(s):
             i += 1
 
 
+def textos_jl(s):
+    """Los literales de un .jl, sin los comentarios. Un ' solo abre un carácter si se cierra enseguida (A' es la traspuesta)."""
+    i, n = 0, len(s)
+    while i < n:
+        c = s[i]
+        if s.startswith("#=", i):
+            i = s.find("=#", i) + 2
+        elif c == "#":
+            i = s.find("\n", i) if "\n" in s[i:] else n
+        elif c == '"':
+            q = '"""' if s.startswith('"""', i) else '"'
+            j, llaves = i + len(q), 0
+            while llaves or not s.startswith(q, j):                  # "… $(f("x")) …": las comillas de dentro no cierran
+                if s[j] == "\\":
+                    j += 1
+                elif s.startswith("$(", j):
+                    llaves += 1
+                    j += 1
+                elif llaves:
+                    llaves += (s[j] == "(") - (s[j] == ")")
+                j += 1
+            yield s.count("\n", 0, i) + 1, s[i + len(q):j]
+            i = j + len(q)
+        elif c == "'" and (m := re.match(r"'(\\.|[^'\\])'", s[i:])) and not re.match(r"[\w)\]]", s[i - 1]):
+            i += m.end()
+        else:
+            i += 1
+
+
 def parece_español(t):
     limpio = re.sub(r"/\*.*?\*/", "", t, flags=re.S)                 # comentarios dentro del CSS
     limpio = re.sub(r"\$\{[^}]*\}|<[^>]*>", " ", limpio)
@@ -164,7 +193,7 @@ def traduce(origen, tab, destino):
         marcas[k] = en
         s = s.replace(es, k)
     s = re.sub(r"\x00\d+\x01", lambda m: marcas[m.group()], s)
-    lee = {".py": textos_py, ".html": textos_html, ".typ": textos_typ, ".R": textos_r}.get(Path(origen).suffix, textos_js)
+    lee = {".py": textos_py, ".html": textos_html, ".typ": textos_typ, ".R": textos_r, ".jl": textos_jl}.get(Path(origen).suffix, textos_js)
     for n, t in lee(s):
         if parece_español(t) and not any(d in t for d in dejados):
             fallos.append(f"{origen} (línea {n} del resultado): sin traducir: {' '.join(t.split())[:140]}")

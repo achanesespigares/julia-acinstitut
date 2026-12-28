@@ -1,0 +1,8 @@
+# lab/jl/dict.mjs · avisos de lo que el laboratorio aún no sabe hacer. Una frase por línea: español⟹inglés, con las comillas del código fuente.
+"un Dict con claves de tipo "⟹"a Dict with keys of type "
+"Dict con estos elementos"⟹"Dict with these elements"
+"Dict con argumentos que no son parejas k => v"⟹"Dict with arguments that aren't pairs k => v"
+"Dict con argumentos con nombre"⟹"Dict with keyword arguments"
+"get fuera de un Dict"⟹"get outside a Dict"
+"pop! de un Dict sin clave"⟹"pop! from a Dict without a key"
+"merge de algo que no es un Dict"⟹"merge of something that isn't a Dict"

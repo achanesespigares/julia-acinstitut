@@ -1,0 +1,8 @@
+# lab/jl/valores.mjs · avisos de lo que el laboratorio aún no sabe hacer. Una frase por línea: español⟹inglés, con las comillas del código fuente.
+"guardar o mostrar el resultado de "⟹"storing or showing the result of "
+"(): por ahora solo se puede recorrer con un for"⟹"(): for now you can only go through it with a for"
+"un rango con decimales que no son exactos"⟹"a range with decimals that aren't exact"
+"length de "⟹"length of "
+"indexar "⟹"indexing "
+"escribir un "⟹"writing a value of type "
+"un vector de parejas de tipos distintos"⟹"a vector of pairs of different types"

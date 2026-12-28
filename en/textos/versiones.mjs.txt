@@ -1,0 +1,8 @@
+# lab/jl/versiones.mjs · avisos de lo que el laboratorio aún no sabe hacer. Una frase por línea: español⟹inglés, con las comillas del código fuente.
+"las versiones con -pre o +build ("⟹"versions with -pre or +build ("
+"VersionNumber() con "⟹"VersionNumber() with "
+" argumentos"⟹" arguments"
+"VersionNumber() con un "⟹"VersionNumber() with a value of type "
+"el campo ."⟹"the field ."
+" de un VersionNumber"⟹" of a VersionNumber"
+"esta operación con un UInt32 (un entero sin signo)"⟹"this operation with a UInt32 (an unsigned integer)"

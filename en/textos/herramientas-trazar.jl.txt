@@ -1,0 +1,6 @@
+# herramientas/trazar.jl · lo que ve el lector en una traza. El intérprete del laboratorio (lab/jl/julia.mjs) dice lo mismo.
+… ($(length(x)) valores)⟹… ($(length(x)) values)
+el programa da demasiados pasos (más de $LIMITE)⟹the program takes too many steps (more than $LIMITE)
+error de sintaxis en la línea $linea: ⟹syntax error on line $linea: 
+# avisos para quien graba, que no ve el lector
+=un visualizador sin celda de código delante
