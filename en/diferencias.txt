@@ -25,7 +25,7 @@ lab.md | texto | Se dice que el cuaderno de Binder da la bienvenida en español:
 19-performance.md | texto | El texto que copia C es "home" en vez de "hola" (también cuatro letras); strchr busca la "m".
 19-performance.md | texto | El original dice que con fib(n) sin memoria «el trabajo casi se duplica con cada número más»: se multiplica por 1,6. En inglés se dice así.
 19-performance.md | texto | El original da por visto @show, que no sale antes: se explica en la misma frase.
-19-performance.md | texto | Los enlaces a los libros de C y de Rust van a la edición en español, con «(in Spanish)»: aún no están en inglés.
+19-performance.md | texto | El enlace al libro de Rust va a la edición en español, con «(in Spanish)»: aún no está en inglés.
 20-metaprogramming.md | texto | @dime → @tell.
 21-memory.md | texto | El original pone DomainError entre los errores ya vistos; sale por primera vez en el capítulo 22. En inglés, ArgumentError.
 21-memory.md | texto | El original dice que @allocated se midió en *Rendimiento*; allí solo se nombra. Se dice así.

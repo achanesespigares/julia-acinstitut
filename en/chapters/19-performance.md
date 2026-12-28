@@ -318,7 +318,7 @@ The times are for the same sum as in section 5, measured on the same computer wi
 - The slow `Vector{Real}` from *The type system* and the field `x::Real` in section 4 are the same problem: a type that Julia can't foresee.
 - The versions compiled for each combination of types from *Multiple dispatch* are the reason why the first call takes longer.
 - A global `total` compared with a local one is the scope from *Deciding and repeating* and *Functions*, now seen from the point of view of speed.
-- `Cstring` is the C string, an address and a zero at the end: in the C book, [*Cadenas: un cero al final*](https://c.antonychanes.com/capitulos/cadenas) (in Spanish).
+- `Cstring` is the C string, an address and a zero at the end: in the C book, [*Strings*](https://c.antonychanes.com/en/chapters/strings).
 - The same boundary, seen from Python with `ctypes`, and what it costs to cross it: in the Rust book, [*Rust desde Python y con C*](https://rust.antonychanes.com/capitulos/frontera) (in Spanish).
 - `memo` is a dictionary from *Tuples and dictionaries*: looking up a key costs about the same with 10 keys as with a million, thanks to the hash table.
 
