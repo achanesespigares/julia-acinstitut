@@ -10,3 +10,14 @@ lab.md | texto | Se dice que el cuaderno de Binder da la bienvenida en español:
 05-functions.md | texto | La función calificacion → verdict (da la nota en palabras).
 06-strings.md | texto | «canción» → «fiancée» (también 7 letras y 8 bytes, con la letra de dos bytes en el 6), «año» → «café», «añadir» → «piñata», «¡Hola, mundo!» → «Hello, moon!» (9 letras). «El niño» → «El Niño», que se usa igual en inglés. El palíndromo es «A man, a plan, a canal: Panama» y el que falla por la tilde, «Noël sees Leon».
 06-strings.md | texto | Errata del original, ejercicio 4: en «añadir» la ñ está en s[2] (bytes 2 y 3), así que s[2] es 'ñ', s[3] da el error y s[4] es 'a'. En inglés, con «piñata», la ñ sí está en el 3 y lo que dice la solución es verdad.
+09-your-own-types.md | texto | Alumna → Student, Expediente → Transcript, Ficha → Card. Base.show escribe «Ana (year 2): 9.0» en vez de «Ana (2º): 9.0».
+10-data-tables.md | texto | En la tabla de los tres lenguajes, la columna de Python usa students en vez de class, que es una palabra reservada de Python; se dice en una frase entre paréntesis. En el original, «clase» sirve en los tres.
+12-plots.md | cifras | «de 0.1 en 0.1», «de 0,5 en 0,5», «de 1 en 1» → una sola cifra o ninguna (in steps of 0.1, every 0.5, at every whole number).
+15-differential-equations.md | texto | Errata del original: «con dos millonésimas» de error para R (deSolve); la diferencia es 1,75·10⁻⁵, dos cienmilésimas. En inglés, «about two hundred-thousandths».
+15-differential-equations.md | texto | El original dice que sol(10) «acierta cuatro decimales» (45,7515 frente a 45,7516): son tres. En inglés, tres.
+15-differential-equations.md | texto | El original dice que los segmentos de Euler son las tangentes de la curva: solo lo es el primero (los demás son tangentes a otras soluciones). En inglés, «Euler's first segment».
+16-data-and-statistics.md | texto | El original remite a *Matrices* para vcat y para juntar vectores con punto y coma; en Matrices no salen. Se dice «like vcat with matrices» y «the one that separated the rows».
+16-data-and-statistics.md | texto | El bootstrap: en vez de traducir la palabra al español, se dice de dónde viene (pulling yourself up by your own bootstraps).
+17-type-system.md | texto | Errata del original: con what_is(7) «los cuatro métodos encajan»; encajan tres (el de AbstractFloat, no).
+17-type-system.md | texto | El original dice que el signo, el exponente y la mantisa, y la promoción de 1 + 2.5, están en *Julia como calculadora*; ese capítulo no los cuenta. Se quita la referencia exacta.
+17-type-system.md | texto | Pareja → Duo: Pair ya es un tipo de Julia.
