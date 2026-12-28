@@ -80,3 +80,4 @@ traza-jl.mjs | texto | Fallos del visualizador que en inglés se arreglan desde 
 11-linear-algebra.md | cifras | El .375 que faltaba en la regla y la diferencia en otros procesadores.
 13-probability.md | cifras | 1000 → 1,000, para que todos los millares de la frase se escriban igual.
 15-differential-equations.md | cifras | El «while t < 1» del aviso del ejercicio 7.
+00-how-to-read.md | texto | Original y edición en inglés, sin tocar: el libro dice que la consola enseña el valor de cada línea que no es una asignación. Un if que acaba en asignación (primer visualizador del capítulo 4) no lo enseña; el REPL sí (escribiría "good").
