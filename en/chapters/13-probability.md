@@ -24,7 +24,7 @@ How does Julia roll a die? If it really is random, how can this book tell you wh
 
 `rand()` gives a random decimal between 0 and 1. `rand(1:6)` is a die: it picks an integer from 1 to 6, all with the same probability. `rand(1:6, 1000)` rolls the die a thousand times and gives a vector with the results. And `randn()` draws a number from the **bell curve**, the normal distribution: around 0, almost always between −2 and 2. `rand` and `randn` are always available in Julia, without loading anything.
 
-But those numbers aren't really random. Julia **calculates** them: it keeps a hidden state, and each time you ask for a number it gets it from that state and changes the state. Those numbers are called *pseudorandom*. They look random, but if the starting state is the same, so is the list of numbers.
+But those numbers aren't really random. Julia **calculates** them: it keeps a hidden state, and each time you ask for a number, it works the number out from that state and then changes the state. Those numbers are called *pseudorandom*. They look random, but if the starting state is the same, so is the list of numbers.
 
 You set the starting state with a **seed**: `Random.seed!(42)`. `Random` comes with Julia, like `LinearAlgebra`, and you load it with `using Random`.
 
@@ -90,7 +90,7 @@ With 12 rolls, the expected number is 2 sixes, one in every six. We got 3. It is
 ### 3 · The more rolls, the closer
 
 :::{tip} Predict
-The loop rolls the die 10, 100, 1000 and 10,000 times. In which case will the proportion of sixes be closest to 1/6 ≈ 0.1667?
+The loop rolls the die 10, 100, 1,000 and 10,000 times. In which case will the proportion of sixes be closest to 1/6 ≈ 0.1667?
 :::
 
 ```{code-cell} julia
@@ -107,7 +107,7 @@ end
 {"archivo":"datos/trazas/13-probability-3.json","config":{"columnas":["n","proportion"],"etiqueta":"the law of large numbers","fila_en":"fin_iteracion","idea":"With few rolls, the proportion of sixes jumps around a lot. With many, it gets close to 1/6. It is the law of large numbers: you can foresee what happens in the long run, even though you can't foresee each roll.","titulo":"The proportion of sixes"}}
 ```
 
-With 10 rolls you get 0.1; with 100, 0.2, even further away. With 1000 it is already 0.157, and with 10,000, 0.1652, one and a half thousandths away from 1/6. This is the **law of large numbers**: the proportion of times that something happens gets close to its probability when it is repeated many times.
+With 10 rolls you get 0.1; with 100, 0.2, even further away. With 1,000 it is already 0.157, and with 10,000, 0.1652, one and a half thousandths away from 1/6. This is the **law of large numbers**: the proportion of times that something happens gets close to its probability when it is repeated many times.
 
 It doesn't get close in an orderly way: from 10 to 100 rolls, the proportion moved away. What the law says is that the jumps get smaller and smaller. As a rule of thumb, to halve the error you need four times as many rolls.
 
@@ -135,7 +135,7 @@ bar(2:12, times, label = "1000 rolls", xlabel = "sum", ylabel = "times")
 
 `d1 .+ d2` adds the rolls box by box: each box is one roll of the two dice. `[count(==(k), total) for k in 2:12]` is a **comprehension**, like the Caesar cipher in *Strings and characters*: it goes through the possible sums, from 2 to 12, counts how many times each one has come up and puts the results together in a vector. `times` is `[29, 43, 78, 119, 144, 179, 132, 107, 91, 56, 22]`.
 
-`bar(2:12, times)` draws one **bar** per sum, centered at its value and as tall as the number of times. Plots makes them 0.8 wide, so that there is a gap between one and the next, and the y axis starts at 0, where the bars begin.
+`bar(2:12, times)` draws one **bar** per sum, centered at its value and as tall as the number of times it came up. Plots makes them 0.8 wide, so that there is a gap between one and the next, and the y axis starts at 0, where the bars begin.
 
 The one that comes up most is 7: 179 times. It is no accident. Of the 36 possible pairs of two dice, 6 add up to 7 and only one adds up to 2 (1 + 1) or to 12 (6 + 6). With a thousand rolls, you expect 1000 · 6/36 ≈ 167 sevens and about 28 twos. The data tells the same story, give or take a little.
 
@@ -170,9 +170,9 @@ h
 
 **The generator.** Julia's is called **Xoshiro256++**. Its state is four 64-bit numbers, 256 bits in all, and each new number comes from mixing them with additions, bit shifts and bit rotations. The list doesn't repeat until after 2²⁵⁶ − 1 numbers, a number with 78 digits. `Random.seed!(42)` doesn't put the 42 in the state: first it passes it through SHA-256, the function browsers use to check websites' certificates, so that two similar seeds give lists that look nothing like each other.
 
-**From 64 bits to what you ask for.** Each time, the generator gives 64 bits. `rand()` keeps 53 of them, the ones that fit in a `Float64`, and divides them by 2⁵³: that is why you can get 0 and never 1. `rand(1:6)` isn't `x % 6 + 1`, which would make the first numbers a tiny bit more likely; it uses Lemire's method, which discards the few values that would cause that imbalance. And `randn` uses the **ziggurat**: it covers the bell with 256 rectangles and, almost always, the number falls in one of them at the first try.
+**From 64 bits to what you ask for.** Each time, the generator gives 64 bits. `rand()` keeps 53 of them, the ones that fit in a `Float64`, and divides them by 2⁵³: that is why you can get 0 and never 1. `rand(1:6)` isn't `x % 6 + 1`, which would make the first numbers a tiny bit more likely; it uses Lemire's method, which discards the few values that would cause that imbalance. And `randn` uses the **ziggurat**: it covers the bell with 256 rectangles and, almost always, the number falls in one of them on the first try.
 
-**`rand(10)` isn't ten times `rand()`.** With seed 1, the first `rand()` is `0.07336635446929285`, but `rand(10)` starts with `0.0491718221481211`. To fill a vector of 8 decimals or more, Julia creates 8 child generators from the generator and moves them forward at the same time, with the processor's SIMD instructions: it is faster, and it gives different numbers. `rand(3)` does match three calls to `rand()`. They are equally random; the only thing that changes is which ones come up.
+**`rand(10)` isn't the same as calling `rand()` ten times.** With seed 1, the first `rand()` is `0.07336635446929285`, but `rand(10)` starts with `0.0491718221481211`. To fill a vector of 8 decimals or more, Julia creates 8 child generators from the generator and moves them forward at the same time, with the processor's SIMD instructions: it is faster, and it gives different numbers. `rand(3)` does match three calls to `rand()`. They are equally random; the only thing that changes is which ones come up.
 
 **A seed isn't forever.** Julia's documentation warns that a new version (from 1.12 to 1.13, for example) may change the numbers of a seed, because of a fix or a speed improvement, like the change of generator in Julia 1.7. What it does guarantee is the distribution: a die will still be a die. All the numbers in this chapter are from Julia 1.13.
 
@@ -192,21 +192,21 @@ h
 | The seed | `Random.seed!(42)` | `rng = np.random.default_rng(42)` | `set.seed(42)` |
 | A histogram | `histogram(x)` | `plt.hist(x)` | `hist(x)` |
 
-Watch out for the ends: in NumPy, `rng.integers(1, 7)` doesn't include the 7, and in R, `sample` without `replace = TRUE` doesn't repeat values, so it is no good for a die. And the same seed doesn't give the same numbers in the three languages: each one uses its own generator (NumPy, PCG64; R, Mersenne Twister).
+Watch out for the ends: in NumPy, `rng.integers(1, 7)` doesn't include the 7, and in R, `sample` without `replace = TRUE` doesn't repeat values, so it is no good for rolling a die several times. And the same seed doesn't give the same numbers in the three languages: each one uses its own generator (NumPy, PCG64; R, Mersenne Twister).
 :::
 
 ## Connections
 
 - `rand(1:6, 1000)` creates a vector in one go, like `zeros` and the ranges from *Vectors and ranges*. And `d1 .+ d2` is the dot from *Indexing, filters and the dot*.
 - `count(==(6), rolls)` is the `count(rolls .== 6)` of the masks, with a function instead of a mask.
-- The simulation in section 3 is a `for` that counts, like the ones in *Deciding and repeating*.
+- The simulation in section 3 is a `for` loop, like the ones in *Deciding and repeating*.
 - `==(6)` is a function, like the ones in *Functions*: you can store it in a variable, `is6 = ==(6)`, and call it, `is6(4)`.
 - `bar` and `histogram` make a plot, a value that is stored and shown, like `plot` in *Plots*.
 - The fact that a “random” number is a calculation that can be repeated is the same idea as the floating point in *Julia as a calculator*: the computer doesn't store what it seems to, but a very well-made approximation.
 
 ## What is still missing
 
-Simulation answers “how much?” questions with an approximate number: the proportion of sixes, the number of passes. But many questions are of the kind “for which value?”: at what price do you earn the most? At what point do two curves that aren't lines cross? Trying random values until you hit the right one would be slow and never exact. You need to search methodically, and that is the next chapter, *Equations and optimization*.
+Simulation answers “how much?” questions with an approximate number: the proportion of sixes, the number of passes. But many questions are of the kind “for which value?”: at what price do you earn the most? At what point do two curves that aren't straight lines cross? Trying random values until you hit the right one would be slow and never exact. You need to search methodically, and that is the next chapter, *Equations and optimization*.
 
 ## Exercises
 
@@ -235,7 +235,7 @@ Simulation answers “how much?” questions with an approximate number: the pro
 :class: afondo
 7. **Ten in one go.** In the cloud or on your computer, with `Random.seed!(1)`, compare `rand(10)` with `[rand() for i in 1:10]` (setting the seed before each one). Are they equal? And `rand(3)` with `[rand() for i in 1:3]`?
 
-8. **Without a seed.** On your computer, open Julia twice and type `rand()` as soon as it starts. Do you get the same number? Do it again with `using Random; Random.seed!(1); rand()`. What is special about this book, that it always gives the same numbers?
+8. **Without a seed.** On your computer, open Julia twice and type `rand()` as soon as it starts. Do you get the same number? Do it again with `using Random; Random.seed!(1); rand()`. What does this book do so that it always gives the same numbers?
 ::::
 
 ## Answers

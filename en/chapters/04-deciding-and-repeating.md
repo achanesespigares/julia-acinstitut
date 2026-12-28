@@ -12,7 +12,7 @@ kernelspec:
 
 ## Starting point
 
-When you grade a pile of exams, you do the same with each one: you look at the grade and decide what to write on the report card. Above 9, excellent; above 7, good; and so on. You repeat that gesture until the pile runs out. And sometimes you stop earlier, for example when you find the exam you were looking for.
+When you grade a pile of exams, you do the same with each one: you look at the grade and decide what to write on the report card. 9 or more, excellent; 7 or more, good; and so on. You do the same again and again until the pile runs out. And sometimes you stop earlier, for example when you find the exam you were looking for.
 
 ## The question
 
@@ -74,42 +74,42 @@ The last line is the short form of an `if` with two branches, the **ternary oper
 ### 2 · Repeating with for
 
 :::{tip} Predict
-What will `passes` and `total` be at the end? Follow the table below, pass by pass.
+What will `num_passed` and `total` be at the end? Follow the table below, pass by pass.
 :::
 
 ```{code-cell} julia
 grades = [9.0, 6.5, 4.0, 7.5, 3.0]
-passes = 0
+num_passed = 0
 total = 0.0
 for grade in grades
     if grade >= 5
-        passes += 1
+        num_passed += 1
         total += grade
     end
 end
-average = total / passes
+average = total / num_passed
 ```
 
 ```{anywidget} ../widgets/traza-jl.mjs
-{"archivo":"datos/trazas/04-deciding-and-repeating-2.json","config":{"columnas":["grade","passes","total"],"etiqueta":"for · running totals","fila_en":"fin_iteracion","idea":"grade takes each box of grades, one after another. passes and total are created before the loop and keep growing: each pass starts from what the previous one left.","titulo":"One pass for each grade"}}
+{"archivo":"datos/trazas/04-deciding-and-repeating-2.json","config":{"columnas":["grade","num_passed","total"],"etiqueta":"for · running totals","fila_en":"fin_iteracion","idea":"grade takes each box of grades, one after another. num_passed and total are created before the loop and keep growing: each pass starts from what the previous one left.","titulo":"One pass for each grade"}}
 ```
 
 On each pass, `grade` has the value of a different box: 9.0, 6.5, 4.0, 7.5 and 3.0. Inside, the `if` decides whether that grade counts. The table shows the state at the end of each pass: nothing changes on the third and the fifth, because 4.0 and 3.0 don't get through the `if`.
 
-`passes` and `total` are **running totals**: they are created before the loop with their initial value (0 and 0.0), and each pass adds something to them. `passes += 1` is the short form of `passes = passes + 1`. At the end there are 3 passing grades that add up to 23.0, and an average of 7.666666666666667.
+`num_passed` and `total` are **running totals**: they are created before the loop with their initial value (0 and 0.0), and each pass adds something to them. `num_passed += 1` is the short form of `num_passed = num_passed + 1`. At the end there are 3 passing grades that add up to 23.0, and an average of 7.666666666666667.
 
 `grade` is a **local** variable of the loop: it is created on each pass and disappears when the `for` ends. If you type `grade` afterward, Julia answers that it doesn't exist.
 
 :::{note} A loop or a mask?
-What you have just done with a `for` can be written with the masks from the previous chapter: `count(grades .>= 5)` and `sum(grades[grades .>= 5])`. In R or in Python people usually prefer the version with a mask, because their loops are slow. In Julia, loops are as fast as operations with the dot: choose whichever is easier to read.
+What you have just done with a `for` can be written with the masks from the previous chapter: `count(grades .>= 5)` and `sum(grades[grades .>= 5])`. In R or in Python people usually prefer the version with a mask, because their loops are slow. In Julia, once the code is inside a function, loops are as fast as operations with the dot: choose whichever is easier to read.
 :::
 
 ### 3 · Going through two vectors at once
 
 ```{code-cell} julia
-names = ["Ana", "Biel", "Carla"]
+students = ["Ana", "Biel", "Carla"]
 grades = [9.0, 4.0, 7.5]
-for (name, grade) in zip(names, grades)
+for (name, grade) in zip(students, grades)
     if grade >= 5
         println(name, ": passed with ", grade)
     else
@@ -125,9 +125,9 @@ end
 {"archivo":"datos/trazas/04-deciding-and-repeating-3.json","config":{"etiqueta":"for · pairs","idea":"zip joins the two vectors box by box: each pass gets a pair (name, grade). enumerate does the same with the position: you get (1, 9.0), (2, 4.0)…","titulo":"zip and enumerate"}}
 ```
 
-`zip(names, grades)` makes pairs: first `("Ana", 9.0)`, then `("Biel", 4.0)` and finally `("Carla", 7.5)`. When you write `for (name, grade) in …`, Julia splits each pair into two variables. It is like doing up a zipper, which is where the name *zip* comes from.
+`zip(students, grades)` makes pairs: first `("Ana", 9.0)`, then `("Biel", 4.0)` and finally `("Carla", 7.5)`. When you write `for (name, grade) in …`, Julia splits each pair into two variables. It is like closing a zipper, which is where the name *zip* comes from.
 
-`enumerate(grades)` gives pairs with the position first: `(1, 9.0)`, `(2, 4.0)`, `(3, 7.5)`. It is useful when you need to know which box you are in. Another way to have the position is to go through the indices, `for i in eachindex(grades)`, and read `grades[i]` inside.
+`enumerate(grades)` gives pairs with the position first: `(1, 9.0)`, `(2, 4.0)`, `(3, 7.5)`. It is useful when you need to know which box you are in. Another way to get the position is to go through the indices, `for i in eachindex(grades)`, and read `grades[i]` inside.
 
 ### 4 · Repeating as long as it takes
 
@@ -204,14 +204,14 @@ This has two consequences. The first: any type that defines `iterate` can be use
 Write the program from section 2 in a file called `grades.jl` and run it with `julia grades.jl`. It fails:
 
 ```text
-┌ Warning: Assignment to `passes` in soft scope is ambiguous because a global
-│ variable by the same name exists: `passes` will be treated as a new local. …
-ERROR: LoadError: UndefVarError: `passes` not defined in local scope
+┌ Warning: Assignment to `num_passed` in soft scope is ambiguous because a global
+│ variable by the same name exists: `num_passed` will be treated as a new local. …
+ERROR: LoadError: UndefVarError: `num_passed` not defined in local scope
 ```
 
-A loop creates its own space for variables. In the REPL, and in notebooks, Julia uses **soft scope**: if inside the loop you assign a variable that already exists outside, it understands that you mean that one. In a file it is stricter: the assignment creates a new **local** variable, which has no value when `passes += 1` tries to read it. The same happens with `julia -e`.
+A loop creates its own space for variables. In the REPL, and in notebooks, Julia uses **soft scope**: if inside the loop you assign a variable that already exists outside, it understands that you mean that one. In a file it is stricter: the assignment creates a new **local** variable, which has no value when `num_passed += 1` tries to read it. The same happens with `julia -e`.
 
-There are two ways to fix it. One is to say it explicitly with `global passes += 1`. The other, better one, is to put the code in a function, which is just what comes in the next chapter. This book, and its viewer, run the programs as the REPL does.
+There are two ways to fix it. One is to say it explicitly with `global num_passed += 1`. The other, better one, is to put the code in a function, which is just what comes in the next chapter. This book, and its viewer, run the programs as the REPL does.
 
 ### && as a short if
 
@@ -234,13 +234,13 @@ In Julia, indentation changes nothing, but people use it all the same because it
 
 ## Connections
 
-- The masks from the previous chapter and the loops from this one do the same job in two ways. In Julia you can choose without thinking about speed; you will see it with figures in the chapter *Performance*.
+- The masks from the previous chapter and the loops from this one do the same job in two ways. In Julia, inside a function, you can choose without thinking about speed; you will see it with figures in the chapter *Performance*.
 - `iterate` is the first example of an idea that runs all through Julia: the language is built on ordinary functions that you can extend. It will come back in *Multiple dispatch*.
 - The scope of variables (what can be seen from where) is the way into the next chapter.
 
 ## What is still missing
 
-You have already written the `if` that turns a grade into “good” or “fail”. But if tomorrow you need it in another program, or three times in this one, you will have to copy it whole. And if you change the cutoff for “good”, you will have to change it in every copy. You need to give that piece of code a name and use it whenever you need it: a **function**, the next chapter: [Functions](05-functions.md).
+You have already written the `if` that turns a grade into “good” or “fail”. But if tomorrow you need it in another program, or three times in this one, you will have to copy it whole. And if you change the cutoff for “good”, you will have to change it in every copy. You need to give that piece of code a name and use it whenever you need it. That is a **function**, and it is the subject of the next chapter, [Functions](05-functions.md).
 
 ## Exercises
 
@@ -312,5 +312,5 @@ You have already written the `if` that turns a grade into “good” or “fail�
 ::::{div}
 :class: afondo
 7. 111 steps, and the highest value is 9232. One way to write it: `while n != 1`, and inside `n = iseven(n) ? n ÷ 2 : 3n + 1`, `steps += 1` and `highest = max(highest, n)`.
-8. In a file, the `for` uses the strict scope: `total += grade` creates a new local `total`, with no value, and Julia gives ``UndefVarError: `total` not defined in local scope``. Fixes: write `global total += grade` inside the loop, or wrap the program in a `let total = 0.0 … end` block (or, better, in a function). Both versions print `19.5`.
+8. In a file, Julia applies the stricter rule: `total += grade` creates a new local `total`, with no value, and Julia gives ``UndefVarError: `total` not defined in local scope``. Fixes: write `global total += grade` inside the loop, or wrap the program in a `let total = 0.0 … end` block (or, better, in a function). Both versions print `19.5`.
 ::::

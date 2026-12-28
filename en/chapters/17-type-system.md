@@ -142,7 +142,7 @@ push!(v, 4.5)
 
 The parameter of `Vector{Int64}` says what it stores: `eltype(v)`, the type of its elements, is `Int64`. When you write a vector with numbers of several types, Julia **promotes** them to a common type, as `promote(1, 2.5)` does, giving `(1.0, 2.5)`: the integer becomes a decimal, because a decimal can store the 1 without losing anything and an integer can't store the 2.5.
 
-If you want each element to keep its own type, you can put the type of the vector in front of the square brackets: `Real[1, 2.5]` is a `Vector{Real}`, with an `Int64` and a `Float64` inside. It is more flexible but, as the “In depth” section explains, much slower.
+If you want each element to keep its own type, you can put the type of the elements in front of the square brackets: `Real[1, 2.5]` is a `Vector{Real}`, with an `Int64` and a `Float64` inside. It is more flexible but, as the “In depth” section explains, much slower.
 
 A vector doesn't change type after it has been created. `push!(v, 4.0)` works: Julia converts the 4.0 into the integer 4 without losing anything. But `push!(v, 4.5)` gives an **`InexactError: Int64(4.5)`**: the 4.5 doesn't fit in an integer, and Julia would rather warn you than round it without saying anything. It is the same error as in *Your own types*, when we tried to store 2.5 absences in an `Int` field.
 
@@ -183,11 +183,11 @@ When it builds `Point(3, 4)`, Julia looks at the arguments, sees two `Int64` val
 
 **A concrete type says how many bytes it takes up.** `sizeof(1)` and `sizeof(1.0)` are `8`: 64 bits each. But they don't mean the same thing: `bitstring(1.0)` gives `0011111111110000…0000`, the sign, the exponent and the mantissa of a floating-point number, the kind you met in the chapter *Julia as a calculator*, and the integer `1` would be 63 zeros and a one. The type is what tells Julia how to read those 64 bits.
 
-**Why `Vector{Real}` is slow.** A `Vector{Float64}` stores the numbers one after another, 8 bytes each, and Julia knows that they are all `Float64`: it can add them without asking. A `Vector{Real}` stores in each box the address of a number, which can be of any type, and on each addition Julia has to go and get it and look at what it is. With ten million numbers, adding up the `Vector{Real}` took about 18 times longer than the `Vector{Float64}` (0.21 s compared with 0.012 s on the test computer) and took up twice as much memory (160 MB compared with 80 MB). It is the first secret in the chapter *Performance*: use concrete types in containers.
+**Why `Vector{Real}` is slow.** A `Vector{Float64}` stores the numbers one after another, 8 bytes each, and Julia knows that they are all `Float64`: it can add them without asking. A `Vector{Real}` stores in each box the address of a number, which can be of any type, and on each addition Julia has to go and get it and look at what it is. With ten million numbers, adding up the `Vector{Real}` took about 18 times longer than the `Vector{Float64}` (0.21 s compared with 0.012 s on the test computer) and took up three times as much memory (240 MB compared with 80 MB). It is one of the tips in the chapter *Performance*: use concrete types in containers.
 
 **Invariance.** `Int64 <: Real` is `true`, but `Vector{Int64} <: Vector{Real}` is `false`. A `Vector{Real}` has to be able to store a 2.5, and a `Vector{Int64}` can't, so it isn't “a kind of” `Vector{Real}`. To say “a vector of any type of real number” you write `Vector{<:Real}`, and `Vector{Int64} <: Vector{<:Real}` is `true`. That is why a function that should accept vectors of integers and of decimals is written `f(v::Vector{<:Real})`, or simply `f(v::AbstractVector)`.
 
-**The children of a type.** `subtypes(Integer)` gives `Bool`, `Signed` and `Unsigned` (integers without a sign, such as `UInt8`); `subtypes(Real)` gives `AbstractFloat`, `AbstractIrrational` (the type of `π`), `Integer` and `Rational`. It comes in the InteractiveUtils package, which the REPL loads by itself; in a file you have to write `using InteractiveUtils`.
+**The children of a type.** `subtypes(Integer)` gives `Bool`, `Signed` and `Unsigned` (integers without a sign, such as `UInt8`); `subtypes(Real)` gives `AbstractFloat`, `AbstractIrrational` (where `π` belongs), `Integer` and `Rational`. `subtypes` comes in the InteractiveUtils package, which the REPL loads by itself; in a file you have to write `using InteractiveUtils`.
 
 **`Union` and `nothing`.** `findfirst(==(7), [1, 2, 3])` doesn't find anything and returns `nothing`, whose type is `Nothing`. So `findfirst` can return an `Int64` or a `Nothing`: its result is of type `Union{Nothing, Int64}`, a type that is “one of these two”. With `x === nothing` you check which one you got.
 
@@ -203,7 +203,7 @@ When it builds `Point(3, 4)`, Julia looks at the arguments, sees two `Int64` val
 | A method for each type | multiple dispatch: `f(x::Integer)`, `f(x::AbstractFloat)` | one method per class, or `functools.singledispatch` (only by the first argument) | S3: `f.integer`, `f.numeric`, by the class of the first argument |
 | Container of a single type | `Vector{Float64}` | `numpy.array([...], dtype = float)` (a list stores anything) | an atomic vector (`c(1, 2.5)` is all `double`) |
 
-In Python and in R, everyday numbers are not like Julia's: Python's `int` has no size limit (it doesn't wrap around, but it is slower), and in R `42` is a decimal; the integer is written `42L`. And dispatch in Python and R only looks at the first argument; Julia's looks at all of them at once.
+In Python and in R, everyday numbers are not like Julia's: Python's `int` has no size limit (it doesn't wrap around, but it is slower), and in R `42` is a decimal; the integer is written `42L`. And dispatch in Python and in R's S3 only looks at the first argument; Julia's looks at all of them at once.
 :::
 
 ## Connections

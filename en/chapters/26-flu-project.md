@@ -38,19 +38,19 @@ flu/
 └─ notebook.jl             a Pluto notebook with sliders
 ```
 
-And it moves forward in five steps: **looking** at the data (chapters 2 and 6), writing **the model** (chapters 5 and 15), **simulating** the outbreak and plotting it (chapters 12 and 15), **fitting** the two numbers to the data (chapter 14) and **checking it and telling the story** with tests and a notebook (chapters 22 to 24).
+And it moves forward in five steps: **looking** at the data (chapters 2 and 6), writing **the model** (chapters 5 and 15), **simulating** the outbreak and plotting it (chapters 12 and 15), **fitting** the two numbers to the data (chapter 14) and **checking it and presenting it** with tests and a notebook (chapters 22 to 24).
 
 :::{important} Two numbers for fourteen data points
 The model has two numbers we don't know, β and γ, and there are fourteen data points. If two numbers are enough to follow fourteen, the model has captured something true about the flu. And where it doesn't follow them, it will be telling us something too: what it is missing.
 :::
 
-You can download the whole folder: [flu.zip](https://julia.antonychanes.com/en/datos/proyectos/flu.zip). To repeat the project, all you have to do is open a terminal in it and type `julia --project=. analysis.jl`.
+You can download the whole folder: [flu.zip](https://julia.antonychanes.com/en/datos/proyectos/flu.zip). To repeat the project, open a terminal in it, install its packages the first time with `julia --project=. -e 'using Pkg; Pkg.instantiate()'`, and type `julia --project=. analysis.jl`.
 
 ## Building it
 
 ### 1 · Looking at the data
 
-A CSV file is a text: one line per day and the columns separated by commas. Here we write it inside the program, with `\n` where each line ends, so that the viewer can read it. In the project, `read_data` does the same with the lines of the file, which `readlines` gives.
+A CSV file is plain text: one line per day, with the columns separated by commas. Here we write it inside the program, with `\n` where each line ends, so that the viewer can read it. In the project, `read_data` does the same with the lines of the file, which `readlines` gives.
 
 :::{tip} Predict
 The text has a header line and fourteen days. How many boxes will `in_bed` end up with? And what type are the pieces `split` gives: numbers or strings?
@@ -71,12 +71,12 @@ maximum(abs.(in_bed .- other))
 ```
 
 ```{anywidget} ../widgets/traza-jl.mjs
-{"archivo":"datos/trazas/26-flu-project-1.json","config":{"etiqueta":"data","idea":"split cuts the text into lines and each line into two pieces, which are still strings. parse converts the second one into an integer, and push! stores it. At the end, the other transcription of the same data doesn't match on 11 of the 14 days.","titulo":"From a text to fourteen numbers"}}
+{"archivo":"datos/trazas/26-flu-project-1.json","config":{"etiqueta":"data","idea":"split cuts the text into lines and each line into two pieces, which are still strings. parse converts the second one into an integer, and push! stores it. At the end, the other transcription of the same data doesn't match on 11 of the 14 days.","titulo":"From a string to fourteen numbers"}}
 ```
 
 `split` gives pieces of text (`SubString{String}`, chapter 6), not numbers: `"298"` isn't `298`. That is why you need `parse(Int, …)`. We skip the first line, the header, with `lines[2:end]`.
 
-The last two lines hold a surprise. The 1978 note only published a figure, so every book that uses the data had to read it off that figure, and they didn't all read the same. `in_bed` is the transcription in the R package outbreaks, which takes it from a 2006 book on mathematical biology (De Vries and others). `other` is the one in the R package epimdr. The two agree on the first, second and fourth days, and on the other eleven they differ by up to 5 boys. There is no “right” version: they are two readings of the same figure. In section 4 we will see whether that changes the answer.
+The last two lines hold a surprise. The 1978 note only published a figure, so every book that uses the data had to read it off that figure, and they didn't all read the same numbers. `in_bed` is the transcription in the R package outbreaks, which takes it from a 2006 book on mathematical biology (De Vries and others). `other` is the one in the R package epimdr. The two agree on the first, second and fourth days, and on the other eleven they differ by up to 5 boys. There is no “right” version: they are two readings of the same figure. In section 4 we will see whether that changes the answer.
 
 The project's file has four columns: the day, the date (from January 22 to February 4, 1978), the boys in bed and the convalescent ones. We use the ones in bed.
 
@@ -85,12 +85,12 @@ The project's file has four columns: the day, the date (from January 22 to Febru
 The simplest model of an epidemic sorts the boys into three groups: **S**, *susceptible*, healthy boys who can catch the flu; **I**, *infected*, who are sick and pass it on; and **R**, *recovered*, who no longer catch it or pass it on. Two things happen every day:
 
 - **infections** = β · S · I / N: the more sick boys and the more healthy boys there are, the more encounters between them, and a part of those encounters passes on the flu. N = 763 is the total number of boys, and β measures how contagious the flu is.
-- **recoveries** = γ · I: every day a fixed part of the sick boys get better. If γ = 0.5, half of them; a sick boy spends, on average, 1/γ days in bed.
+- **recoveries** = γ · I: the sick boys get better at a rate that is a fixed fraction of how many there are. If γ = 0.5, that rate is half of them per day; a sick boy spends, on average, 1/γ days in bed.
 
-Infections go from S to I, and recoveries, from I to R. It is a system of three differential equations, like the spring in chapter 15, and `sir` calculates, for some values of S, I and R, how much each one changes in a day.
+Infections go from S to I, and recoveries go from I to R. It is a system of three differential equations, like the spring in chapter 15, and `sir` calculates, for some values of S, I and R, how much each one changes in a day.
 
 :::{tip} Predict
-With β = 1.67 and γ = 0.44, at first there are 762 healthy boys and 1 sick one. Later on, for example, 400 healthy, 250 sick and 113 recovered. At which of the two moments does the number of sick boys grow faster? About ten times faster, or about a hundred?
+With β = 1.67 and γ = 0.44, at first there are 762 healthy boys and 1 sick one. Later on there are, for example, 400 healthy, 250 sick and 113 recovered. At which of the two moments does the number of sick boys grow faster? About ten times faster, or about a hundred?
 :::
 
 ```{code-cell} julia
@@ -114,7 +114,7 @@ Look at the sum of each vector: −1.67 + 1.23 + 0.44 = 0. Nobody appears or dis
 
 ### 3 · Simulating the outbreak
 
-`sir` says how things change at one instant. To find out how they develop day by day, we move forward with Runge–Kutta, the order-4 method from chapter 15: `take_step` is its `rk4`, with β and γ passed on to `sir`. We take one step per day, with `h = 1.0`, and store the number of sick boys each day. We start with a single sick boy.
+`sir` says how things change at one instant. To find out how they develop day by day, we move forward with Runge–Kutta, the fourth-order method from chapter 15: `take_step` is its `rk4`, with β and γ passed on to `sir`. We take one step per day, with `h = 1.0`, and store the number of sick boys each day. We start with a single sick boy.
 
 :::{tip} Predict
 With β = 1.67 and γ = 0.44, on which day will the most boys be in bed? In the data it was the sixth, with 298.
@@ -156,11 +156,11 @@ plot!(1:14, I, label = "SIR model")
 
 This trace is long: 14 days with four calls to `sir` each. When you reach a call you already understand, the **Skip the call** button (or the S key) goes straight to the step where it returns its result.
 
-The model puts the peak on the sixth day, with 288 sick boys, and so does the data, with 298. Until day 9, the two curves stay close. At the end they move apart: on day 14, the model still has 25.6 boys in bed, and the data, 4. The model gets better more slowly than the boys. We will come back to this in the connections.
+The model puts the peak on the sixth day, with 288 sick boys, and so does the data, with 298. Until day 9, the two curves stay close. At the end they move apart: on day 14, the model still has 25.6 boys in bed, and the data has 4. In the model, the boys get better more slowly than they really did. We will come back to this in the connections.
 
 ### 4 · Fitting β and γ
 
-β = 1.67 and γ = 0.44 haven't come out of nowhere: they are the best ones. But best in what sense? As in chapter 16, we measure how wrong the model is with the **sum of the squared errors**: for each day, the difference between the model and the data, squared, and all of them added up. The smaller, the better. And we look for the β and the γ that make it smallest, as in chapter 14: by trying.
+β = 1.67 and γ = 0.44 didn't come out of nowhere: they are the best ones. But best in what sense? As in chapter 16, we measure how wrong the model is with the **sum of the squared errors**: for each day, the difference between the model and the data, squared, and all of them added up. The smaller, the better. And we look for the β and the γ that make it smallest, as in chapter 14: by trying values.
 
 :::{tip} Predict
 With γ = 0.44, we try three values of β: 1.3, 1.67 and 2.0. Which one will give the smallest error? And will the error of the other two be twice as large, ten times as large, or even more?
@@ -224,9 +224,9 @@ julia> fit(in_bed, 1.0:0.01:2.5, 0.2:0.01:0.8)
 
 Julia does the 9,211 simulations in about four hundredths of a second. β = 1.67, γ = 0.44 wins, the same β as on the line above. And with the other transcription of the data, `other`, the same pair wins, with an error of 4,221.1. The two readings of the figure are different, but what they say about the flu is the same: the answer doesn't depend on those differences.
 
-### 5 · Checking it and telling the story
+### 5 · Checking it and presenting it
 
-Before you believe a model, you check that it does what it says, with tests (chapter 22). What you can best check is what we already know has to happen, without looking at the data. Nobody appears or disappears, so, after a step, S + I + R still has to be 763. And without infections, with β = 0, the outbreak has to die out.
+Before you believe a model, you check that it does what it says, with tests (chapter 22). The easiest thing to check is what we already know has to happen, without looking at the data. Nobody appears or disappears, so, after a step, S + I + R still has to be 763. And without infections, with β = 0, the outbreak has to die out.
 
 :::{tip} Predict
 Will both tests pass? The first one compares with `≈` and not with `==`: why?
@@ -257,11 +257,11 @@ R0 = 1.67 / 0.44
 {"archivo":"datos/trazas/26-flu-project-5.json","config":{"etiqueta":"tests","idea":"A step of the model doesn't create or destroy boys: S + I + R is still 763. And without infections, the number of sick boys can only go down. Both tests pass. R0, the number of boys each sick boy infects at first, is almost 3.8.","titulo":"What has to happen"}}
 ```
 
-Both pass. The first one uses `≈` because calculations with decimals can leave a difference in the last digit (chapter 1). Here it gives exactly `763.0`, but a test shouldn't depend on that luck. In the project, `test/runtests.jl` puts together eight, in a `@testset`: besides these two, that 14 days are read, that the first one has 3 and the maximum is 298, that the model's peak falls on the sixth day and that `fit` gives 1.67 and 0.44.
+Both pass. The first one uses `≈` because calculations with decimals can leave a difference in the last digit (chapter 1). Here it gives exactly `763.0`, but a test shouldn't depend on that luck. In the project, `test/runtests.jl` has eight tests in a `@testset`. Besides ones like these two, they check, among other things, that 14 days are read, that the first one has 3 and the maximum is 298, that the model's peak falls on the sixth day and that `fit` gives 1.67 and 0.44.
 
-And now we can tell what we have learned about the flu:
+And now we can present what we have learned about the flu:
 
-- **γ = 0.44**: every day, 44% of the sick boys get better. A boy spends, on average, 1/0.44 ≈ 2.3 days in bed.
+- **γ = 0.44**: the sick boys get better at a rate of 44% of them per day (over one whole day, about 36% do, because there are fewer and fewer left). A boy spends, on average, 1/0.44 ≈ 2.3 days in bed.
 - **β = 1.67**: at first, when almost everybody is healthy, each sick boy infects 1.67 boys a day.
 - **R₀ = β/γ ≈ 3.8**: in his 2.3 days of illness, each sick boy infects, at first, about 3.8 boys. This is the **basic reproduction number**. If it were less than 1, each sick boy would infect fewer than one, and the outbreak wouldn't take off.
 
@@ -333,7 +333,7 @@ sol = solve(prob, Tsit5(), saveat = 1.0)
 
 With `Tsit5`, OrdinaryDiffEq 7.8.1 takes 20 steps in the fourteen days, and its numbers of sick boys differ from those of `simulate` by fewer than 3 boys (the largest difference, on day 5: 213.2 compared with 210.4). Fitting with it and with Optim gives β = 1.6692 and γ = 0.4435: the same flu.
 
-**The grid, on several cores.** Each pair (β, γ) is simulated without looking at the others, so the grid is like section 1 of chapter 25: work that shares itself out. Each thread writes in its own box of `errors`, and nobody overwrites anybody:
+**The grid, on several cores.** Each pair (β, γ) is simulated without looking at the others, so the grid is like section 1 of chapter 25: work that splits up by itself. Each thread writes in its own box of `errors`, and nobody overwrites anybody:
 
 ```julia
 function fit_threads(data, βs, γs)
@@ -347,9 +347,9 @@ function fit_threads(data, βs, γs)
 end
 ```
 
-With a grid of thousandths (226,051 pairs) and `julia -t 2`, on the test computer, `fit` took between 0.84 and 0.91 seconds and `fit_threads`, between 0.61 and 0.68: only 1.3 or 1.4 times as fast, not twice. The reason is the one from chapter 19: each simulation creates many small vectors, and both threads have to wait for the garbage collector. A version that stores S and I in two numbers instead of a vector doesn't create any: it took 0.10 seconds with one thread and 0.06 with two, 1.7 to 1.9 times as fast. First you fix the memory; then you share out the work. Both give the same minimum: β = 1.676, γ = 0.444.
+With a grid in steps of two thousandths (226,051 pairs) and `julia -t 2`, on the test computer, `fit` took between 0.84 and 0.91 seconds and `fit_threads` took between 0.61 and 0.68: only 1.3 or 1.4 times as fast, not twice. The reason is the one from chapter 19: each simulation creates many small vectors, and both threads have to wait for the garbage collector, the part of Julia that frees memory nobody uses anymore. A version that stores S and I in two numbers instead of a vector doesn't create any: it took 0.10 seconds with one thread and 0.06 with two, 1.7 to 1.9 times as fast. First you fix the memory; then you split up the work. Both give the same minimum: β = 1.676, γ = 0.444.
 
-**So that it works tomorrow.** The project's `Project.toml` says which packages it uses, with `[compat] Plots = "1.41"` and `julia = "1.13"`, and its `Manifest.toml`, their exact versions. On another computer, `using Pkg; Pkg.activate("."); Pkg.instantiate()` installs exactly those versions (chapter 23). Paths are written with `joinpath(@__DIR__, …)`, from the file's folder, so that they work wherever you run it from. And the notebook stores its own `Project.toml` and its `Manifest.toml` inside.
+**So that it works tomorrow.** The project's `Project.toml` says which packages it uses, with `[compat] Plots = "1.41"` and `julia = "1.13"`, and its `Manifest.toml` gives their exact versions. On another computer, `using Pkg; Pkg.activate("."); Pkg.instantiate()` installs exactly those versions (chapter 23). Paths are written with `joinpath(@__DIR__, …)`, from the file's folder, so that they work wherever you run it from. And the notebook stores its own `Project.toml` and its `Manifest.toml` inside.
 
 **What we left out.** The file also has the convalescent boys, who were no longer in bed but hadn't gone back to class yet. A model with a fourth group, C, would use them. And an SEIR model would add the boys who have been infected but aren't contagious yet. Both are good projects to go on with.
 ::::
@@ -357,7 +357,7 @@ With a grid of thousandths (226,051 pairs) and `julia -t 2`, on the test compute
 :::{admonition} The same idea in three languages
 :class: seealso
 
-The real fit, with a differential equation solved accurately and Nelder–Mead to look for the minimum, checked in all three languages:
+The real fit, with a differential equation solved accurately (tolerances of 10⁻⁸ in Julia and Python) and Nelder–Mead to look for the minimum, checked in all three languages:
 
 | | Julia | Python | R |
 |---|---|---|---|
@@ -373,12 +373,12 @@ All three agree to about four digits. The numbers in section 4 are slightly diff
 - **Reading data** (chapter 6): `split` and `parse`, with the `SubString`s that aren't numbers.
 - **Functions and vectors** (chapters 2 and 5): `sir` receives and returns vectors, and `.-` and `.^` work out the error day by day.
 - **Differential equations** (chapter 15): `take_step` is the `rk4` for the spring, with two more parameters.
-- **Optimization** (chapter 14): the grid and Nelder–Mead look, like the cardboard box, for the value that makes a number as small as possible.
+- **Optimization** (chapter 14): the grid and Nelder–Mead look, as with the cardboard box, for the value that makes a number as small as possible.
 - **Data and statistics** (chapter 16): the sum of the squared errors, the same idea as the least-squares line.
 - **Tests, environments and notebooks** (chapters 22, 23 and 24): a project that somebody else can repeat, check and move with sliders.
-- **Parallelism and performance** (chapters 19 and 25): sharing out the grid, and why you have to look at the memory first.
+- **Parallelism and performance** (chapters 19 and 25): splitting up the grid, and why you have to look at the memory first.
 
-And what the model doesn't explain. At the end of the outbreak, the data goes down faster than the model: the boys got out of bed sooner than γ says, and became convalescent. And if you let the model run for two months, 744 of the 763 boys end up infected, but only 512 were ever in bed. Perhaps some of them were infected without getting sick, or perhaps it is that the model assumes that everybody meets everybody, and a boarding school isn't like that. A simple model that is wrong in specific places is useful: it tells you where to look.
+And then there is what the model doesn't explain. At the end of the outbreak, the data goes down faster than the model: the boys got out of bed sooner than γ says, and became convalescent. And if you let the model run for two months, 744 of the 763 boys end up infected, but only 512 were ever in bed. Perhaps some of them were infected without getting sick, or perhaps it is that the model assumes that everybody meets everybody, and a boarding school isn't like that. A simple model that is wrong in specific places is useful: it tells you where to look.
 
 ## What is still missing
 

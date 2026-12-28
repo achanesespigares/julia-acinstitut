@@ -8,7 +8,7 @@
 "agrupar por varias columnas"⟹"grouping by several columns"
 "combine con opciones"⟹"combine with options"
 "combine con "⟹"combine with "
-"cambiar las casillas de un grupo desde la función de combine"⟹"changing the boxes of a group from combine's function"
+"cambiar las casillas de un grupo desde la función de combine"⟹"changing the cells of a group from combine's function"
 "esta forma de resumir en combine"⟹"this way of summarizing in combine"
 "combine con una función que no da un solo valor"⟹"combine with a function that doesn't give a single value"
 "esta función de DataFrames"⟹"this DataFrames function"

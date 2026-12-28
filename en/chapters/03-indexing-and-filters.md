@@ -12,7 +12,7 @@ kernelspec:
 
 ## Starting point
 
-In a spreadsheet, to keep only the students who passed you don't delete rows by hand: you put a **filter** on the grades column, choose “greater than or equal to 5”, and the spreadsheet hides the rest. And if you only want the first three rows, you select them by dragging the mouse.
+In a spreadsheet, to keep only the students who passed, you don't delete rows by hand: you put a **filter** on the grades column, choose “greater than or equal to 5”, and the spreadsheet hides the rest. And if you only want the first three rows, you select them by dragging the mouse.
 
 ## The question
 
@@ -20,7 +20,7 @@ How do you get a slice of a vector, or only the boxes that meet a condition, wit
 
 ## The idea
 
-A number isn't the only thing that fits inside the square brackets. There are three:
+A number isn't the only thing you can put inside the square brackets. You can put three things there:
 
 - **a number**, `grades[2]`: box 2;
 - **a range or a vector of numbers**, `grades[2:4]` or `grades[[1, 3]]`: those boxes, in that order;
@@ -81,7 +81,7 @@ failing = grades[.!passed]
 {"archivo":"datos/trazas/03-indexing-and-filters-2.json","config":{"etiqueta":"filters · masks","idea":"passed has a true or a false for each grade. Used as an index, it lets through the boxes with true. .! flips each box: the failing grades.","titulo":"The mask chooses"}}
 ```
 
-`passed` and `grades` have the same size, 6, and go box by box: the first `true` in `passed` says that the first grade gets through the filter. `grades[passed]` collects the grades with `true`, in their order: `[9.0, 6.5, 7.5, 8.0]`. With that, the average of the passing grades is a single line, 7.75.
+`passed` and `grades` have the same size, 6, and line up box by box: the first `true` in `passed` says that the first grade gets through the filter. `grades[passed]` collects the grades with `true`, in their order: `[9.0, 6.5, 7.5, 8.0]`. With that, the average of the passing grades is a single line, 7.75.
 
 Two functions work directly with the mask:
 
@@ -111,7 +111,7 @@ grades .>= 5 .& grades .< 9
 {"archivo":"datos/trazas/03-indexing-and-filters-3.json","config":{"etiqueta":".& · .| · .&&","idea":".& and .| combine two masks box by box. Without parentheses, Julia does the .& first (5 .& grades) and the expression fails: “and” can't be applied to an integer and a decimal.","titulo":"And, or, box by box"}}
 ```
 
-`(grades .>= 5) .& (grades .< 9)` gives `true` in the boxes where both conditions are met: a pass, but not top marks. `(grades .< 5) .| (grades .>= 9)` gives `true` where at least one of them is met: the extremes.
+`(grades .>= 5) .& (grades .< 9)` gives `true` in the boxes where both conditions are met: a passing grade, but not an excellent one. `(grades .< 5) .| (grades .>= 9)` gives `true` where at least one of them is met: the extremes.
 
 The last line has no parentheses, and Julia reads it in another way. The `.&` comes before the comparisons, just as multiplication comes before addition. So Julia first calculates `5 .& grades`, “5 and each grade”, and that makes no sense: there is no “and” between an integer and a decimal. The error says so, `no method matching &(::Int64, ::Float64)`. The practical rule is **always use the parentheses**.
 
@@ -161,7 +161,7 @@ Its type tells the story: `SubArray{Float64, 1, Vector{Float64}, Tuple{UnitRange
 
 And what about `v[v .< 5] .= 5.0`? There Julia doesn't make a copy that it would then throw away: on the left of a `.=`, a slice is automatically a view. That is why the assignment changes `v`.
 
-One more thing about masks. Julia doesn't grow the result one `true` at a time: `grades[passed]` first calculates how many boxes get through (`count`), to set aside all the space for the result in one go, and then copies them. You will come back to views, with figures for time and memory, in the chapter *Memory: copies and views*. For now, the lab's viewer can't draw views yet.
+One more thing about masks. Julia doesn't grow the result one `true` at a time: `grades[passed]` first calculates how many boxes get through (`count`), to set aside all the space for the result in one go, and then copies them. You will come back to views, with figures for time and memory, in the chapter *Memory: copies and views*. The lab draws views too, so you can try this example there.
 ::::
 
 :::{admonition} The same idea in three languages
@@ -182,7 +182,7 @@ NumPy needs the parentheses for the same reason as Julia: its `&` also comes bef
 ## Connections
 
 - Masks are the way to work with data. In Part III, filtering a table of data will be exactly this: a condition that gives `true` or `false` for each row.
-- `findall`, `count` and `filter` also accept a function instead of a mask. You will see this properly in the chapter on functions: `filter(x -> x >= 5, grades)` does the same as `grades[grades .>= 5]`.
+- `findall` and `count` also accept a function instead of a mask, and `filter` always takes one. You will see this properly in the chapter on functions: `filter(x -> x >= 5, grades)` does the same as `grades[grades .>= 5]`.
 - The fact that a slice is a copy, and that on the left of `.=` it is a view, will come back in *Memory: copies and views*, in Part IV.
 
 ## What is still missing
@@ -193,7 +193,7 @@ A filter applies the same rule to all the boxes. But sometimes what you have to 
 
 1. **Slices.** With `v = [10, 20, 30, 40, 50, 60]`, write the index that gives: the first three boxes; the last two; the even-numbered boxes; the vector in reverse order (hint: a range with a negative step).
 
-2. **Counting and locating.** With `t = [12.5, 18.0, 21.3, 25.8, 19.9, 30.1]`, the temperatures of a week, calculate how many days went above 20 degrees and which ones they were (their positions).
+2. **Counting and locating.** With `t = [12.5, 18.0, 21.3, 25.8, 19.9, 30.1]`, the temperatures of six days, calculate how many days went above 20 degrees and which ones they were (their positions).
 
 3. **The average of the passing grades.** With `grades = [4.5, 7.0, 5.0, 3.2, 8.8]`, calculate in a single line the average of the passing grades.
 
@@ -227,6 +227,6 @@ A filter applies the same rule to all the boxes. But sometimes what you have to 
 
 ::::{div}
 :class: afondo
-7. They give the same: the mask chooses the boxes with `true`, and `findall` gives their positions. Storing the positions lets you use them again: `idx = findall(grades .>= 5)` and then `names[idx]`, `grades[idx]`, `ages[idx]`… without comparing again.
+7. They give the same: the mask chooses the boxes with `true`, and `findall` gives their positions. Storing the positions lets you use them again: `idx = findall(grades .>= 5)` and then `students[idx]`, `grades[idx]`, `ages[idx]`… without comparing again.
 8. `v` is `[1, 0, 0, 0, 5]`: the view is a window onto boxes 2 to 4 of `v`. With `w = v[2:4]`, `w` is a copy, and `w .= 0` changes `w` but leaves `v` as it was.
 ::::

@@ -6,7 +6,7 @@
 "un gráfico de más de 5000 puntos"⟹"a plot with more than 5000 points"
 "un histograma con barras de ancho tan cerca de una potencia de 10"⟹"a histogram with bars whose width is this close to a power of 10"
 "un histograma de tantas barras"⟹"a histogram with this many bars"
-"este número de barras: cae justo en el borde y depende del último decimal"⟹"this number of bars: it falls right on the edge and depends on the last decimal"
+"este número de barras: cae justo en el borde y depende del último decimal"⟹"this number of bars: it falls right on the edge and depends on the last digit"
 "bins = :sturges con este tamaño"⟹"bins = :sturges with this size"
 "un entero tan grande en un gráfico"⟹"an integer this large in a plot"
 "una fracción tan grande en un gráfico"⟹"a fraction this large in a plot"

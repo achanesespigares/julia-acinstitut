@@ -12,7 +12,7 @@ kernelspec:
 
 ## Starting point
 
-The grades of a class almost always end up in a spreadsheet: one row per student and one column per piece of data, with its name at the top. The names column has text; the years column, whole numbers; the grades column, decimals. And what people do with that spreadsheet is always much the same: keep the students who passed, sort by grade or work out the average of each year.
+The grades of a class almost always end up in a spreadsheet: one row per student and one column per piece of data, with its name at the top. The names column has text, the years column has whole numbers and the grades column has decimals. And what people do with that spreadsheet is always much the same: keep the students who passed, sort by grade or work out the average of each year.
 
 ## The question
 
@@ -53,7 +53,7 @@ class.age
 ```
 
 ```{anywidget} ../widgets/traza-jl.mjs
-{"archivo":"datos/trazas/10-data-tables-1.json","config":{"etiqueta":"DataFrame","idea":"A data table has named columns, each with its type. You read a whole column with a dot; one cell, with the row and the name of the column; a row, with the row and a colon.","titulo":"The class table"}}
+{"archivo":"datos/trazas/10-data-tables-1.json","config":{"etiqueta":"DataFrame","idea":"A data table has named columns, each with its type. You read a whole column with a dot; one cell with the row and the name of the column, and a whole row with its number and a colon.","titulo":"The class table"}}
 ```
 
 `using DataFrames` loads the package: until that line, Julia doesn't know what a `DataFrame` is. You create the table by giving a vector to each column, all with the same number of boxes. The statement takes up three lines, but it is only one: Julia keeps reading until the parenthesis is closed.
@@ -62,7 +62,7 @@ The viewer draws it as a spreadsheet. At the top, the name of each column and, b
 
 `class.grade` is the grades column, a `Vector{Float64}` like any other. You ask for one cell with the row and the name of the column, `class[2, :grade]`, which gives 4.5. The name is written `:grade`, with a colon in front: it is a **symbol**, a name that Julia stores just as it is, without looking for a variable with that name.
 
-`class[2, :]` is the whole of row 2, and the console writes it the way DataFrames writes its tables: the title, the names and types of the columns, and the row with its number. The last line asks for a column that doesn't exist, and Julia stops with ``ArgumentError: column name :age not found in the data frame``.
+`class[2, :]` is all of row 2, and the console writes it the way DataFrames writes its tables: the title, the names and types of the columns, and the row with its number. The last line asks for a column that doesn't exist, and Julia stops with ``ArgumentError: column name "age" not found in the data frame; existing most similar names are: "name"``. It even suggests the name that looks most like the one you asked for.
 
 ### 2 · Filtering and sorting
 
@@ -179,14 +179,14 @@ If you want a copy to work on without touching the table, use `class[:, :grade]`
 
 ::::{div}
 :class: afondo
-### 6 · Tables on the inside
+### 6 · Inside a table
 
 A `DataFrame` stores a list of columns and an index with their names. Each column is an ordinary Julia vector, with its type. This has two consequences:
 
 - **Working by columns is what's fast.** `mean(class.grade)` goes through a `Vector{Float64}` that is contiguous in memory, as in *Matrices*. Going row by row (`for row in eachrow(class)`) is convenient, but slower: each row jumps from one column to another.
 - **The type `DataFrame` doesn't say what is inside.** `typeof(class)` is just `DataFrame`: when a function receives the table, Julia doesn't know in advance what type its columns are. For heavy calculations, the DataFrames documentation recommends a “function barrier”: passing the columns to a function, `weighted_average(class.grade, class.weight)`, which does know that it receives two `Vector{Float64}`.
 
-Real data isn't typed in by hand. With the CSV.jl package, you can save a table to a text file, and read it back, with one line per row and the columns separated by commas:
+Real data isn't typed in by hand. With the CSV.jl package, you can save a table to a text file, with one line per row and the columns separated by commas, and read it back:
 
 ```julia
 using CSV, DataFrames
@@ -218,12 +218,12 @@ All three store tables by columns. In R, `data.frame` comes with the language; i
 - The masks from *Indexing, filters and the dot* choose rows of a table just as they choose boxes of a vector.
 - A table is like a matrix in which each column has its own type and its own name, and it is stored, like matrices, by columns.
 - A shared column (`col = class.grade`) is the same as `b = a` with a vector; a copy, `class[:, :grade]`, is like `copy`.
-- A vector of `Student`, from the previous chapter, stores the class **by rows**; a `DataFrame`, **by columns**. In *Performance* you will see why the second way is usually faster.
+- A vector of `Student`, from the previous chapter, stores the class **by rows**; a `DataFrame` stores it **by columns**. In *Performance* you will see why the second way is usually faster.
 - In Part III, *Data and statistics* and *Plots* will work with tables like this one.
 
 ## What is still missing
 
-This table brings Part II to an end: you can now store strings, dictionaries, matrices, types of your own and tables. In *Matrices* you multiplied the grades by the weights to get the final grade. But what about the other way around? If you know the final grades of several students and their grades in each exam, can you find out the weights? That means solving a system of equations, and in Julia you write it with a single slash: `A \ b`. It is the beginning of Part III, in *Linear algebra*.
+This table brings Part II to an end: you can now store strings, dictionaries, matrices, types of your own and tables. In *Matrices* you multiplied the grades by the weights to get the final grade. But what about the other way around? If you know the final grades of several students and their grades on each exam, can you find out the weights? That means solving a system of equations, and in Julia you write it with a single slash: `A \ b`. It is the beginning of Part III, in *Linear algebra*.
 
 ## Exercises
 

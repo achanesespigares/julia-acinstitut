@@ -138,7 +138,7 @@ p * 2
 {"archivo":"datos/trazas/18-multiple-dispatch-4.json","config":{"etiqueta":"Base.:+ · Base.:*","idea":"Operators are functions of Julia, from the Base module. Base.:+(a::Point, b::Point) adds a method to them for your points. Since dispatch looks at all the arguments, a number times a point and a point times a number are different methods.","titulo":"A new method for an operator"}}
 ```
 
-`p + q` is another way of writing `+(p, q)`: a call to the function `+` with two arguments. `+` is one of Julia's functions, from the `Base` module, and it already has a great many methods (`length(methods(+))` gives 190 in a freshly opened REPL): one for two integers, another for an integer and a decimal, another for two fractions… None for points.
+`p + q` is another way of writing `+(p, q)`: a call to the function `+` with two arguments. `+` is one of Julia's functions, from the `Base` module, and it already has a great many methods (`length(methods(+))` gives 190 in a freshly opened REPL): one for two integers, another for two fractions, another for two numbers of different types… None for points.
 
 `Base.:+(a::Point, b::Point) = …` **adds a method to it**. You write it like that, with `Base.` in front, to say that it isn't a new function of yours that happens to be called `+`, but one more method for Julia's `+`. From that moment on, `p + q` works and gives `Point{Int64}(4, 6)`. Inside the method, `a.x + b.x` uses `+` again, this time with two integers, and Julia chooses the method for integers: dispatch is at work in every `+`.
 
@@ -202,7 +202,7 @@ The most striking part is the last line. `sum` is one of Julia's functions, writ
 | A method according to the types | multiple dispatch: all the arguments | one method per class, or `functools.singledispatch`: only the first argument | S3: the first argument; S4 (`setMethod` with `signature("integer", "numeric")`): all of them |
 | Add two points | `Base.:+(a::Point, b::Point)` | `def __add__(self, other)` in the class | `setMethod("+", signature("Point", "Point"))` in S4 |
 | A number times a point, and the other way around | two methods of `*`: `(::Real, ::Point)` and `(::Point, ::Real)` | `__rmul__` and `__mul__` | two methods with the two signatures |
-| Two methods that fit equally well | error: `is ambiguous`, with the fix | almost never, because it only looks at the first; with multiple inheritance, `RuntimeError: Ambiguous dispatch` | S4 picks one and tells you with a note |
+| Two methods that fit equally well | error: `is ambiguous`, with the fix | almost never, because it only looks at the first; if the value fits two unrelated abstract classes, `RuntimeError: Ambiguous dispatch` | S4 picks one and tells you with a note |
 
 In Python, `p * 2` without `__mul__` gives `TypeError: unsupported operand type(s) for *: 'Point' and 'int'`: the same problem as in section 4, but solved with special methods inside the class, not with methods of `*`. In R with S4, the ambiguity of `mix(1L, 2L)` isn't an error: R picks the method `integer#numeric` and prints a note saying that `numeric#integer` would be valid too. Julia would rather stop.
 :::
@@ -210,7 +210,7 @@ In Python, `p * 2` without `__mul__` gives `TypeError: unsupported operand type(
 ## Connections
 
 - The methods with one argument from *The type system* (`what_is`) and from *Your own types* (`area`) were already multiple dispatch, with a single position.
-- `1 + 2.5` has worked since *Julia as a calculator* because `+` has a method for an integer and a decimal that promotes the integer, like `promote` in *The type system*.
+- `1 + 2.5` has worked since *Julia as a calculator* because `+` has a method for two numbers of different types that promotes them to a common one, like `promote` in *The type system*.
 - `Point{T}` is the type with a parameter from the previous chapter; here it learns to add.
 - The `MethodError` from `p * 2` is the one from `half(7.0)`: no method fits those types.
 - `sum` of a vector of points works for the same reason that `sum` of a mask counts the `true` values (*Indexing, filters and the dot*): `sum` adds with `+`, and `+` knows what to do with each type.

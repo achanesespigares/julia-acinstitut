@@ -21,8 +21,8 @@ Write your program, or choose an example, and press **Run and watch, step by ste
 {"config":{"tipo":"laboratorio"}}
 ```
 
-:::{note} How it works inside
-Julia can't run in a browser yet: before running each function, it compiles it with LLVM, a huge compiler that doesn't fit here. This lab is an **interpreter of our own**: it reads your program with the Julia grammar from [tree-sitter](https://tree-sitter.github.io/) and runs it following Julia's rules. Integers have 64 bits and wrap around as they do in Julia, decimals use the same standard, strings are counted in UTF-8 bytes and errors come with the same text.
+:::{note} How it works internally
+Julia can't run in a browser yet: before running each function, it compiles it with LLVM, a huge compiler that doesn't fit here. This lab is an **interpreter of our own**: it reads your program with the Julia grammar from [tree-sitter](https://tree-sitter.github.io/) and runs it following Julia's rules. Integers have 64 bits and wrap around as they do in Julia, decimals use the same standard, positions in a string are counted in UTF-8 bytes and errors come with the same text.
 
 To make sure it doesn't stray from Julia by even a millimeter, each program in the chapters and a whole set of tests run with the interpreter and with real Julia, and the two traces are compared step by step: variables, types, console and errors. When there is something it can't do, **it says so** and sends you to the cloud, instead of making up a result. The part it understands grows with each new chapter.
 :::
@@ -57,4 +57,4 @@ This is the way people really work, and the one the Julia project itself recomme
   curl -fsSL https://install.julialang.org | sh
   ```
 
-Then type `julia` to open the REPL, the window where you talk to Julia line by line. The programs in the book run there exactly as they do in the viewers. The full instructions are on the [official downloads page](https://julialang.org/downloads/).
+Then type `julia` to open the REPL, the window where you talk to Julia line by line. The programs in the book give the same results there as in the viewers. The full instructions are on the [official downloads page](https://julialang.org/downloads/).

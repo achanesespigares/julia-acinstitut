@@ -13,7 +13,8 @@ RAIZ = AQUI.parents[1]
 ES = {p.name[:2]: p for p in (RAIZ / "capitulos").glob("[0-9]*.md")}
 EN = {p.name[:2]: p for p in (RAIZ / "en" / "chapters").glob("[0-9]*.md")}
 # los que cambian a propósito: (capítulo, bloque) → por qué
-ESPERADOS = {("06", 1): "«hola» → “hello”: cinco letras en vez de cuatro"}
+ESPERADOS = {("06", 1): "«hola» → “hello”: cinco letras en vez de cuatro",
+             ("07", 6): "Int(hash(…)) en vez de hash(…), que sale en hexadecimal (errata del original)"}
 elegidos = [a for a in sys.argv[1:] if a.isdigit()] or sorted(ES)
 
 

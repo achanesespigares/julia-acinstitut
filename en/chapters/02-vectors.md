@@ -52,7 +52,7 @@ grades[5]
 
 The boxes are numbered **from 1**, as in R and as in mathematics: the first element of a vector $v$ is $v_1$. Inside the square brackets, `end` means “the last one”, so `grades[end]` works whatever the length is.
 
-`mixed` turns out to be a `Vector{Float64}`: the integers 1 and 3 have become `1.0` and `3.0`. Julia looks for a type that can hold all the values without losing anything, and uses it for the whole vector. If there isn't one, as in `[1, "two"]`, the vector is a `Vector{Any}`, which can hold anything. It works, but it is much slower.
+`mixed` turns out to be a `Vector{Float64}`: the integers 1 and 3 have become `1.0` and `3.0`. Julia looks for a type that all the values can be converted to, and uses it for the whole vector. If there isn't one, as in `[1, "two"]`, the vector is a `Vector{Any}`, which can hold anything. It works, but it is much slower.
 
 You can change the boxes: `grades[2] = 6.8` changes the second one. What you can't do is read a box that doesn't exist. `grades[5]` gives a `BoundsError`, an “out of bounds” error. Julia doesn't make up a value for the fifth box: it stops.
 
@@ -87,7 +87,7 @@ At the end, `grades + 0.5` gives an error. It is worth reading: *no method match
 The dot works with any operator (`.-`, `.*`, `./`, `.^`, `.==`…) and with any function, your own included: `sqrt.(v)`, `round.(v)`, `abs.(v)`. And you can chain them: `2 .* v .+ 1` does both calculations box by box in a single pass.
 
 :::{note} And with two vectors?
-Between two vectors of the **same size**, `+` and `-` do work without a dot, because adding vectors does exist in mathematics: `[1, 2] + [3, 4]` gives `[4, 6]`. With different sizes, Julia gives an error (`DimensionMismatch`), with or without the dot. R, on the other hand, would repeat the short vector without asking.
+Between two vectors of the **same size**, `+` and `-` do work without a dot, because adding vectors does exist in mathematics: `[1, 2] + [3, 4]` gives `[4, 6]`. With different sizes, Julia gives an error (`DimensionMismatch`), with or without the dot. The only exception is a vector with a single box: with the dot, Julia repeats it. R, on the other hand, would repeat the short vector without asking.
 :::
 
 ### 3 · Ranges
@@ -168,7 +168,7 @@ A `Vector{Any}` is another story. Each box stores the address of a value that li
 
 `BitVector` takes the same idea to the extreme: it stores 64 `true`/`false` answers in a single 64-bit number. `Base.summarysize(trues(64))` gives 72 bytes; the same content in a `Vector{Bool}`, `Base.summarysize(fill(true, 64))`, takes up 104.
 
-And the dot? Behind `2 .* v .+ 1` there are no two intermediate vectors. Julia **fuses** all the dotted operations of an expression into a single pass: for each box, it calculates `2 * v[i] + 1` and writes it in the result. This is called *broadcasting*, and it is one of the most elegant ideas in the language. In the performance chapter you will see how much of a difference it makes.
+And the dot? Behind `2 .* v .+ 1` there is no intermediate vector. Julia **fuses** all the dotted operations of an expression into a single pass: for each box, it calculates `2 * v[i] + 1` and writes it in the result. This is called *broadcasting*, and it is one of the most elegant ideas in the language. In the performance chapter you will see how much of a difference it makes.
 ::::
 
 :::{admonition} The same idea in three languages

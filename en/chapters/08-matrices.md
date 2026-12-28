@@ -12,13 +12,13 @@ kernelspec:
 
 ## Starting point
 
-In a teacher's grade book, the grades are not in a list: they are in a grid. Each row is a student and each column is an exam. To find Biel's grade in the third exam you don't count positions: you go to his row and move along to the third column.
+In a teacher's grade book, the grades are not in a list: they are in a grid. Each row is a student and each column is an exam. To find Biel's grade on the third exam you don't count positions: you go to his row and move along to the third column.
 
 With a grid you can do things you can't do with a list: add up each column to get the average of an exam, add up each row to get a student's total, or give each exam a weight to work out the final grade.
 
 ## The question
 
-How do you store a table of numbers in Julia, with rows and columns? How do you read one box, a whole row or a column? And how do you add by rows, by columns, or multiply?
+How do you store a table of numbers in Julia, with rows and columns? How do you read one box, a whole row or a column? And how do you add it up by rows or by columns, or multiply it?
 
 ## The idea
 
@@ -28,7 +28,7 @@ A **matrix** is a table of values of the same type, with **two indices**: `A[i, 
 grades = [9.0 6.5 7.0; 7.5 3.0 8.5]     # 2 rows and 3 columns
 ```
 
-A colon by itself, `:`, means “everything”: `grades[2, :]` is the whole of row 2, and `grades[:, 1]` is column 1. Almost everything you know about vectors works here: ranges, masks and the dot.
+A colon by itself, `:`, means “everything”: `grades[2, :]` is all of row 2, and `grades[:, 1]` is column 1. Almost everything you know about vectors works here: ranges, masks and the dot.
 
 :::{important} Julia stores matrices by columns
 In memory, a matrix is a single row of boxes: first column 1, from top to bottom, then column 2, and so on to the last. That is why `vec(A)` gives the values column by column, and `A[5]` is the fifth box in that order. R and Fortran do the same; NumPy and C do it the other way around: they store by rows.
@@ -69,7 +69,7 @@ The last line asks for row 5, which doesn't exist, and Julia stops with ``Bounds
 ### 2 · Changing boxes, rows and columns
 
 :::{tip} Predict
-`grades[:, 3] .+= 0.5` gives the whole class an extra half point in the third exam. What will happen on the last line, which tries to put a 10 in the whole of row 1 with an `=` without a dot?
+`grades[:, 3] .+= 0.5` gives the whole class an extra half point on the third exam. What will happen on the last line, which tries to put a 10 in all of row 1 with an `=` without a dot?
 :::
 
 ```{code-cell} julia
@@ -118,7 +118,7 @@ By itself, `sum(grades)` adds up all the boxes: 84.5. But the interesting thing 
 
 Look at the type: `per_exam` is not a vector but a 1 × 3 matrix, and `per_student` is a 4 × 1 matrix. Julia keeps both dimensions so that the result fits the table it comes from. If you want a vector, use `vec(per_student)`.
 
-The other functions that summarize work in the same way. `per_exam / 4` gives the averages: 8.0, 5.875 and 7.25. `maximum(grades; dims=1)` gives the best grade in each exam. And `grades .>= 5` is a matrix of `true` and `false`, a mask, which counts the passes when you add it up by columns: 4, 3 and 3.
+The other functions that summarize a table work in the same way. `per_exam / 4` gives the averages: 8.0, 5.875 and 7.25. `maximum(grades; dims=1)` gives the best grade on each exam. And `grades .>= 5` is a matrix of `true` and `false`, a mask, which counts the passes when you add it up by columns: 4, 3 and 3.
 
 ### 4 · Giving the exams a weight: the matrix product
 
@@ -179,7 +179,7 @@ That order explains `A[5]`: with a single index, a matrix is read as that row of
 :class: afondo
 ### 6 · Why the order of the boxes matters
 
-The fact that the matrix is stored by columns is not a minor detail. The processor doesn't read memory box by box, but in chunks of 64 bytes, eight `Float64` numbers. If you go through a matrix by columns, you use every bit of each chunk it brings. If you go by rows, you jump from one column to another and almost the whole chunk is wasted.
+The fact that the matrix is stored by columns is not a minor detail. The processor doesn't read memory box by box, but in chunks of 64 bytes, eight `Float64` numbers. If you go through a matrix by columns, you use all of each chunk it brings in. If you go by rows, you jump from one column to another and almost the whole chunk is wasted.
 
 ```julia
 function by_columns(A)
@@ -196,7 +196,7 @@ With a 5000 × 5000 matrix, on the computer this book was written on, `by_column
 Three more consequences:
 
 - **`A'` doesn't copy.** The apostrophe gives a **view**, of type `Adjoint`: a way of reading `A` with the rows and the columns swapped. If you change `A` later, the view sees it. With `B = [1 2; 3 4]`, `t = B'` and `B[1, 2] = 20`, `t` becomes `[1 3; 20 4]`. For an independent copy, use `permutedims(B)` or `collect(B')`.
-- **The matrix product is expensive.** For two n × n matrices you have to do n³ multiplications: with n = 1000, a billion. Julia doesn't do them with a triple loop but with **BLAS** (OpenBLAS), a library tuned for each processor. Multiplying two 1000 × 1000 matrices took it 0.03 seconds; a triple loop written in Julia took 0.9.
+- **The matrix product is expensive.** For two n × n matrices you have to do n³ multiplications: with n = 1000, a billion. Julia doesn't do them with a triple loop but with **BLAS** (OpenBLAS), a library tuned for each processor. Multiplying two 1000 × 1000 matrices took 0.03 seconds; a triple loop written in Julia took 0.9.
 - **BLAS adds in an order of its own.** To go fast, it splits the additions into blocks that depend on the processor. With decimals, adding in another order can change the last digit, so `A * B` may not give exactly the same on two computers. That is why this book's lab only calculates a product of decimals when the result is exact in any order, as with grades and weights that go in halves and quarters. If it isn't, it tells you so and invites you to try it in the cloud with real Julia.
 ::::
 

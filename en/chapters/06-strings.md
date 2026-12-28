@@ -22,10 +22,10 @@ What is a string on the inside? How do you get one letter, go through a string l
 
 A piece of text, a **`String`**, is a row of **characters**. Each character is a value of type **`Char`** and is written in single quotes: `'a'`, `'é'`, `'7'`. A string goes in double quotes: `"café"`.
 
-Internally, Julia stores the string as **bytes**, with the **UTF-8** encoding: letters without an accent take up 1 byte; `é`, `ñ` or `ü`, 2; an emoji, 4. And the indices of a string **count bytes, not letters**. In `"hello"` it makes no difference, because each letter is one byte. In `"fiancée"` it does: the `é` takes up bytes 6 and 7, so `s[6]` is `'é'`, `s[7]` is not a valid position and `s[8]` is the last `e`.
+Internally, Julia stores the string as **bytes**, with the **UTF-8** encoding: the letters of the English alphabet take up 1 byte; `é`, `ñ` or `ü`, 2; most emojis, 4. And the indices of a string **count bytes, not letters**. In `"hello"` it makes no difference, because each letter is one byte. In `"fiancée"` it does: the `é` takes up bytes 6 and 7, so `s[6]` is `'é'`, `s[7]` is not a valid position and `s[8]` is the last `e`.
 
 :::{important} Go through the string, don't count positions by hand
-`length(s)` counts letters and `ncodeunits(s)` counts bytes. With accents, the two don't match. To go letter by letter, use `for c in s`, `collect(s)` or `eachindex(s)`, which give the valid positions, and not `1:length(s)`. And remember that a string **can't be changed**: `s[1] = 'X'` gives an error. To change it, you build a new string.
+`length(s)` counts letters and `ncodeunits(s)` counts bytes. With accents, the two don't match. To go letter by letter, use `for c in s` or `collect(s)`; if you need the positions, `eachindex(s)` gives the valid ones. Don't use `1:length(s)`. And remember that a string **can't be changed**: `s[1] = 'X'` gives an error. To change it, you build a new string.
 :::
 
 ## Building it
@@ -127,7 +127,7 @@ full[1] = 'X'
 
 In Julia you **join strings with `*`**, not with `+`: `name * " " * surname` gives `"ana pérez"`. It may look strange, but in mathematics `*` is the operation that doesn't have to be commutative, and neither is joining strings: `"ab"` is not `"ba"`. For the same reason, `"ha"^3` is `"hahaha"`. `titlecase` puts the first letter of each word in uppercase.
 
-Inside a string, `$full` puts the value of the variable, and `$(length(name))` that of any expression. This is called **interpolation**, and it is the most convenient way to write a string with data in it.
+Inside a string, `$full` inserts the value of the variable, and `$(…)` inserts the value of any expression, such as `$(length(name))`. This is called **interpolation**, and it is the most convenient way to write a string with data in it.
 
 `uppercase` puts everything in uppercase, the `é` included. `replace(full, "é" => "e")` changes each `"é"` into an `"e"`. The arrow `=>` makes a **pair**, “this becomes this”. You can give several: `replace(s, "á" => "a", "é" => "e")`.
 
@@ -142,9 +142,9 @@ None of these functions changes the original string: they all return a new one. 
 ```{code-cell} julia
 line = "Ana,9.0,Biel,4.0"
 parts = split(line, ",")
-names = parts[1:2:end]
+students = parts[1:2:end]
 grades = parse.(Float64, parts[2:2:end])
-joined = join(names, " and ")
+joined = join(students, " and ")
 pos = findfirst(',', line)
 ```
 
@@ -156,7 +156,7 @@ pos = findfirst(',', line)
 
 The odd-numbered pieces are names and the even-numbered ones are grades. The grades are still text: `"9.0"` is not the number 9.0. `parse(Float64, "9.0")` converts it, and with the dot, `parse.(Float64, …)`, they are all converted at once. The `Float64` at the beginning takes no dot: it is the same for all of them.
 
-`join(names, " and ")` does the opposite of `split`: it glues the pieces together with `" and "` in between. And `findfirst(',', line)` says at which index the first comma is: 4. If it doesn't find one, it returns `nothing`.
+`join(students, " and ")` does the opposite of `split`: it glues the pieces together with `" and "` in between. And `findfirst(',', line)` says at which index the first comma is: 4. If it doesn't find one, it returns `nothing`.
 
 ::::{div}
 :class: afondo
@@ -195,7 +195,7 @@ That is why Julia can recognize an index that falls in the middle of a letter: b
 | With data inside | `"You have $n"` | `f"You have {n}"` | `paste0("You have ", n)` |
 | Split | `split(s, ",")` | `s.split(",")` | `strsplit(s, ",")[[1]]` |
 
-All three store immutable strings. Python and R hide the bytes: they always count in letters, at the cost that going to letter `i` may be slower.
+All three store immutable strings. Python and R hide the bytes: they always count in letters. Python pays for it in memory (a single emoji makes every letter of the string take up 4 bytes), and R in time (with accents, to reach letter `i` it goes through the string from the beginning).
 :::
 
 ## Connections

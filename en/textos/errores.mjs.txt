@@ -4,7 +4,7 @@
 ": el laboratorio aún no sabe convertirlo en un valor"⟹": the lab can't turn it into a value yet"
 " con un mensaje que no es un texto"⟹" with a message that isn't a string"
 "DomainError con un mensaje que no es un texto"⟹"DomainError with a message that isn't a string"
-"lanzar con throw un "⟹"throwing with throw a value of type "
+"lanzar con throw un "⟹"using throw with a value of type "
 ": el laboratorio solo lanza errores (subtipos de Exception)"⟹": the lab only throws errors (subtypes of Exception)"
 "rethrow con un argumento"⟹"rethrow with an argument"
 "rethrow() fuera de un catch"⟹"rethrow() outside a catch"

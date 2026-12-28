@@ -1,6 +1,6 @@
 ---
 title: "Project 2 · A differentiator for the classroom"
-subtitle: A package that differentiates as we do in class, rule by rule, and checks whether a student has got the derivative right
+subtitle: A package that differentiates as we do in class, rule by rule, and checks whether a student got the derivative right
 kernelspec:
   name: julia
   display_name: Julia
@@ -12,7 +12,7 @@ kernelspec:
 
 ## Starting point
 
-In class, differentiating means applying rules: the derivative of a sum is the sum of the derivatives, the derivative of a product follows the product rule, the one for `sin(x²)` needs the chain rule. They are mechanical rules, and that is why a program can apply them. Since chapter 20 we know that, for Julia, an expression like `:(x^2 + 3x + 1)` isn't a string but a tree (an `Expr`), with a head and some arguments that a program can go through and build. And since chapter 18, that a function can have a different method for each type.
+In class, differentiating means applying rules: the derivative of a sum is the sum of the derivatives, the derivative of a product follows the product rule, the one for `sin(x²)` needs the chain rule. They are mechanical rules, and that is why a program can apply them. Since chapter 20 we know that, for Julia, an expression like `:(x^2 + 3x + 1)` isn't a string but a tree (an `Expr`), with a head and some arguments that a program can go through and build. And since chapter 18 we know that a function can have a different method for each type.
 
 In this project we put the two things together and build, from scratch, a small **package** that differentiates. And we give it a use in the classroom: checking whether the derivative a student has written is correct, however it is written.
 
@@ -111,7 +111,7 @@ differentiate(:(sin(x)), :x)
 {"archivo":"datos/trazas/27-derivative-project-2.json","config":{"etiqueta":"recursion","idea":"For the sum, differentiate calls itself with each term: the power, the product and the number. Each rule builds a new tree with $. The result is correct, but it is full of ones and zeros. And there is no rule for sin: error.","titulo":"Rule by rule"}}
 ```
 
-The result is `(2 * x ^ (2 - 1) * 1 + (0 * x + 3 * 1)) + 0`. It is **correct**: if you simplify it by hand, it gives `2x + 3`. But the program has applied the rules to the letter, without thinking: the derivative of the `x` inside the power (the `* 1`), the one of the 3 in `3x` (the `0 * x`), the one of the final 1 (the `+ 0`). It is what a student would do who applies the rules without looking at the result.
+The result is `(2 * x ^ (2 - 1) * 1 + (0 * x + 3 * 1)) + 0`. It is **correct**: if you simplify it by hand, it gives `2x + 3`. But the program has applied the rules to the letter, without thinking: the derivative of the `x` inside the power (the `* 1`), that of the 3 in `3x` (the `0 * x`), that of the final 1 (the `+ 0`). It is what a student who applies the rules without looking at the result would do.
 
 And `sin(x)` gives the error we wrote, `can't differentiate sin`: the program only knows the rules we have taught it. Both things are fixed in sections 3 and 4.
 
@@ -230,7 +230,7 @@ simplify(differentiate(:(exp(3x)), :x))
 {"archivo":"datos/trazas/27-derivative-project-4.json","config":{"etiqueta":"chain rule","idea":"For sin(x ^ 2), differentiate writes cos(x ^ 2) and multiplies by the derivative of what is inside, which needs another call: the one for the power. Then simplify cleans up the result: cos(x ^ 2) * (2x).","titulo":"From the outside in"}}
 ```
 
-The derivative of `sin(x^2)` is `cos(x ^ 2) * (2 * x ^ (2 - 1) * 1)`, and simplified, `cos(x ^ 2) * (2x)`. The derivative of `exp(3x)`, `exp(3x) * 3`. It is the same as you would get in class, written in another order: `2x · cos(x²)` and `3e^(3x)`.
+The derivative of `sin(x^2)` is `cos(x ^ 2) * (2 * x ^ (2 - 1) * 1)`, and simplified, `cos(x ^ 2) * (2x)`. The derivative of `exp(3x)` is `exp(3x) * 3`. It is the same as you would get in class, written in another order: `2x · cos(x²)` and `3e^(3x)`.
 
 In the package, `differentiate` puts all the rules together in a single method for `Expr`, and adds subtraction, division and the product of more than two factors. What it doesn't know, such as `tan`, still gives the error `can't differentiate tan`, and there is a test that checks it.
 
@@ -294,7 +294,7 @@ check(:(cos(2x)), :(sin(2x)), :x)
 
 Checking at a few points isn't a proof. A wrong answer that happened to match the right one at exactly 0.5, 1.5 and 2.5 would pass. We will see that in exercise 8, and why in practice random points are used.
 
-To use it in class, the package's Pluto notebook has two text boxes, the function and the student's derivative, and it says whether it is correct without showing the answer, which you can see by ticking a checkbox. Its cells:
+To use it in class, the package's Pluto notebook has two text boxes, the function and the student's derivative, and it says whether it is correct without showing the answer, which you can see by checking a box. Its cells:
 
 ```julia
 begin
@@ -354,7 +354,7 @@ differentiate |    1      5      6  2.5s
 ERROR: Package Derivatives errored during testing
 ```
 
-Five errors, because `differentiate` and `simplify` don't exist (`UndefVarError`), and one failure, because `@test_throws` expected an `ErrorException` and got a different error. The first version of the module passed five of the six in `differentiate` and found a real fault: `simplify(differentiate(:(sin(x^2)), :x))` gave `x ^ 2 * (2x)`. It had lost the `cos`. The rule “an operation with a single argument is that argument” was meant for a sum or a product left with no companions, but it was also being applied to `cos(x ^ 2)`, which always has a single argument. With the rule fixed, with `(op == :+ || op == :*)`:
+Five errors, because `differentiate` and `simplify` don't exist (`UndefVarError`), and one failure, because `@test_throws` expected an `ErrorException` and got a different error. The first version of the module passed five of the six tests in `differentiate`, and the sixth found a real bug: `simplify(differentiate(:(sin(x^2)), :x))` gave `x ^ 2 * (2x)`. It had lost the `cos`. The rule “an operation with a single argument is that argument” was meant for a sum or a product left with no companions, but it was also being applied to `cos(x ^ 2)`, which always has a single argument. With the rule fixed, with `(op == :+ || op == :*)`:
 
 ```text
 Test Summary: | Pass  Total  Time
@@ -366,13 +366,13 @@ check         |    5      5  0.5s
      Testing Derivatives tests passed
 ```
 
-Without the test, that fault would have reached the classroom.
+Without the test, that bug would have reached the classroom.
 
 **Using it.** From the package's folder, `julia --project=.` and `using Derivatives` load it. From another project, `Pkg.develop(path = "path/to/Derivatives")` adds it as a dependency without publishing it. For anybody to be able to write `Pkg.add("Derivatives")`, you would have to upload it to GitHub and register it in the General registry (chapter 23), which asks, among other things, that the name can't be confused with another package.
 
 **The real packages.** Symbolics.jl differentiates expressions with `expand_derivatives(Differential(x)(sin(x^2)))` and knows much more algebra than `simplify`. And to differentiate numerically, without trees, ForwardDiff (chapter 14) uses **dual numbers**: a number that carries its value and its derivative at the same time, and a method of `+`, `*`, `sin`… for them. Multiple dispatch again: the same code for the function, with another type of number, calculates the derivative.
 
-**What it doesn't do.** `simplify` doesn't combine terms (`x + x`), doesn't factor out common terms and doesn't know that `(1 / x) * x` is 1. `differentiate` can't differentiate `x ^ x`, where the exponent depends on `x` too, or `tan`. And `evaluate` can't calculate expressions with other letters, such as `a * x`. Each of these is an exercise.
+**What it doesn't do.** `simplify` doesn't combine terms (`x + x`), doesn't factor out common terms and doesn't know that `(1 / x) * x` is 1. `differentiate` has no rule for `tan`, and for `x ^ x`, where the exponent depends on `x` too, it gives a wrong answer without any warning. And `evaluate` can't calculate expressions with other letters, such as `a * x`. Each of these is an exercise.
 ::::
 
 :::{admonition} The same idea in three languages
@@ -393,9 +393,9 @@ R comes with a symbolic differentiator, `D`, which works with the tree of an exp
 ## Connections
 
 - **Expressions** (chapter 20): `differentiate` receives and builds `Expr`s with `:( … )` and `$`, and `simplify` does calculations with `eval`.
-- **Multiple dispatch** (chapter 18): one method per type of node, `Number`, `Symbol` and `Expr`, for `differentiate`, `simplify` and `evaluate`.
+- **Multiple dispatch** (chapter 18): one method per type of node, `Number`, `Symbol` and `Expr`, for `differentiate` and `evaluate`; `simplify` needs only two, one for `Expr` and one for everything else.
 - **Functions and recursion** (chapter 5): the three functions call themselves with the pieces of the tree.
-- **Errors and tests** (chapter 22): `error("can't differentiate …")`, the tests written first and the test that found the fault with the `cos`.
+- **Errors and tests** (chapter 22): `error("can't differentiate …")`, the tests written first and the test that found the bug with the `cos`.
 - **Packages and notebooks** (chapters 23 and 24): a package with its `Project.toml` and its tests, and a notebook for the classroom.
 - **Equations and optimization** (chapter 14): Newton needed the derivative; now we can calculate it, and not only check it.
 
@@ -410,8 +410,8 @@ From here on, the path is yours. You can improve the two projects with the exerc
 1. **By hand and by machine.** Differentiate `x^3`, `x * sin(x)` and `(x + 1)^2` by hand. Then run them through the package's `differentiate` and `simplify` and compare. Do they match? Are they written the same way?
 2. **What it doesn't simplify.** What does `simplify(differentiate(:(2 * x * x), :x))` give? Is it correct? What would `simplify` need to get to `4x`?
 3. **The derivative of x − x.** `differentiate(:(x - x), :x)` gives `1 - 1`, and `simplify` turns it into 0. But `simplify(:(x - x))` leaves `x - x`. Why one and not the other?
-4. **A new rule.** Add the rule for the square root to `differentiate`: the derivative of `sqrt(a)` is `a' / (2 * sqrt(a))`. And to `evaluate`, the calculation of `sqrt`. Check that `check(:(1 / (2 * sqrt(x))), :(sqrt(x)), :x)` gives `true`.
-5. **Mark a student's work.** One student says that the derivative of `exp(x^2)` is `exp(x^2)`, and another, that it is `2x * exp(x^2)`. Check both answers with `check`.
+4. **A new rule.** Add the rule for the square root to `differentiate`: the derivative of `sqrt(a)` is `a' / (2 * sqrt(a))`. And add the calculation of `sqrt` to `evaluate`. Check that `check(:(1 / (2 * sqrt(x))), :(sqrt(x)), :x)` gives `true`.
+5. **Grade a student's work.** One student says that the derivative of `exp(x^2)` is `exp(x^2)`, and another, that it is `2x * exp(x^2)`. Check both answers with `check`.
 6. **One more test.** Write a test that checks that the derivative of `log(x)` is `1 / x`, first comparing trees with `==` and then with `check`. Which one passes? Why?
 
 ::::{div}
@@ -432,5 +432,5 @@ From here on, the path is yours. You can improve the two projects with the exerc
 ::::{div}
 :class: afondo
 7. `differentiate(2 * (x * x)) = 0 * (x * x) + 2 * differentiate(x * x)`, and `differentiate(x * x) = 1x + x * 1`. All together, `0 * (x * x) + 2 * (1x + x * 1)`, and simplified, `2 * (x + x)`, as in exercise 2.
-8. `check` gives `true`. At 0.5, 1.5 and 2.5, `sin(2π · x)` is practically 0 (sine of π, 3π and 5π), so the false answer matches the right one at exactly the three points it looks at. You fix it by checking at random points, with `rand()`, which change every time: it is almost impossible for a wrong answer to be right at points it doesn't know in advance. Automatic marking programs do that, with more points.
+8. `check` gives `true`. At 0.5, 1.5 and 2.5, `sin(2π · x)` is practically 0 (sine of π, 3π and 5π), so the wrong answer matches the right one at exactly the three points it looks at. You fix it by checking at random points, with `rand()`, which change every time: it is almost impossible for a wrong answer to be right at points it doesn't know in advance. Automatic grading programs do that, with more points.
 ::::

@@ -33,10 +33,10 @@ Below the key programs there is a viewer. This is how you use it:
 - In **Memory**, each variable appears with the tag of its **type**: `Int64`, `Float64`, `String`… A single number is one box; a vector is a row of boxes numbered **from 1**. Whatever has just changed is highlighted in burgundy.
 - The **local** variables of a loop or a function have a dashed border: they exist while the loop or the call lasts, and then they disappear.
 - When the program evaluates a condition, you see it in three stages: the expression, the expression with the values it has at that moment, and the result (`true` or `false`).
-- The **trace table** fills in by itself, one row per pass of the loop.
+- The **trace table** fills in by itself, one row per pass of the loop (or one row per line, if there is no loop).
 
 The programs run as they do in the Julia REPL, the window where you type line by line. The viewer's console shows the value of every line that isn't an assignment.
 
 ## The same idea in three languages
 
-Some chapters have a box with the same problem solved in Julia, in Python and in R. It lets you see what is particular to Julia and what all languages share.
+Every chapter from here on has a box with the same problem solved in Julia, in Python and in R. It lets you see what is particular to Julia and what all languages share.

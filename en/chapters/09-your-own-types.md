@@ -43,7 +43,7 @@ By default, a value of your own type is **immutable**: once it is created, its f
 ### 1 · A card with a name
 
 :::{tip} Predict
-`Student` says that the grade is a `Float64`, and line 6 gives it a whole 9. What will Julia store in the field? And what will happen on the last line, which tries to change the grade?
+`Student` says that the grade is a `Float64`, and line 6 gives it the integer 9. What will Julia store in the field? And what will happen on the last line, which tries to change the grade?
 :::
 
 ```{code-cell} julia
@@ -65,7 +65,7 @@ ana.grade = 10.0
 
 The definition takes up five lines, but it is **a single statement**: from `struct` to `end`. After it runs, the type `Student` exists, but there are no students yet. The viewer draws it like any other variable, because the name `Student` points to that mold.
 
-`Student("Ana", 2, 9)` creates a value of the type, giving a value to each field in the order in which they were defined. The whole 9 is stored as `9.0`: each field has its type, and Julia **converts** the value to the type of the field when it builds the object. If it couldn't, for example with a string where a number should go, it would give an error.
+`Student("Ana", 2, 9)` creates a value of the type, giving a value to each field in the order in which they were defined. The integer 9 is stored as `9.0`: each field has its type, and Julia **converts** the value to the type of the field when it builds the object. If it couldn't, for example with a string where a number should go, it would give an error.
 
 You read the fields with a dot, as in named tuples: `ana.name` is `"Ana"`, and you can understand `ana.grade >= 5` without knowing which position the grade is in. `typeof(ana)` gives `Student`: to Julia it is as real a type as `Int64` or `String`.
 
@@ -74,7 +74,7 @@ The last line fails with ``setfield!: immutable struct of type Student cannot be
 ### 2 · Cards that change: mutable struct
 
 :::{tip} Predict
-`other = biel` and then `other.absences = 5`. How many absences will `biel` have? Think about what happened with `b = a` in vectors.
+`other = biel` and then `other.absences = 5`. How many absences will `biel` have? Think about what happened with `b = a` and vectors.
 :::
 
 ```{code-cell} julia
@@ -231,7 +231,7 @@ Two more tools for your types:
   end
   ```
 
-  Now `Student("Ana", 2, 11)` stops with “the grade must be between 0 and 10”: there can't be a student with an impossible grade.
+  In a new session, `Student("Ana", 2, 11)` stops with “the grade must be between 0 and 10”: there can't be a student with an impossible grade. (If `Student` is already defined as in section 1, Julia keeps the old constructor too, and `Student("Ana", 2, 11.0)` gets through.)
 - **Writing it your way.** `Base.show(io::IO, a::Student) = print(io, a.name, " (year ", a.year, "): ", a.grade)` adds a method to `show`, the function Julia uses to write values. From that moment on, a student is written as `Ana (year 2): 9.0`. It is multiple dispatch again: you teach one of Julia's functions to work with your type.
 
 Julia's own types are made like this. A range `1:10` is a struct with two fields (`fieldnames(UnitRange)` gives `(:start, :stop)`), and a `Dict` is a struct with its vectors of keys, values and slots. Your types are not second-class: Julia treats them just like its own.
@@ -287,7 +287,7 @@ A vector of `Student` holds the whole class, but every question calls for a loop
 :class: afondo
 7. **How much space it takes up.** Compare `sizeof([Point(i, i) for i in 1:1000])` with the same thing for `PointM`, the mutable version. Explain the difference by looking at what each vector stores.
 
-8. **An impossible grade.** Write the constructor that checks the grade from the “In depth” section and try `Student("Ana", 2, 11)` and `Student("Ana", 2, 9)`. What does Julia print in each case?
+8. **An impossible grade.** In a new session, write the constructor that checks the grade from the “In depth” section and try `Student("Ana", 2, 11)` and `Student("Ana", 2, 9)`. What does Julia print in each case?
 ::::
 
 ## Answers

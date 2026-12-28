@@ -22,7 +22,7 @@ What is a package, on the inside? What exactly does `using` do? If a package cha
 
 A package is, on the inside, a **module**: a box with a name that stores its functions and its variables, and that decides which ones it **exports**, that is, which ones can be used from outside without writing the name of the box in front. `using` opens the box.
 
-Each package is released in numbered **versions**, such as `1.8.3`, and the numbers say what has changed. An **environment** is a folder with two lists. `Project.toml` says which packages you want and which versions you accept. `Manifest.toml` writes down the exact versions that were chosen, including those of the packages that these use internally. With the second list, another computer can repeat the same environment.
+Each package is released in numbered **versions**, such as `1.8.3`, and the numbers say what has changed. An **environment** is a folder with two lists. `Project.toml` says which packages you want and which versions you accept. `Manifest.toml` writes down the exact versions that were chosen, including those of the packages they use internally. With the second list, another computer can repeat the same environment.
 
 :::{important} What you can see and what you can't
 Installing a package depends on the network and on the computer, and it can't be repeated in the viewer. The viewers show what is the same on any computer: modules, version numbers and the rule used to choose them. Installing, package mode and a package's tests are in the “In depth” section, with what they gave on the test computer.
@@ -96,7 +96,7 @@ There are two different `average` functions, one in each box. With the name of t
 
 The two `using` lines make both `average` functions visible at once, and Julia doesn't complain until the program writes `average` by itself. Then it doesn't choose: for the main program, `average` isn't defined, and the message explains why. Two or more modules export different things with that name, and you have to say which one you mean: with the name of the module in front, or by importing only one of them, `using .Grades: average` (exercise 2).
 
-Other languages choose the last one loaded for you, as you can see in the table at the end of this chapter. Julia prefers a clear error to an average that isn't the one you thought it was.
+Other languages choose for you, and take the last one loaded, as you can see in the table at the end of this chapter. Julia prefers a clear error to an average that isn't the one you thought it was.
 
 ### 3 · Version numbers
 
@@ -120,7 +120,7 @@ VERSION >= v"1.10"
 {"archivo":"datos/trazas/23-environments-and-packages-3.json","config":{"etiqueta":"v\"1.8.3\" · VersionNumber","idea":"A version number has three parts, major.minor.patch, and Julia compares it part by part, as numbers: v\"1.10.0\" comes after v\"1.9.2\". As strings, it would be the other way around.","titulo":"Version numbers"}}
 ```
 
-`v"1.8.3"` isn't a string: it is a value of type `VersionNumber`, with three parts, the major (1), the minor (8) and the patch (3). They are compared part by part, as numbers, and that is why `v"1.10.0"` is greater than `v"1.9.2"`: 10 is more than 9. The strings `"1.10.0"` and `"1.9.2"` are compared letter by letter, as in *Strings and characters*, and at the third letter `'1'` comes before `'9'`: as strings, the order is the other way around. `sort` and `maximum` use the order of the versions.
+`v"1.8.3"` isn't a string: it is a value of type `VersionNumber`, with three parts, the major (1), the minor (8) and the patch (3). They are compared part by part, as numbers, and that is why `v"1.10.0"` is greater than `v"1.9.2"`: 10 is more than 9. The strings `"1.10.0"` and `"1.9.2"` are compared letter by letter, as when you put words in alphabetical order, and at the third letter `'1'` comes before `'9'`: as strings, the order is the other way around. `sort` and `maximum` use the order of the versions.
 
 Each part has a meaning, the one proposed by **semantic versioning** (*semver*), which almost all Julia packages follow:
 
@@ -159,12 +159,12 @@ end
 ```
 
 ```{anywidget} ../widgets/traza-jl.mjs
-{"archivo":"datos/trazas/23-environments-and-packages-4.json","config":{"etiqueta":"[compat] · semver","idea":"A project doesn't give an exact version: it says from which one on it works, and accepts the ones that follow until the part that could break it changes. \"1.8\" accepts from 1.8.0 up to 2.0.0, not included.","titulo":"Which versions a project accepts"}}
+{"archivo":"datos/trazas/23-environments-and-packages-4.json","config":{"etiqueta":"[compat] · semver","idea":"A project doesn't give an exact version: it says the lowest one it works with, and accepts the ones that follow until the part that could break it changes. \"1.8\" accepts from 1.8.0 up to 2.0.0, not included.","titulo":"Which versions a project accepts"}}
 ```
 
-A project's `Project.toml` doesn't write down exact versions: in its `[compat]` section it says, for each package, **from which version on** it works, and Pkg, Julia's package manager, accepts all the ones that come after it as long as the part that could break the program doesn't change. `accepts` writes that rule with an `if`:
+A project's `Project.toml` doesn't write down exact versions: in its `[compat]` section it says, for each package, **the lowest version** it works with, and Pkg, Julia's package manager, accepts all the ones that come after it as long as the part that could break the program doesn't change. `accepts` writes that rule with an `if`:
 
-- `"1.8"` accepts from 1.8.0 up to 2.0.0, not included: 1.8.3 yes, 1.7.1 no (it is earlier) and 2.0.0 no either (the major changes);
+- `"1.8"` accepts from 1.8.0 up to 2.0.0, not included: 1.8.3 is accepted, 1.7.1 isn't (it is earlier) and neither is 2.0.0 (the major changes);
 - `"0.16"` accepts from 0.16.0 up to 0.17.0, not included: before 1.0, it is the minor that can break things;
 - and one like `"0.0.3"` only accepts 0.0.3.
 
@@ -175,7 +175,7 @@ The loop uses real versions of `CSV`, the package for reading and writing tables
 ### 5 · Choosing the versions: the manifest
 
 :::{tip} Predict
-`DataFrames` asks for `Tables` from 1.9 on, and `CSV` from 1.14 on. Which version of `Tables` will be chosen?
+`DataFrames` asks for `Tables` from 1.9 on, and `CSV` asks for it from 1.14 on. Which version of `Tables` will be chosen?
 :::
 
 ```{code-cell} julia
@@ -204,7 +204,7 @@ This program does, on a small scale, what Pkg does when you install packages. `a
 
 `project` is what a `Project.toml` would say: `DataFrames` from 1.8 on and `CSV` from 1 on. For each one, the loop writes down the chosen version in `manifest`: 1.8.3 and 1.3.0.
 
-But those packages use others internally, and each version says which versions of those it accepts. The two here use `Tables`: in the registry, `DataFrames` 1.8.3 asks for `Tables` from 1.9 on, and `CSV` 1.3.0 from 1.14 on. The version of `Tables` has to work for both at once: `all(c -> accepts(c, v), needs)` checks it with each candidate, and stops looking as soon as one requirement says no: with 1.8.1, the first one is enough. 1.14.0 wins. If none worked for all of them there would be no solution, and Pkg would say so (it is in the “In depth” section).
+But those packages use others internally, and each version says which versions of those it accepts. The two here use `Tables`: in the registry, `DataFrames` 1.8.3 asks for `Tables` from 1.9 on, and `CSV` 1.3.0 asks for it from 1.14 on. The version of `Tables` has to work for both at once: `all(c -> accepts(c, v), needs)` checks it with each candidate, and stops looking as soon as one requirement says no: with 1.8.1, the first one is enough. 1.14.0 wins. If none worked for all of them there would be no solution, and Pkg would say so (it is in the “In depth” section).
 
 The final dictionary is a **manifest**: the list of each package with its exact version. It is what `Manifest.toml` stores. `Project.toml` says what you want, and another day, with new versions in the registry, it could lead to a different choice; `Manifest.toml` says what was chosen. With it, another computer installs exactly the same thing.
 
@@ -216,7 +216,7 @@ The versions in the program are real: they are the ones in the General registry 
 
 **Package mode.** In the REPL, the `]` key switches to package mode, with the prompt `(@v1.13) pkg>`. `add DataFrames` installs a package, `status` lists the ones in the environment, `update` brings them up to date within what `[compat]` accepts, and `rm DataFrames` removes it. The Backspace key goes back to normal mode. The same thing, in a program, is `using Pkg; Pkg.add("DataFrames")`, `Pkg.status()`…
 
-**One environment per project.** If you don't do anything, Julia uses your user's general environment, `@v1.13`, whose `Project.toml` is in `~/.julia/environments/v1.13/` (`Base.active_project()` tells you). For a project, the normal thing is an environment of its own, in its folder: `julia --project=.` or, inside Julia, `Pkg.activate(".")`. The first `add` creates `Project.toml` and `Manifest.toml` there, and the prompt changes to the name of the project. The book has its own, in the folder `herramientas`, with its four packages:
+**One environment per project.** If you don't do anything, Julia uses your user's general environment, `@v1.13`, whose `Project.toml` is in `~/.julia/environments/v1.13/` (`Base.active_project()` tells you). For a project, the normal thing is an environment of its own, in its folder: `julia --project=.` or, inside Julia, `Pkg.activate(".")`. The prompt changes to the name of the project, and the first `add` creates `Project.toml` and `Manifest.toml` there. The book has its own, in the folder `herramientas`, with its four packages:
 
 ```toml
 [deps]
@@ -259,7 +259,7 @@ In Python, `from grades import average` followed by `from stats import average` 
 - `using DataFrames`, from *Data tables*, `using Plots`, from *Plots*, and `using Test`, from *Errors and testing*, open modules like `Grades`.
 - The name of the module in front had already turned up: `Random.seed!`, in *Probability and simulation*, and `Base.:+`, in *Multiple dispatch*, where `+` is a function of the `Base` module.
 - In *Metaprogramming*, `@macroexpand` wrote `Main.println`: `Main` is the module of the main program, and `Grades` lives inside it (`Main.Grades`).
-- Strings are compared letter by letter, as in *Strings and characters*; version numbers, part by part.
+- Strings are compared letter by letter, which is how `sort` put the names in alphabetical order in *Tuples and dictionaries*; version numbers are compared part by part.
 - `filter`, `maximum` and `all(c -> …, needs)` use functions as values, as in *Functions*, and the manifest is a dictionary from *Tuples and dictionaries*.
 
 ## What is still missing
@@ -289,7 +289,7 @@ Every program in the book runs from top to bottom, and if you change a line near
 
 ## Answers
 
-1. `Grades.MINIMUM + 1` gives `6`: with the name of the module in front, you can reach any name inside it, whether it is exported or not. `MINIMUM` by itself gives `UndefVarError: MINIMUM not defined in Main`: `Grades` doesn't export it, so `using .Grades` doesn't make it visible.
+1. `Grades.MINIMUM + 1` gives `6`: with the name of the module in front, you can reach any name inside it, whether it is exported or not. `MINIMUM` by itself gives ``UndefVarError: `MINIMUM` not defined in `Main` ``: `Grades` doesn't export it, so `using .Grades` doesn't make it visible.
 2. `using .Grades: average` instead of `using .Grades`. That way you bring in only `average` from `Grades`, by name, and a name imported like that wins over the ones that are only exported: `average(v)` gives `6.3`. Writing `Grades.average(v)` on the last line works too.
 3. `v"0.9.12"`, `v"0.10.0"`, `v"0.10.2"` and `v"1.0.0"`. Part by part: all the ones that start with 0 come before the 1, and among them, minor 9 comes before 10, even though `"0.9.12"` as a string would go after. `sort` gives `VersionNumber[v"0.9.12", v"0.10.0", v"0.10.2", v"1.0.0"]`.
 4. `true` and `false`. `"1.2"` accepts everything from 1.2.0 up to 2.0.0, not included, and 1.10.0 is in there: 10 is more than 2. `"0.2"` only accepts from 0.2.0 up to 0.3.0, and 0.10.0 is outside: before 1.0, each minor can break things.

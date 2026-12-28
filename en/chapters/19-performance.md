@@ -20,12 +20,12 @@ What makes a program fast or slow? How do you measure it without fooling yoursel
 
 ## The idea
 
-What counts most is **how much work** the program does: the difference between searching a million numbers one by one and cutting them in half each time isn't a matter of seconds, but of thousands of times. You can see that by counting the steps, without a clock.
+What counts most is **how much work** the program does: searching a million numbers one by one doesn't take a few seconds more than cutting them in half each time: it takes thousands of times longer. You can see that by counting the steps, without a clock.
 
 After that, Julia needs to be **able to foresee the types**. When it knows in advance that a variable or a field is always a `Float64`, it compiles direct code; when it can't know (a field with an abstract type, a global variable that might change), it has to check at each step. And it pays **not to do extra work**: prepare a vector at its full size instead of making it grow, remember what has already been calculated.
 
 :::{important} First count, then measure
-A good algorithm wins by thousands; a detail about types, by tens. That is why this chapter counts steps in the viewers, which give the same on any computer, and leaves the times for the text. The times were measured on the test computer (a server with an Intel Xeon processor at 2.1 GHz) with BenchmarkTools 1.8.0, and on yours they will be different: what matters is how much faster one is than the other.
+A good algorithm can make a program thousands of times faster; a detail about types makes it tens of times faster. That is why this chapter counts steps in the viewers, which give the same on any computer, and leaves the times for the text. The times were measured on the test computer (a server with an Intel Xeon processor at 2.1 GHz) with BenchmarkTools 1.8.0, and on yours they will be different: what matters is how much faster one is than the other.
 :::
 
 ## Building it
@@ -123,7 +123,7 @@ squares_zeros(5)
 ```
 
 ```{anywidget} ../widgets/traza-jl.mjs
-{"archivo":"datos/trazas/19-performance-3.json","config":{"etiqueta":"preallocating","idea":"push! makes the vector grow one by one, and every now and then Julia has to find a bigger place for it and copy it. zeros(Int, n) prepares a vector of the right size from the start, and the loop only fills in boxes.","titulo":"A vector that grows and a vector that already has its size"}}
+{"archivo":"datos/trazas/19-performance-3.json","config":{"etiqueta":"preallocating","idea":"push! makes the vector grow one by one, and every now and then Julia has to find a bigger place for it and copy it. zeros(Int, n) prepares a vector of the right size from the start, and the loop only fills in boxes.","titulo":"A vector that grows and a vector that starts at its full size"}}
 ```
 
 Both functions return `[1, 4, 9, 16, 25]`, but the viewer shows the difference. `squares_push` starts with an empty vector, `Int[]`, which **gains an element** on each pass. `squares_zeros` starts with `zeros(Int, n)`, a vector of five zeros, and on each pass it **changes a box**: the vector has its full size from the start.
@@ -190,14 +190,14 @@ add_halves(4)
 ```
 
 ```{anywidget} ../widgets/traza-jl.mjs
-{"archivo":"datos/trazas/19-performance-5.json","config":{"columnas":["i","total"],"etiqueta":"globals and locals","fila_en":"fin_iteracion","idea":"At the top, total is a global variable: any line of the program could change it, even its type. Inside the function, total is local and its type doesn't change, and Julia can compile the function for it.","titulo":"The same loop, outside and inside a function"}}
+{"archivo":"datos/trazas/19-performance-5.json","config":{"columnas":["i","total"],"etiqueta":"globals and locals","fila_en":"fin_iteracion","idea":"At the top, total is a global variable: any line of the program could change it, even its type. Inside the function, total is local and its type doesn't change, so Julia can compile the function for that type.","titulo":"The same loop, outside and inside a function"}}
 ```
 
 Both pieces add `0.5 + 1.0 + 1.5 + 2.0` and give `5.0`. At the top, `total` is a **global** variable, one that belongs to the main program, and the table shows it changing pass by pass. Below, `total` is **local**: it lives in the space of the call to `add_halves` and disappears when the call ends, as in *Functions*.
 
 For the machine, the difference is enormous. A global variable can change at any moment, from anywhere, and even change type: after the loop you could write `total = "hello"`. So Julia can't compile the loop at the top assuming that `total` is a `Float64`, and on each pass it has to check what is in it. Inside the function, `total` starts out as `0.0` and only decimals are added to it, so Julia compiles direct code for decimals.
 
-With ten million passes, the global loop took 2.5 seconds and the function 0.007 seconds: about 360 times less. It is the first piece of advice in Julia's performance manual: code that has to go fast goes inside a function. If you really need a global, declare it with `const` or give it a type, `total::Float64 = 0.0`, and Julia will know what to expect.
+With ten million passes, the global loop took 2.5 seconds and the function 0.007 seconds: about 360 times less. It is the first piece of advice in Julia's performance manual: code that has to go fast goes inside a function. If you really need a global, declare it with `const` or give it a type, `total::Float64 = 0.0`, the first time you use it, and Julia will know what to expect.
 
 ::::{div}
 :class: afondo
@@ -215,11 +215,11 @@ julia> @time @eval add_halves(10^7)
 2.50000025e13
 ```
 
-Two thirds of the first run went on compiling. That is why a measurement that matters is never made with the first call.
+Two thirds of the first run was spent compiling. That is why a measurement that matters is never made with the first call.
 
 **BenchmarkTools.** The BenchmarkTools package repeats the call many times and gives the shortest time (`@btime`) or a summary with the mean and the spread (`@benchmark`). Outside variables are written with `$`, as in `@btime binary_search($v, $x)`, so that the cost of reading a global isn't counted. That is how the times in this chapter were measured.
 
-**`@code_warntype`: seeing what Julia knows.** `@code_warntype add_halves(10)` shows the type Julia has inferred for each variable. If the function started with `s = 0` instead of `s = 0.0`, `s` would first be an `Int64` and then a `Float64`, and `@code_warntype` would mark it in red as `Union{Float64, Int64}`: a variable that changes type. The manual advises against that. In this particular case, both versions took the same time (0.006 s), because Julia knows how to handle a union of only two types well; with abstract fields, abstract containers or globals, on the other hand, the difference is the one in sections 4 and 5.
+**`@code_warntype`: seeing what Julia knows.** `@code_warntype add_halves(10)` shows the type Julia has inferred for each variable. If the function started with `total = 0` instead of `total = 0.0`, `total` would first be an `Int64` and then a `Float64`, and `@code_warntype` would mark it in yellow as `Union{Float64, Int64}`: a variable that changes type. The manual advises against that. In this particular case, both versions took the same time (0.006 s), because Julia knows how to handle a union of only two types well; with abstract fields, abstract containers or globals, on the other hand, the difference is the one in sections 4 and 5.
 
 **Other tips from the manual.** The *Performance Tips* page in the Julia manual has these and a few more: going through matrices by columns (*Matrices*), using views instead of copies for the slices of a vector (the chapter *Memory: copies and views*), fusing operations with the dot (*Indexing, filters and the dot*) and splitting a function into methods for concrete types.
 
@@ -248,7 +248,7 @@ julia> @ccall "libm.so.6".cos(1.0::Cdouble)::Cdouble
 
 You write the call like the declaration of the function in C: the name, each argument with `::` and its C type, and after the parenthesis the type it returns. `strlen` and `abs` are in the basic C library, which Julia already has loaded, and you don't have to say where. `cos` is in the math library, `libm`, and its name goes in front, with a dot: `"libm.so.6"` is the name of the file on Linux. It gives the same as Julia's `cos(1.0)`.
 
-Each C type has a name in Julia that starts with `C`:
+The basic C types have names in Julia that start with `C`:
 
 | In C | In Julia | What it is in Julia |
 |---|---|---|
@@ -258,7 +258,7 @@ Each C type has a name in Julia that starts with `C`:
 | `char *`, a string | `Cstring` | the address of the string's bytes, which in C end with a zero |
 | `T *`, any address | `Ptr{T}` | an address, such as `Ptr{Cchar}` |
 
-A C function that returns an address is received as a `Ptr`. `strchr` looks for a letter in a string and returns the address where it is, or `NULL` if it isn't there, and `unsafe_string` reads from an address up to the zero:
+When a C function returns an address, Julia receives it as a `Ptr`. `strchr` looks for a letter in a string and returns the address where it is, or `NULL` if it isn't there, and `unsafe_string` reads from an address up to the zero:
 
 ```julia
 julia> p = @ccall strchr("home"::Cstring, 'm'::Cint)::Ptr{Cchar};
@@ -296,7 +296,7 @@ top:
 }
 ```
 
-Two instructions: call `cos` with the decimal and return whatever it gives. That is why crossing over costs almost nothing. Measured with BenchmarkTools, `my_cos(1.0)` took 5.1 nanoseconds, and Julia's `cos`, which is written in Julia, 4.2. From Python, with `ctypes`, the same `cos` from `libm` took 228 nanoseconds per call, and `math.cos` took 36: almost all the time goes on crossing over.
+Two instructions: call `cos` with the decimal and return whatever it gives. That is why crossing over costs almost nothing. Measured with BenchmarkTools, `my_cos(1.0)` took 5.1 nanoseconds, and Julia's `cos`, which is written in Julia, 4.2. From Python, with `ctypes`, the same `cos` from `libm` took 228 nanoseconds per call, and `math.cos` took 36: almost all the time is spent crossing over.
 
 In the browser lab there are no C libraries to call, and `@ccall` sends you to the cloud or to your computer.
 
@@ -344,13 +344,13 @@ The times are for the same sum as in section 5, measured on the same computer wi
 :class: afondo
 7. **Julia's search.** Try `searchsortedfirst(v, 97)` and `searchsortedfirst(v, 50)` with the vector from section 1. What does it return when the number isn't there? Also try it with an unsorted vector, `[9, 2, 7, 1, 8]`, looking for the 9.
 
-8. **Measuring for real.** In the cloud or on your computer, with `using BenchmarkTools`, measure `@btime binary_search($v, $x)` and a one-by-one search with a vector of a million numbers. How many times faster is the binary one on your computer? What happens if you remove the `$`?
+8. **Measuring for real.** In the cloud or on your computer, put the loop from section 1 in a function `binary_search(v, x)` and, with `using BenchmarkTools`, measure `@btime binary_search($v, $x)` and a one-by-one search with a vector of a million numbers. How many times faster is the binary one on your computer? What happens if you remove the `$`?
 ::::
 
 ## Answers
 
 1. With `x = 2`, 4 steps: the piece narrows toward the left until it reaches `v[1]`; looking one by one, 1 step, because it is the first. With `x = 50`, 4 steps until `lo` goes past `hi` and the loop ends without finding it; one by one, 16 comparisons to find out that it isn't there. With `x = 99`, 5 steps; one by one, 16. Binary search doesn't always win with small vectors, but it never takes more than 5 steps with 16 numbers.
-2. With 1024 numbers, 11 steps: each step cuts in half, and 1024 is down to 1 after cutting it 10 times, plus the step that checks it. With a million, 20. The vector has to be sorted because the rule “if `v[m]` is less, it is to the right” is only true in a sorted vector; with an unsorted one, the search discards halves where the number could be.
+2. With 1024 numbers, 11 steps: each step cuts in half, and 1024 is down to 1 after cutting it 10 times, plus the step that checks it. With a million, 20. The vector has to be sorted because the rule “if `v[m]` is less than `x`, `x` is to its right” is only true in a sorted vector; with an unsorted one, the search discards halves where the number could be.
 3. One way:
 
    ```julia

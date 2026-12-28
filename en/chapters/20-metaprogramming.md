@@ -132,9 +132,9 @@ x = 5
 
 An ordinary function would receive `6`: Julia calculates `x + 1` before calling it, and the text `x + 1` is lost. You write a **macro** with `macro` instead of `function`, and it receives the code without calculating it: with `@tell x + 1`, the argument `ex` is the expression `:(x + 1)`.
 
-`@tell` returns another expression, a call to `println` with three things: the text of the code, `string(ex)`, which is `"x + 1"`; the separator `" = "`; and the code itself, `esc(ex)`. Julia runs that code instead of the line, and `x + 1 = 6` appears in the console. With `@tell x * x - 1`, `x * x - 1 = 24`. It is what `@show` does, which comes with Julia.
+`@tell` returns another expression, a call to `println` with three things: the text of the code, `string(ex)`, which is `"x + 1"`; the separator `" = "`; and the code itself, `esc(ex)`. Julia runs that code instead of the line, and `x + 1 = 6` appears in the console. With `@tell x * x - 1`, `x * x - 1 = 24`. This is what `@show`, which comes with Julia, does.
 
-`@macroexpand` shows the code the call turns into, without running it: `:(Main.println("x + 1", " = ", x + 1))`. `esc(ex)` marks the caller's code: it stays just as it is, `x + 1`, and it is calculated with the caller's `x`. The rest is the macro's code, and Julia puts in front of it the module where it is defined, `Main.println`: that way, the macro always uses Julia's `println`, even if the place it is called from has a variable with the same name. This is the **hygiene** of macros.
+`@macroexpand` shows the code the call turns into, without running it: `:(Main.println("x + 1", " = ", x + 1))`. `esc(ex)` marks the caller's code: it stays just as it is, `x + 1`, and it is calculated with the caller's `x`. The rest is the macro's code, and Julia puts in front of it the module where it is defined, `Main.println`: that way, the macro always uses Julia's `println`, even if the function it is called from has a variable with the same name. This is the **hygiene** of macros.
 
 ### 5 · Code that writes functions
 
@@ -155,7 +155,7 @@ quadruple(2.5)
 {"archivo":"datos/trazas/20-metaprogramming-5.json","config":{"etiqueta":"@eval","idea":"On each pass, @eval builds the code of a function, with that pass's name and factor, and runs it. Running the code of a definition means defining the function: the loop writes three functions.","titulo":"A loop that defines functions"}}
 ```
 
-`@eval` is `eval` with `:( … )` around it: it interpolates the `$`s and runs the result. On the first pass, `name` is the symbol `:double` and `factor` is `2`, so the code that is built is `double(x) = 2x`, and running it means **defining** the function `double`. The viewer shows how it appears in the memory. On the second pass `triple` is defined, and on the third, `quadruple`.
+`@eval` is `eval` with the `:( … )` already included: it interpolates the `$`s and runs the result. On the first pass, `name` is the symbol `:double` and `factor` is `2`, so the code that is built is `double(x) = 2x`, and running it means **defining** the function `double`. The viewer shows how it appears in the memory. On the second pass `triple` is defined, and on the third, `quadruple`.
 
 After that they are functions like any other: `double(5)` gives `10`, `triple(5)` gives `15` and `quadruple(2.5)` gives `10.0`. The viewer doesn't go into them when they are called, because their code isn't in the program: the program wrote it while it was running.
 
@@ -165,7 +165,7 @@ Julia builds itself like this in many places. In its own code, `Base`, there are
 :class: afondo
 ### 6 · Beyond a single line
 
-**`quote … end`.** For a piece of code with several lines, `:( … )` isn't enough, and you use a `quote … end` block. Its `Expr` has the head `:block`, and between one line and the next Julia stores in it which line of the file each one comes from (a `LineNumberNode`): error messages use this to say where something failed. Real macros usually return a block like this.
+**`quote … end`.** For a piece of code with several lines, `:( … )` isn't enough, and you use a `quote … end` block. Its `Expr` has the head `:block`, and before each line Julia stores which line of the file it comes from (a `LineNumberNode`): error messages use this to say where something failed. Real macros usually return a block like this.
 
 **`Meta.parse` and `dump`.** `Meta.parse("x^2 + 1")` reads a string as Julia would read it and gives its expression, `:(x ^ 2 + 1)`, without running it. `dump(ex)` prints the whole tree, level by level, with the type of each leaf:
 
@@ -184,20 +184,20 @@ Expr
         3: Int64 2
 ```
 
-**When a macro does its work.** A macro runs when the code is **read**, not when it is run. If `@tell` is inside a loop with a thousand passes, Julia expands it only once, before starting the loop, and what it repeats a thousand times is the code that the macro returned. That is why a macro can prepare work with no cost on each pass, as `@time` does with its stopwatch.
+**When a macro does its work.** A macro runs when the code is **read**, not when it is run. If `@tell` is inside a loop with a thousand passes, Julia expands it only once, before starting the loop, and what it repeats a thousand times is the code that the macro returned. That is why a macro can prepare work with no cost on each pass, as `@.` does when it puts in the dots.
 
 **Hygiene, in depth.** If a macro assigns a variable without `esc`, as in `macro set_zero(n) :($n = 0) end`, Julia changes its name to one that nobody can type: `@macroexpand @set_zero z` gives something like `:(var"#1#z" = 0)`, and afterward `z` still doesn't exist. That way, a macro doesn't overwrite by surprise the variables of whoever uses it. With `$(esc(n)) = 0`, the assignment belongs to the caller, and `@set_zero z` creates `z`.
 
-**Julia's macros.** Many of Julia's tools are macros: `@time` and `@btime` wrap a stopwatch around the code; `@show` is like `@tell`; `@view` and `@views` turn the slices of a matrix into views (the next chapter); `@.` puts the dot on all the operations in a line (`@. y = 2x + 1`); `@assert` checks a condition and, if it fails, says which one; `@test`, in the testing packages, shows both sides of a comparison that isn't met. Even so, the style guide in the Julia manual warns against overusing them: if something can be a function, a function is better. You only need a macro when you have to work with the code, not with its values.
+**Julia's macros.** Many of Julia's tools are macros: `@time` and `@btime` wrap a stopwatch around the code; `@show` is like `@tell`; `@view` and `@views` turn the slices of a matrix into views (the next chapter); `@.` puts the dot on all the operations in a line (`@. y = 2x + 1`); `@assert` checks a condition and, if it fails, says which one; `@test`, from the testing library `Test`, shows both sides of a comparison that fails. Even so, the style guide in the Julia manual warns against overusing them: if something can be a function, a function is better. You only need a macro when you have to work with the code, not with its values.
 
-**And in the lab.** The five programs work in the lab, with the same steps as in Julia: `:( … )` with `$`, `Expr`, `eval`, `Meta.parse`, `dump`, macros that return an expression with `esc`, `@macroexpand` and `@eval`. The lab writes expressions exactly as Julia does, checked with hundreds of random expressions. When there is something it can't do, it tells you so and sends you to the cloud: `quote … end` blocks, macros that assign without `esc` (hygiene changes the name), macros that print something while they are being expanded and macros inside other macros.
+**And in the lab.** The five programs work in the lab, with the same steps as in Julia: `:( … )` with `$`, `Expr`, `eval`, `Meta.parse`, `dump`, macros that return an expression with `esc`, `@macroexpand` and `@eval`. The lab writes expressions exactly as Julia does, checked with hundreds of random expressions. When there is something it can't do, it tells you so and sends you to the cloud: `quote … end` blocks, macros that assign to a variable, macros that print something while they are being expanded and macros inside other macros.
 ::::
 
 :::{admonition} The same idea in three languages
 :class: seealso
 | | Julia | Python | R |
 |---|---|---|---|
-| Code as data | `:(a + b * 2)`, of type `Expr` | `ast.parse("a + b * 2")`, a tree from the `ast` module | `quote(a + b * 2)`, of class `"call"` |
+| Code as data | `:(a + b * 2)`, of type `Expr` | `ast.parse("a + b * 2", mode="eval")`, a tree from the `ast` module | `quote(a + b * 2)`, of class `"call"` |
 | Its pieces | `ex.args`: `:+`, `:a`, `:(b * 2)` | `BinOp(left=Name(id='a', …), op=Add(), right=BinOp(…))` | `as.list(e)`: `` `+` ``, `a`, `b * 2` |
 | Run it | `eval(ex)` | `eval(compile(tree, "<e>", "eval"))` | `eval(e)` |
 | Put in a value | `:(x ^ $n)` | build the nodes by hand | `bquote(x ^ .(n))` |
@@ -212,7 +212,7 @@ R is very much like Julia: it stores `a + b * 2` as a call to `` `+` `` with two
 - The `$` in the strings from *Strings and characters* and the one in expressions do the same thing: put a value from now into something that is being written.
 - The methods from *Multiple dispatch* can be defined with an `@eval` loop, as Julia itself does with the operators.
 - `@time`, from *Performance*, is a macro: it receives the code, wraps a stopwatch around it and runs it.
-- An `Expr` is changed on the inside like a vector from *Vectors and ranges*: `ex.args` is a `Vector{Any}`, and `ex.args[1] = :*` changes a box.
+- An `Expr` can be changed internally, like a vector from *Vectors and ranges*: `ex.args` is a `Vector{Any}`, and `ex.args[1] = :*` changes a box.
 
 ## What is still missing
 
@@ -224,13 +224,13 @@ In section 3, each new `total` stored inside it the one from the previous pass, 
 
 2. **Changing the leaves.** With `x = 10`, `y = 5` and `ex = :(x + 1)`, do `ex.args[2] = :y` and evaluate `ex`. Then `ex.args[3] = 100`. What does Julia print when it shows `ex` each time? And what does `eval(ex)` give?
 
-3. **Predict.** With `k = 2`, write `e1 = :(k * 10)` and `e2 = :($k * 10)`. Then change `k = 5`. What do `eval(e1)` and `eval(e2)` give? Why don't they give the same?
+3. **Predict.** With `k = 2`, write `e1 = :(k * 10)` and `e2 = :($k * 10)`. Then set `k = 5`. What do `eval(e1)` and `eval(e2)` give? Why don't they give the same?
 
 4. **A product.** Copy the loop from section 3, but start with `p = :(1)` and build `:($p * $i)` for `i` from 1 to 4. How does Julia write `p` at the end? What does `eval(p)` give?
 
 5. **Your macro.** Write a macro `@square ex` that returns the code squared, with `esc`. What does `@square x + 1` give with `x = 3`? And `@macroexpand @square x + 1`? Look at the parentheses.
 
-6. **A shared branch.** Write `a = :(0 + 1)` and `b = :($a + 2)`. Then change `a.args[1] = :*`. Does `b` change? What does `eval(b)` give?
+6. **A shared branch.** Write `a = :(0 + 1)` and `b = :($a + 2)`. Then set `a.args[1] = :*`. Does `b` change? What does `eval(b)` give?
 
 ::::{div}
 :class: afondo
@@ -267,5 +267,5 @@ In section 3, each new `total` stored inside it the one from the previous pass, 
    ```
 
    `add2(5, 3)` gives `8` and `subtract2(5, 3)` gives `2`. On the first pass, the code that is built is `add2(a, b) = a + b`: `$op(a, b)` with `op = :+` is the call `+(a, b)`, which Julia writes as `a + b`.
-8. Without `esc`, `@macroexpand @set_zero z` gives something like `:(var"#1#z" = 0)`, with a name that Julia has invented, and afterward `z` gives `UndefVarError: z not defined`: the macro has created another variable. With `esc`, it gives `:(z = 0)`, and `z` is `0`. Hygiene protects the variables of whoever uses the macro; `esc` says when the macro wants to touch them on purpose. The lab doesn't imitate the change of name and sends you to the cloud.
+8. Without `esc`, `@macroexpand @set_zero z` gives something like `:(var"#1#z" = 0)`, with a name that Julia has invented, and afterward `z` gives ``UndefVarError: `z` not defined in `Main` ``: the macro has created another variable. With `esc`, it gives `:(z = 0)`, and `z` is `0`. Hygiene protects the variables of whoever uses the macro; `esc` says when the macro wants to touch them on purpose. The lab doesn't imitate the change of name and sends you to the cloud.
 ::::

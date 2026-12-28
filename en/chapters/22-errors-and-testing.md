@@ -25,7 +25,7 @@ An error is a **value**, like a number or a vector: it has a type (`ArgumentErro
 A function can also throw its own errors, with `throw` or `error`, to say that something makes no sense. And **tests** use that same machinery the other way around: `@test` checks that something is true and, if it isn't, lets you know.
 
 :::{important} The error travels outward
-An error leaves the line where it happens and goes through all the open calls, from the inside out, until a `catch` catches it or it reaches the main program and stops it. The viewers mark the line where the error was thrown with a dashed border, and show the error that each `catch` has caught in a box.
+An error leaves the line where it happens and goes through all the open calls, from the inside out, until a `catch` catches it or it reaches the main program and stops it. The viewers mark the line where the error was thrown with a dashed border, and show, in a box, the error that each `catch` has caught.
 :::
 
 ## Building it
@@ -55,7 +55,7 @@ grades
 
 `parse(Float64, t)` converts a string into a number, and with `"seven"` it can't: it throws an `ArgumentError`. Without the `try`, the program would stop there, as in the earlier chapters. With it, Julia **tries** what goes between `try` and `catch` and, when the error is thrown, goes straight to the `catch` block: it prints the message and the pass ends. The `push!` on that pass never runs, so `"seven"` doesn't get into `grades`. After that, the loop goes on as if nothing had happened: `grades` ends up with three numbers.
 
-The viewer marks the line where the error was thrown (line 5) with a dashed border, and shows the error that the `catch` has caught in a box, with its text. Notice that the `try` catches the error from **any** line in its block: that is why it is best to keep it small, only around what may fail.
+The viewer marks the line where the error was thrown (line 5) with a dashed border, and shows, in a box, the error that the `catch` has caught, with its text. Notice that the `try` catches the error from **any** line in its block: that is why it is best to keep it small, only around what may fail.
 
 ### 2 · The error is a value
 
@@ -91,7 +91,7 @@ r.val
 {"archivo":"datos/trazas/22-errors-and-testing-2.json","config":{"etiqueta":"catch e · isa","idea":"With catch e, the error is stored in e: a value with its type (KeyError, DomainError…) and its fields. You can look at which error it was and decide; if it isn't the one you expected, rethrow lets it go on.","titulo":"The error is a value"}}
 ```
 
-With `catch e`, the error is stored in the variable `e`, which is local to the `catch`. It isn't a string: it is a **value**, a `KeyError`, with a field, `e.key`, that says which key was missing. The function looks at it with `isa`: if it is a `KeyError`, it prints a message and returns `missing`, the missing piece of data from *Julia as a calculator*. If it were another error, `rethrow()` would let it go on its way, as if the `catch` weren't there: catching an error you don't expect hides the faults instead of fixing them.
+With `catch e`, the error is stored in the variable `e`, which is local to the `catch`. It isn't a string: it is a **value**, a `KeyError`, with a field, `e.key`, that says which key was missing. The function looks at it with `isa`: if it is a `KeyError`, it prints a message and returns `missing`, the missing piece of data from *Julia as a calculator*. If it were another error, `rethrow()` would let it go on its way, as if the `catch` weren't there: catching an error you don't expect hides the bugs instead of fixing them.
 
 Look at the call too: the error is thrown inside `grade_of`, but the `try` is inside as well, so the function goes on and returns `missing` in the normal way.
 
@@ -168,7 +168,7 @@ record!(grades, -1.0)
 {"archivo":"datos/trazas/22-errors-and-testing-4.json","config":{"etiqueta":"<: Exception · finally","idea":"A type of your own that is a subtype of Exception can be thrown as an error, with its fields and its own way of being written. The finally block always runs, whether there is an error or not.","titulo":"An error type of your own"}}
 ```
 
-`GradeOutOfRange` is a type of your own, like the ones in *Your own types*, but with `<: Exception`: it is a subtype of `Exception`, the abstract type that all of Julia's errors hang from (*The type system*). It stores in its field the grade that wasn't valid, so that whoever catches it knows which one it was: `e.grade`.
+`GradeOutOfRange` is a type of your own, like the ones in *Your own types*, but with `<: Exception`: it is a subtype of `Exception`, the abstract type that all of Julia's errors hang from (*The type system*). `throw` would accept any value, but this is how you say that a type is an error. It stores in its field the grade that wasn't valid, so that whoever catches it knows which one it was: `e.grade`.
 
 The `Base.showerror` line tells Julia how to **write** that error. It is a new method for one of Julia's functions, like the methods of `+` in *Multiple dispatch*, and the program never calls it: Julia calls it when it has to show the error. Without it, Julia would write `GradeOutOfRange(-1.0)`.
 
@@ -208,7 +208,7 @@ A test is a program that checks another program. Once they are written, you can 
 :class: afondo
 ### 6 · Errors and tests, in depth
 
-**The tree of errors.** All of Julia's errors are subtypes of `Exception`: with Julia 1.13 and `Test` loaded, `subtypes(Exception)` (from `InteractiveUtils`) gives 63. A `catch e` that doesn't ask about the type catches them all, including the ones you didn't expect, such as a misspelled name (`UndefVarError`). That is why it is good practice to look at the type and use `rethrow()` for the others.
+**The tree of errors.** All of Julia's errors are subtypes of `Exception`: with Julia 1.13 and `Test` loaded, `subtypes(Exception)` (from `InteractiveUtils`) gives more than 60. A `catch e` that doesn't ask about the type catches them all, including the ones you didn't expect, such as a misspelled name (`UndefVarError`). That is why it is good practice to look at the type and use `rethrow()` for the others.
 
 **`@assert`.** `@assert condition "message"` throws an `AssertionError` if the condition is false: `@assert 1 == 2` gives `AssertionError: 1 == 2`. It is for checking something that *should* always be true, not for validating what the user types: the manual warns that, in some modes, Julia may not run them. To validate, use `throw` or `error`.
 
@@ -285,7 +285,7 @@ Python works almost the same way, with other words: `except` instead of `catch` 
 ## Answers
 
 1. The first one gives `0.0` and the second `2.0`. A `try` used as a value gives what its block gives if all goes well, and what the `catch` gives if an error is thrown: `sqrt(-1)` throws a `DomainError`, so you get the value from the `catch`; `sqrt(4)` doesn't, so you get the square root.
-2. `r` is an `ArgumentError`, and `r.msg` is `invalid base 10 digit '.' in "3.5"`: `parse(Int, …)` doesn't accept the point, because an integer has no decimals.
+2. `r` is an `ArgumentError`, and `r.msg` is `invalid base 10 digit '.' in "3.5"`: `parse(Int, …)` doesn't accept the decimal point, because an integer has no decimals.
 3. One way:
 
    ```julia

@@ -16,7 +16,7 @@ Every program in the book runs from top to bottom, one line after another, and i
 
 ## The question
 
-A notebook is a list of pieces of code, the **cells**, that run when you want them to. What happens if you change a cell and don't run the others again? How can a program know, without running anything, which cells use what another one defines? In what order do they have to be recalculated? And what rules does it take for the answer to be always the same?
+A notebook is a list of pieces of code, the **cells**, that run when you want them to. What happens if you change a cell and don't run the others again? How can a program know, without running anything, which cells use what another one defines? In what order do they have to be recalculated? And what rules does it take for the answer to always be the same?
 
 ## The idea
 
@@ -59,7 +59,7 @@ The notebook is a vector of strings, one per cell. Running a cell is what you sa
 
 Then the first cell changes, and only that one runs. `x` becomes 5, but `y` and `z` are still 3 and 30: they were calculated with the earlier `x`, and nobody has run them again. The notebook shows three results that don't match its code: with `x = 5`, `y` should be 6. This is **hidden state**: what is in memory depends on which cells you ran and in what order, and you can't see that on the screen.
 
-The easy way out is the one at the end: run all the cells again, from top to bottom. With three cells it costs nothing; with a notebook that takes minutes on each cell, it does. What you would need is to know which cells use `x`, so as to run only those.
+The easy way out is the one at the end: run all the cells again, from top to bottom. With three cells that costs nothing; with a notebook that takes minutes on each cell, it costs a lot. What you would need is to know which cells use `x`, so as to run only those.
 
 ### 2 · What each cell defines and uses
 
@@ -168,7 +168,7 @@ affected(3, after)
 
 When cell 1 changes, it isn't enough to recalculate the ones that use it directly, 2 and 4: cell 3 uses `y`, which comes from 2, so it changes as well. And the order matters. Cell 4 uses `x` and `z`, and if it were recalculated before 3 it would use the old `z`: it has to go **after all the ones it uses**.
 
-`affected` finds both things at once with a **depth-first search**, a way of going through a graph that follows each arrow to the end before coming back. For cell `i`, it first calls `affected` with each cell after it that isn't in `order` yet; once all of those have been written down, with their own, it puts `i` at the **front** of the list, with `pushfirst!`. That way, each cell goes before all the ones that depend on it. From 1, the call goes down to 2, from there to 3 and to 4, which has nothing after it and is written down first; then, on the way back, 3, 2 and 1 are written down in front: `[1, 2, 3, 4]`. When cell 1 looks at its other arrow, the one that goes to 4, 4 is already in `order` and isn't repeated. A list like this, in which each point goes before all the ones its arrows lead to, is a **topological order** of the graph.
+`affected` finds both things at once with a **depth-first search**, a way of going through a graph that follows each arrow to the end before coming back. For cell `i`, it first calls `affected` with each cell after it that isn't in `order` yet; once all of those have been written down, together with the ones after them, it puts `i` at the **front** of the list, with `pushfirst!`. That way, each cell goes before all the ones that depend on it. From 1, the call goes down to 2, from there to 3 and to 4, which has nothing after it and is written down first; then, on the way back, 3, 2 and 1 are written down in front: `[1, 2, 3, 4]`. When cell 1 looks at its other arrow, the one that goes to 4, 4 is already in `order` and isn't repeated. A list like this, in which each point goes before all the ones its arrows lead to, is a **topological order** of the graph.
 
 Recalculating in that order brings the whole notebook up to date: `(5, 6, 60, 65)`, the same as if everything had been run from top to bottom with `x = 5`. But only what depended on the changed cell has been recalculated: `affected(3, after)` is `[3, 4]`, because cells 1 and 2 don't use `z`. This is what Pluto does every time you change a cell.
 
@@ -208,7 +208,7 @@ println("Cyclic references among ", join(defines[cycle], " and "))
 
 This notebook breaks the two rules that make Pluto work.
 
-**Each name, in a single cell.** If two cells define `z`, the value of `z` would depend on which one ran last, and that is exactly the hidden state from section 1. Pluto doesn't allow it. The loop counts how many times each name appears in `defines`, with the `count(==(d), …)` from *Probability and simulation*, and warns with the same message as Pluto: `Multiple definitions for z`.
+**Each name, in a single cell.** If two cells defined `z`, the value of `z` would depend on which one ran last, and that is exactly the hidden state from section 1. Pluto doesn't allow it. The loop counts how many times each name appears in `defines`, with the `count(==(d), …)` from *Probability and simulation*, and warns with the same message as Pluto: `Multiple definitions for z`.
 
 **No cycles.** `x` uses `y`, and `y` uses `x`: following the arrows, cell 1 leads to 2, and 2 leads back to 1. A path that returns to the beginning is a **cycle**, and with one there is no possible order: neither of the two can go before the other. `reaches(i, target, after)` looks for a path of arrows from cell `i` to cell `target`, with another depth-first search; `seen` keeps the cells already visited, so as not to go around forever. `reaches(i, i, after)` asks whether from a cell you can get back to that same cell. Cells 1 and 2 are in the cycle; 3 and 4 aren't.
 
@@ -220,13 +220,13 @@ In Pluto, both things are errors that show up in the cells involved, with the sa
 :class: afondo
 ### 6 · Pluto, in depth
 
-**Installing it and opening it.** Pluto is a package, like the ones in *Environments and packages*: `import Pkg; Pkg.add("Pluto")`, and then `import Pluto; Pluto.run()`. Julia writes `Go to http://localhost:1234/?secret=… in your browser to start writing ~ have fun!` and opens the browser: the notebook is a web page, served by your own computer, and the cells run in the Julia in that terminal window (`Ctrl+C` stops it). On the test computer, on November 22, 2026, this installed Pluto 1.1.0 and PlutoUI 0.7.84 with Julia 1.13.4.
+**Installing it and opening it.** Pluto is a package, like the ones in *Environments and packages*: `import Pkg; Pkg.add("Pluto")`, and then `import Pluto; Pluto.run()`. Julia opens the browser and writes `Opening http://localhost:1234/?secret=… in your default browser... ~ have fun!` (if it can't open it, it writes `Go to http://localhost:1234/?secret=… in your browser to start writing ~ have fun!`): the notebook is a web page, served by your own computer, and the cells run in the Julia in that terminal window (`Ctrl+C` stops it). On the test computer, on November 22, 2026, this installed Pluto 1.1.0 and PlutoUI 0.7.84 with Julia 1.13.4.
 
 **Pluto reacts like the one in section 4.** With the four cells from section 4 loaded in Pluto, its results were `2`, `3`, `30` and `32`. After changing the first one to `x = 5` and running **only that one**, Pluto recalculated the others: `5`, `6`, `60` and `65`. With the cells written backward on the page (`z = 10 * y` at the top, `x = 2` at the bottom) it gave `30`, `3` and `2`: the order on the page doesn't matter, only the graph does. With two cells `z = 3` and `z = 4`, both gave `Multiple definitions for z`, followed by `Combine all definitions into a single reactive cell using a begin ... end block.`; and a third one, `z + 1`, gave `UndefVarError`, because `z` never came to exist.
 
-**One cell, one thing.** Because of those rules, a cell in Pluto is usually a single line, with a single definition. If you need several lines, you put them together with `begin … end`, and the cell defines all the names it has inside. With `let … end`, instead, the names inside are local (as in *Deciding and repeating*) and the cell only gives its value.
+**One cell, one thing.** Because of those rules, a cell in Pluto is usually a single line, with a single definition. If you need several lines, you put them together with `begin … end`, and the cell defines all the names it has inside. With `let … end`, on the other hand, the names inside are local (as in *Deciding and repeating*) and the cell only gives its value.
 
-**What Pluto doesn't see.** Pluto reacts to what a cell **defines** with `=`, not to what it **changes** inside. With `v = [1, 2, 3]`, `s = sum(v)` and a third cell `push!(v, 4)`, the vector ended up as `[1, 2, 3, 4]` but `s` stayed at `6`: `push!` uses `v`, but doesn't define it, so the cell with `s` isn't recalculated. It is hidden state again, through the back door. The rule: create a new value instead of changing an old one, `v2 = [v; 4]`, or make the changes in the same cell that defines it.
+**What Pluto doesn't see.** Pluto reacts to what a cell **defines** with `=`, not to what it **changes** in place. With `v = [1, 2, 3]`, `s = sum(v)` and a third cell `push!(v, 4)`, the vector ended up as `[1, 2, 3, 4]` but `s` stayed at `6`: `push!` uses `v`, but doesn't define it, so the cell with `s` isn't recalculated. It is hidden state again, through the back door. The rule: create a new value instead of changing an old one, `v2 = [v; 4]`, or make the changes in the same cell that defines it.
 
 **Functions count too.** The real Pluto reads the cells with a package of its own, ExpressionExplorer, and doesn't skip the names of functions, as `add_names!` does. For `w = sqrt(x^2 + x * y)`, it found that the cell defines `w` and uses `x`, `y`, `sqrt`, `+`, `^` and `*`. No cell defines Julia's functions, so they don't add any arrows. But if a cell defines `f(x) = 2x`, the cells that call `f` depend on it, and are recalculated if you change it.
 
@@ -257,14 +257,14 @@ marimo does the same thing in Python as Pluto does: it reads what each cell defi
 
 - Reading a cell without running it is *Metaprogramming*: `Meta.parse`, the head and the arguments of an `Expr`, and `eval`.
 - `add_names!`, `affected` and `reaches` are recursive functions, like `fact` in *Functions*, and `add_names!` ends in `!` because it changes the vector it receives.
-- `order` and `seen` are one same vector shared by all the calls, as in *Memory: copies and views*.
+- `order` and `seen` are each a single vector shared by all the calls, as in *Memory: copies and views*.
 - `cond && return true` is the short form of `condition && throw(…)`, from *Errors and testing*.
 - A Pluto notebook stores its `Project.toml` and its `Manifest.toml`, the ones from *Environments and packages*.
 - `findall` and `count(==(d), …)` use functions as values, as in *Functions* and *Probability and simulation*.
 
 ## What is still missing
 
-In the notebook's graph, sometimes two cells don't depend on each other: if `a = f(x)` and `b = g(x)` both use `x`, but neither uses the other, it doesn't matter which one is calculated first. So why not calculate them at the same time? Your computer has several cores, and each one can do a calculation while another does a different one. But sharing out the work has its traps: two cores that write to the same vector, or that add to the same variable, can overwrite each other. That is the last chapter of this part: *Parallelism*.
+In the notebook's graph, sometimes two cells don't depend on each other: if `a = f(x)` and `b = g(x)` both use `x`, but neither uses the other, it doesn't matter which one is calculated first. So why not calculate them at the same time? Your computer has several cores, and each one can do a calculation while another does a different one. But splitting up the work has its traps: two cores that write to the same vector, or that add to the same variable, can overwrite each other. That is the last chapter of this part: *Parallelism*.
 
 ## Exercises
 
@@ -294,7 +294,7 @@ In the notebook's graph, sometimes two cells don't depend on each other: if `a =
 3. `defines = [:x, :y, :z, :w, :u]` and `uses = [Symbol[], [:x], [:y], [:x, :z], [:y, :w]]`. `after` is `[[2, 4], [3, 5], [4], [5], Int64[]]`: now cells 3 and 5 come after cell 2, because `u` uses `y`.
 4. `[2, 3, 4]`: cell 1 doesn't use `y` and isn't recalculated. Afterward, `(x, y, z, w)` is `(5, 4, 40, 45)`.
 5. `defines = [:w, :z, :y, :x]` and `uses = [[:x, :z], [:y], [:x], Symbol[]]`, so `after = [Int64[], [1], [2], [1, 3]]`. `affected(4, after)` is `[4, 3, 2, 1]`: first `x = 2`, then `y`, then `z` and finally `w`. The cells are backward on the page, but they run in the order of the graph, as in Pluto.
-6. `(:push!, [:v])`. `read_cell` takes the first argument of the expression as the name being defined, and here the expression isn't an assignment, but the call `push!(v, 4)`: its first argument is the function, `:push!`. The cell doesn't define anything; it **changes** `v` inside. Pluto reads it correctly (it defines nothing, it uses `push!` and `v`), but for that very reason it doesn't recalculate the cells that use `v` when this one changes the vector: it is what Pluto doesn't see, in the “In depth” section. To fix `read_cell`, you would have to check first whether `ex.head == :(=)`.
+6. `(:push!, [:v])`. `read_cell` takes the first argument of the expression as the name being defined, and here the expression isn't an assignment, but the call `push!(v, 4)`: its first argument is the function, `:push!`. The cell doesn't define anything; it **changes** `v` in place. Pluto reads it correctly (it defines nothing, it uses `push!` and `v`), but for that very reason it doesn't recalculate the cells that use `v` when this one changes the vector: it is what Pluto doesn't see, in the “In depth” section. To fix `read_cell`, you would have to check first whether `ex.head == :(=)`.
 
 ::::{div}
 :class: afondo

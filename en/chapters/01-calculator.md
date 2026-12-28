@@ -49,7 +49,7 @@ Look at the division: `/` **always** gives a decimal, even when the division is 
 
 Julia comes with the usual mathematical functions. You write their name, with the value in parentheses: `sqrt(16)` gives `4.0`, `abs(-4)` gives `4` and `exp(1)` gives `2.718281828459045`. To round, you say how many decimals you want: `round(3.14159, digits = 2)` gives `3.14`. `log(100)` is the natural logarithm; for another base, the base goes **first**: `log(10, 100)` gives `2.0`.
 
-And something mathematicians will like: a number right next to a name is multiplied by it, as on the blackboard. If `x` is 3, `2x + 1` gives `7`.
+And something mathematicians will like: a number written right before a name multiplies it, as on the blackboard. If `x` is 3, `2x + 1` gives `7`.
 
 ### 2 · Giving a result a name
 
@@ -78,7 +78,7 @@ And look at the tags in the memory. `price` is an `Int64`, because 40 is a whole
 In the REPL, the window where you type Julia line by line, Julia shows the value of **every** line, assignments included. If the line ends in a semicolon, it doesn't. The viewers in the book only show the value of the lines that aren't assignments, as if all the assignments ended in a semicolon. That way, the console shows only what you asked to see.
 :::
 
-Names can contain letters, numbers, underscores and the `!` sign, and they can't start with a number. Julia tells uppercase from lowercase: `Price` and `price` are two different variables. And the letters can come from any alphabet: `α = 0.05` is a valid name. You type it as `\alpha` followed by the Tab key, as in LaTeX. The constant `π` is already defined, and its value is just what you would expect.
+Names can contain letters, numbers, underscores and the `!` sign, and they can't start with a number or with `!`. Julia tells uppercase from lowercase: `Price` and `price` are two different variables. And the letters can come from any alphabet: `α = 0.05` is a valid name. You type it as `\alpha` followed by the Tab key, as in LaTeX. The constant `π` is already defined, and its value is just what you would expect.
 
 ### 3 · The basic types
 
@@ -143,7 +143,7 @@ There are also some special values worth telling apart:
 
 - `Inf` and `-Inf`, infinity: `1 / 0` gives `Inf`. Julia doesn't stop with an error.
 - `NaN` (*not a number*), an undefined result: `0 / 0` gives `NaN`. It isn't even equal to itself: `NaN == NaN` gives `false`.
-- `missing`, a missing piece of data. It infects everything it touches: `missing + 1` is `missing`, and even `missing > 3` is `missing`, because nobody knows.
+- `missing`, a missing piece of data. It spreads to almost everything it touches: `missing + 1` is `missing`, and even `missing > 3` is `missing`, because the answer is unknown.
 
 Integers have a limit too, and here Julia behaves differently from R and Python. The largest `Int64` is `typemax(Int64)`, 9,223,372,036,854,775,807. If you go past it, Julia **wraps around** without telling you: `typemax(Int64) + 1` gives `-9223372036854775808`, the smallest one. It is the price of speed: checking every addition would take time. That is why `10^19` gives a negative number. When you need them, `big()` switches to integers with no limit: `big(typemax(Int64)) + 1` gives `9223372036854775808`.
 ::::

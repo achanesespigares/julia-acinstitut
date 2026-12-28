@@ -47,7 +47,7 @@ t[1] = "Eva"
 ```
 
 ```{anywidget} ../widgets/traza-jl.mjs
-{"archivo":"datos/trazas/07-tuples-and-dictionaries-1.json","config":{"etiqueta":"tuple","idea":"A tuple joins values of different types: here, a string and a number. You read it with indices, like a vector, and you can share it out among several variables. But you can't change it.","letras":true,"titulo":"Together, but fixed"}}
+{"archivo":"datos/trazas/07-tuples-and-dictionaries-1.json","config":{"etiqueta":"tuple","idea":"A tuple joins values of different types: here, a string and a number. You read it with indices, like a vector, and you can unpack it into several variables. But you can't change it.","letras":true,"titulo":"Together, but fixed"}}
 ```
 
 You write a tuple in parentheses, with the values separated by commas. Unlike in a vector, each position can have its own type: the type of `t` is `Tuple{String, Float64}`, which says what is in each box.
@@ -159,10 +159,10 @@ At the end, `the` appears 3 times, `and` 2, and `cat`, `dog` and `fish` once eac
 :class: afondo
 ### 6 · How Julia stores a dictionary
 
-A `Dict` is a **hash table**. Internally it has a row of slots, 16 to begin with. To place a key, Julia calculates its **hash**, a 64-bit number obtained by scrambling the bytes of the key:
+A `Dict` is a **hash table**. Internally it has a row of slots, 16 once you put in the first pair. To place a key, Julia calculates its **hash**, a 64-bit number obtained by scrambling the bytes of the key:
 
 ```julia
-hash("Ana")    # 1701938670630303911
+Int(hash("Ana"))    # 1701938670630303911
 ```
 
 From that number it keeps the lowest 4 bits (there are 16 = 2⁴ slots), which give the slot: `Base.hashindex("Ana", 16)` gives `(8, 0x8b)`, slot 8. Biel goes to 15, Carla to 12 and Dani to 10. When it goes through the dictionary, Julia goes slot by slot, from 1 to 16. That is why you get Ana (8), Dani (10), Carla (12) and Biel (15).
@@ -173,7 +173,7 @@ This has three consequences:
 
 - **You can't rely on the order.** It depends on the hash, which may change from one version of Julia to another. If you need the order in which you put the pairs in, the OrderedCollections package has `OrderedDict`.
 - **Keys shouldn't change.** If the key is a vector and you modify it, its hash changes, but it is still stored in the old slot. With `k = [1, 2]`, `d = Dict(k => "x")` and then `push!(k, 3)`, there is no longer any way to find it: neither `haskey(d, k)` nor `haskey(d, [1, 2])` gives `true`. That is why keys are usually strings, numbers or tuples, which don't change.
-- **Two equal things have the same hash.** Since `1 == 1.0`, `hash(1) == hash(1.0)`, and `Dict(1 => "a")[1.0]` finds the pair.
+- **Two equal things have the same hash** (`0.0` and `-0.0` are an exception). Since `1 == 1.0`, `hash(1) == hash(1.0)`, and `Dict(1 => "a")[1.0]` finds the pair.
 
 This book's lab reproduces Julia 1.13's hash and table, so that you see dictionaries in the same order as in Julia.
 ::::
@@ -187,7 +187,7 @@ This book's lab reproduces Julia 1.13's hash and table, so that you see dictiona
 | Dictionary | `Dict("Ana" => 9.0)` | `{"Ana": 9.0}` | `list(Ana = 9.0)` or an `environment` |
 | Read a key | `d["Ana"]` | `d["Ana"]` | `d[["Ana"]]` |
 | A key that isn't there | `KeyError` | `KeyError` | `NULL`, with no error |
-| Order when going through | that of the hash table | insertion order | insertion order |
+| Order when you go through it | that of the hash table | insertion order | insertion order |
 
 Python has kept the insertion order since version 3.7; Julia doesn't. And R's named lists are not hash tables: to look up a name, R goes through them from beginning to end.
 :::
@@ -201,7 +201,7 @@ Python has kept the insertion order since version 3.7; Julia doesn't. And R's na
 
 ## What is still missing
 
-The grades of a class fit in a vector, and the name-grade pairs in a dictionary. But a whole class's grades in several exams form a **table**: one row per student and one column per exam. How do you store a grid of numbers, add it up by rows or by columns, or multiply it? You need a structure with two indices: the **matrix**, in [Matrices](08-matrices.md).
+The grades of a class fit in a vector, and the name-grade pairs in a dictionary. But a whole class's grades on several exams form a **table**: one row per student and one column per exam. How do you store a grid of numbers, add it up by rows or by columns, or multiply it? You need a structure with two indices: the **matrix**, in [Matrices](08-matrices.md).
 
 ## Exercises
 
@@ -209,7 +209,7 @@ The grades of a class fit in a vector, and the name-grade pairs in a dictionary.
 
 2. **A point.** Store the point (3, 4) as a named tuple, `point = (x = 3, y = 4)`, and calculate its distance to the origin with `point.x` and `point.y`.
 
-3. **The shopping.** With `prices = Dict("bread" => 1.2, "milk" => 0.95, "eggs" => 2.5)` and `basket = ["bread", "eggs", "bread"]`, calculate how much the shopping costs.
+3. **The groceries.** With `prices = Dict("bread" => 1.2, "milk" => 0.95, "eggs" => 2.5)` and `basket = ["bread", "eggs", "bread"]`, calculate how much the groceries cost.
 
 4. **Turning it around.** With `d = Dict("a" => 1, "b" => 2)`, build the reversed dictionary, with the values as keys: `Dict(v => k for (k, v) in d)`. What do you get?
 

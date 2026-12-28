@@ -22,13 +22,13 @@ A freshly served cup of coffee is at 90 °C in a room at 20 °C. It cools faster
 
 ## The idea
 
-A **differential equation** says how a quantity changes. The one for the coffee is **Newton's law of cooling**: the temperature goes down at a speed proportional to the difference from that of the room,
+A **differential equation** says how a quantity changes. The one for the coffee is **Newton's law of cooling**: the temperature goes down at a rate proportional to the difference between it and the temperature of the room,
 
 $$T'(t) = -k\,(T - T_\text{room}).$$
 
 Here the unknown isn't a number but a whole function: the temperature at each instant, `T(t)`.
 
-For a few equations there is a formula. For almost all of them, there isn't. What you can always do is move forward in little steps: if the temperature is now `T` and it is changing at a speed `T'`, after a little while `h` it will be, more or less, `T + h · T'`. From that new point you calculate the speed again, and you take another step. This is **Euler's method**, and it is a loop like the ones in *Deciding and repeating*.
+For a few equations there is a formula. For almost all of them, there isn't. What you can always do is move forward in little steps: if the temperature is now `T` and it is changing at a rate `T'`, after a little while `h` it will be, more or less, `T + h · T'`. From that new point you calculate the rate again, and you take another step. This is **Euler's method**, and it is a loop like the ones in *Deciding and repeating*.
 
 This chapter builds Euler by hand, turns it into a function that works for any equation, draws it, applies it to two equations at once (a spring that oscillates) and discovers that it fails there. It ends with **Runge–Kutta**, the method that fixes the failure. The package professionals use, DifferentialEquations, is in the “In depth” section.
 
@@ -41,7 +41,7 @@ Solving a differential equation with a computer means moving forward in steps of
 ### 1 · The coffee, minute by minute
 
 :::{tip} Predict
-For a whole minute, Euler uses the cooling speed from the beginning of that minute. Will its coffee be colder or hotter than the real one?
+For a whole minute, Euler uses the cooling rate from the beginning of that minute. Will its coffee be colder or hotter than the real one?
 :::
 
 ```{code-cell} julia
@@ -59,14 +59,14 @@ exact - T
 ```
 
 ```{anywidget} ../widgets/traza-jl.mjs
-{"archivo":"datos/trazas/15-differential-equations-1.json","config":{"columnas":["t","T"],"etiqueta":"Euler's method","fila_en":"fin_iteracion","idea":"Each pass calculates how fast the coffee is cooling now, −k(T − Troom), and assumes that this speed holds for one minute: T + h · T'. Then it moves the clock forward and repeats.","titulo":"The coffee, minute by minute"}}
+{"archivo":"datos/trazas/15-differential-equations-1.json","config":{"columnas":["t","T"],"etiqueta":"Euler's method","fila_en":"fin_iteracion","idea":"Each pass calculates how fast the coffee is cooling now, −k(T − Troom), and assumes that this rate holds for one minute: T + h · T'. Then it moves the clock forward and repeats.","titulo":"The coffee, minute by minute"}}
 ```
 
 `k = 0.1` says how fast this coffee cools: each minute it loses about 10% of its difference from the room. At the beginning that difference is 70 °C, so it drops about 7 °C; when it gets to 30 °C, it will only drop 1 °C per minute.
 
-Each pass of the loop is one Euler step: the speed right now, `-k * (T - Troom)`, times the time `h`, is added to the temperature. In the table you can see the coffee go from 90 to 83, to 76.7, to 71.03… and reach `44.407490807` at minute 10. Some values have tails such as `61.334300000000006`: it is the rounding of decimals from *Julia as a calculator*.
+Each pass of the loop is one Euler step: the rate right now, `-k * (T - Troom)`, times the time `h`, is added to the temperature. In the table you can see the coffee go from 90 to 83, to 76.7, to 71.03… and reach `44.407490807` at minute 10. Some values have tails such as `61.334300000000006`: it is the rounding of decimals from *Julia as a calculator*.
 
-This equation does have a formula: `T(t) = Troom + 70 · e^(−kt)`, which you can work out with calculus. It gives `45.75156088200096` degrees, so Euler is off by `1.344…` degrees: its coffee is **colder**. Each step uses the speed from the beginning of the minute, when the coffee was hotter and was cooling faster than at the end.
+This equation does have a formula: `T(t) = Troom + 70 · e^(−kt)`, which you can work out with calculus. It gives `45.75156088200096` degrees, so Euler is off by `1.344…` degrees: its coffee is **colder**. Each step uses the rate from the beginning of the minute, when the coffee was hotter and was cooling faster than at the end.
 
 ### 2 · A function for any equation
 
@@ -92,10 +92,10 @@ euler(grows, 100.0, 0.0, 4.0, 100)
 ```
 
 ```{anywidget} ../widgets/traza-jl.mjs
-{"archivo":"datos/trazas/15-differential-equations-2.json","config":{"etiqueta":"functions that receive functions","idea":"euler receives the equation as a function f(t, y), which says how y changes at instant t. It goes from t0 to tf in n steps of size h = (tf − t0)/n and returns where it has got to.","titulo":"A function for any equation"}}
+{"archivo":"datos/trazas/15-differential-equations-2.json","config":{"etiqueta":"functions that receive functions","idea":"euler receives the equation as a function f(t, y), which says how y changes at instant t. It goes from t0 to tf in n steps of size h = (tf − t0)/n and returns where it ends up.","titulo":"A function for any equation"}}
 ```
 
-`euler` receives the equation as a function, `f(t, y)`, just as `bisection` received its own in *Equations and optimization*. It takes `t` even though `grows` doesn't use it, because there are equations in which the speed depends on the time of day: the temperature of a room that warms up in the sun, for example.
+`euler` receives the equation as a function, `f(t, y)`, just as `bisection` received its own in *Equations and optimization*. It takes `t` even though `grows` doesn't use it, because there are equations in which the rate of change depends on the time of day: the temperature of a room that warms up in the sun, for example.
 
 `grows(t, y) = 0.5 * y` is a population that grows in proportion to its size: a colony of bacteria, for example. It starts with 100 and, after 4 hours, the formula gives `100 · e²`, `738.905609893065`. With 10 steps, Euler gives `619.17364224`, and falls short by about 120 bacteria: each step uses the rate from the beginning, when the colony was smaller.
 
@@ -134,12 +134,12 @@ The solution of a differential equation is a function, and the natural thing is 
 
 `exact` is the formula, calculated minute by minute with a comprehension. The first line, `plot`, draws the exact curve; `plot!` adds Euler's seven points to it, joined by straight lines.
 
-With 5-minute steps, the first step drops from 90 to 55 in one go, because it assumes that the coffee cools 7 °C per minute for five whole minutes. After 5 minutes, the real coffee is at 62.5 °C. Euler's line always goes **below**, and it reaches 30 minutes with `21.09375` °C instead of 23.49. You can see it in the plot: Euler's first segment is a tangent to the curve, and the curve bends upward, away from it.
+With 5-minute steps, the first step drops from 90 to 55 in one go, because it assumes that the coffee cools 7 °C per minute for five whole minutes. After 5 minutes, the real coffee is at 62.5 °C. Euler's line always goes **below**, and it reaches 30 minutes with `21.09375` °C instead of 23.49. You can see it in the plot: Euler's first segment is tangent to the curve, and the curve bends upward, away from it.
 
 ### 4 · Two equations at once
 
 :::{tip} Predict
-A spring without friction always oscillates in the same way. After 63 steps of 0.1 seconds, almost one complete oscillation, will `u` be back at `[1.0, 0.0]`?
+A spring without friction always oscillates in the same way. After 63 steps of 0.1 seconds, almost exactly one complete oscillation, will `u` be back at `[1.0, 0.0]`?
 :::
 
 ```{code-cell} julia
@@ -204,7 +204,7 @@ And the work is almost the same: 21 steps with four calls to `f` are 84 calls, a
 
 **The energy of the spring.** One Euler step takes `[x, v]` to `[x + hv, v − hx]`, and if you do the math, `(x + hv)² + (v − hx)² = (1 + h²)(x² + v²)`. Each step multiplies the energy by `1 + h² = 1.01`, exactly. After 63 steps, `1.01^63 = 1.8717…`, which is what we got in section 4. It isn't bad luck: Euler **always** adds energy to an oscillation. There are methods, called symplectic, that conserve it in the long run; simulations of planets use them.
 
-**Stiff equations.** If the coffee cooled much faster, with `k = 25`, and Euler took steps of 0.1 minutes, each step would multiply the difference from the room by `1 − 2.5 = −1.5`. After 10 steps, the coffee would be at `4056.552734375` degrees, swinging up and down more and more. With steps of 0.01 it gets to 20 °C without any trouble. Euler only works if `h < 2/k`. Equations with very fast and very slow changes at the same time are called **stiff** and call for **implicit** methods, which calculate the step by solving an equation, with the bisection or the Newton from *Equations and optimization*.
+**Stiff equations.** If the coffee cooled much faster, with `k = 25`, and Euler took steps of 0.1 minutes, each step would multiply the difference from the room by `1 − 2.5 = −1.5`. After 10 steps, the coffee would be at `4056.552734375` degrees, swinging up and down more and more. With steps of 0.01 it gets to 20 °C without any trouble. Euler only works if `h < 2/k`. Equations with very fast and very slow changes at the same time are called **stiff** and call for **implicit** methods, which calculate the step by solving an equation, with bisection or Newton's method, from *Equations and optimization*.
 
 **What professionals use.** The **DifferentialEquations** package (or its part for ordinary equations, **OrdinaryDiffEq**) has hundreds of methods. For the coffee:
 
@@ -244,7 +244,7 @@ Watch out for the order of the equation's arguments: Julia puts the value first 
 
 ## What is still missing
 
-Throughout the chapter, `k = 0.1` was given. But where does it come from? Nobody knows it in advance: you have to **measure** it. You take the temperature of the coffee every minute and look for the `k` that makes the equation pass closest to the measurements. And the measurements have errors: the thermometer wobbles, the room isn't always at 20 °C. Drawing conclusions from noisy data is the next chapter, *Data and statistics*.
+Throughout the chapter, `k = 0.1` was given. But where does it come from? Nobody knows it in advance: you have to **measure** it. You take the temperature of the coffee every minute and look for the `k` that makes the equation pass closest to the measurements. And the measurements have errors: the thermometer's reading jumps around a little, the room isn't always at 20 °C. Drawing conclusions from noisy data is the next chapter, *Data and statistics*.
 
 ## Exercises
 
@@ -262,7 +262,7 @@ Throughout the chapter, `k = 0.1` was given. But where does it come from? Nobody
 
 ::::{div}
 :class: afondo
-7. **A coffee that explodes.** With `k = 25`, repeat section 1 for one minute with three different step sizes: `h = 0.1` (10 steps), `h = 0.08` (12 steps) and `h = 0.05` (20 steps). Print the first four temperatures for each one. What happens with each `h`? Relate it to the condition `h < 2/k` from the “In depth” section.
+7. **A coffee that explodes.** With `k = 25`, repeat section 1 for about one minute with three different step sizes: `h = 0.1` (10 steps), `h = 0.08` (12 steps) and `h = 0.05` (20 steps). Use a `for` that counts the steps: with `while t < 1`, the first two would take one step too many. Print the first four temperatures for each one. What happens with each `h`? Relate it to the condition `h < 2/k` from the “In depth” section.
 
 8. **A method of order 2.** **Heun's** method is halfway between Euler and Runge–Kutta: it calculates the slope at the beginning, `k1 = f(t, y)`, takes a trial step with it, calculates the slope at the end, `k2 = f(t + h, y + h * k1)`, and moves forward with the average: `y + h / 2 * (k1 + k2)`. Write `heun(f, y0, t0, tf, n)` like the `euler` from section 2 and try it on the bacteria with 100 and 200 steps. What is the error divided by when you double the steps?
 ::::
@@ -271,7 +271,7 @@ Throughout the chapter, `k = 0.1` was given. But where does it come from? Nobody
 
 1. With 20 half-minute steps it reaches `45.094014568597956` degrees. The formula gives 45.7516, so the error is 0.658 degrees, half of what it was with one-minute steps (1.344). That is what Euler's order 1 says: steps half as long, half the error.
 2. `300.0`. With a single step, `h = 4`, and Euler does `100 + 4 · grows(0, 100) = 100 + 4 · 50 = 300`. The formula gives 738.9: a single step for four hours is far too long.
-3. `euler(coffee, 5.0, 0.0, 10.0, 100)` gives `14.509514880901557`: the iced coffee **warms up**, because `T − 20` is negative and `-0.1 * (T - 20)` is positive. The formula, `20 − 15 · e^(−1)`, gives 14.4818. If it starts at 20 °C, the speed is 0 from the beginning and it stays at exactly `20.0`: this is the **equilibrium**.
+3. `euler(coffee, 5.0, 0.0, 10.0, 100)` gives `14.509514880901557`: the iced coffee **warms up**, because `T − 20` is negative and `-0.1 * (T - 20)` is positive. The formula, `20 − 15 · e^(−1)`, gives 14.4818. If it starts at 20 °C, the rate of change is 0 from the beginning and it stays at exactly `20.0`: this is the **equilibrium**.
 4. After 20 hours it reaches `999.6446891704732`, almost at the ceiling of 1000 (the logistic formula gives 999.5916). After 5 hours, with 50 steps, it is at `568.9687669393712`; the formula gives 575.12. At the beginning it grows almost like `100 · e^(0.5t)`, but it slows down as it gets close to 1000.
 5. Each step multiplies the energy by `1 + h² = 1.0001`, so after 630 steps it should be `1.0001^630 ≈ 1.0650`. Julia gives `1.0650234846256847` (and `1.0001^630` gives `1.0650234846256765`: the difference is in the last digits, because of the rounding at each step). With steps ten times shorter, Euler still gives energy away, 6.5%.
 6. After 20 seconds it is going at `19.599312967741525` m/s. It gets close to 19.6, the **terminal velocity**: when `v = 9.8 / 0.5 = 19.6`, the acceleration `9.8 − 0.5 · v` is 0, the air slows it down as much as gravity speeds it up, and the speed stops changing. Like the coffee at 20 °C in exercise 3, it is an equilibrium.

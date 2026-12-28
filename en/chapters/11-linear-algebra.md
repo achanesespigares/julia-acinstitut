@@ -63,13 +63,13 @@ len = norm([3, 4])
 
 `using LinearAlgebra` loads the package. `dot(ana, weights)` is the **dot product**: `9.0 · 0.25 + 6.5 · 0.25 + 7.0 · 0.5`, which gives 7.375, Ana's final grade. `ana' * weights` is the same thing written as in *Matrices*: `ana'` is a row, and a row times a column gives a single number.
 
-`norm(v)` is the **norm** of a vector, its length: the square root of the sum of the squares of its boxes. `norm([3, 4])` gives 5.0, like the hypotenuse of a triangle with sides 3 and 4. Even if the boxes are integers, the norm is a `Float64`, because it involves a square root.
+`norm(v)` is the **norm** of a vector, its length: the square root of the sum of the squares of its boxes. `norm([3, 4])` gives 5.0, like the hypotenuse of a right triangle with legs 3 and 4. Even if the boxes are integers, the norm is a `Float64`, because it involves a square root.
 
 `norm(carla - ana)` measures how far Carla's grades are from Ana's. The difference is `[1.0, 1.5, 2.5]` and its norm is the square root of 9.5, about 3.08 points. It is the distance between the two points in a three-dimensional space, with one dimension per exam.
 
 ### 2 · Two equations, one slash
 
-Before the weights, a small system. Two notebooks and one pen cost €5; four notebooks and three pens cost €11. How much does each thing cost?
+Before the weights, a small system. Two notebooks and one pen cost €5 (five euros); four notebooks and three pens cost €11. How much does each thing cost?
 
 :::{tip} Predict
 All the data is integers: the matrix `A` and the vector `b`. What type will the solution `x` be?
@@ -89,7 +89,7 @@ A * x == b
 
 Each row of `A` is an equation: `2x₁ + x₂ = 5` and `4x₁ + 3x₂ = 11`, where `x₁` is the price of a notebook and `x₂` the price of a pen. `A \ b` gives `[2.0, 1.0]`: the notebook costs €2 and the pen €1.
 
-The solution is a `Vector{Float64}`, even though all the data is integers. Solving for the unknowns involves dividing, and Julia converts the matrix to decimals before it starts. That is why `A * x` gives `[5.0, 11.0]`, with decimals, and even so `A * x == b` gives `true`: `5.0 == 5` is true in Julia, as you saw in *Julia as a calculator*.
+The solution is a `Vector{Float64}`, even though all the data is integers. Solving for the unknowns involves dividing, and Julia converts the matrix to decimals before it starts. That is why `A * x` gives `[5.0, 11.0]`, with decimals, and even so `A * x == b` gives `true`: `5.0 == 5` is true in Julia, because `==` compares the values, not the types.
 
 ### 3 · The weights of the exams, exactly
 
@@ -112,11 +112,11 @@ Float64.(w)
 {"archivo":"datos/trazas/11-linear-algebra-3.json","config":{"etiqueta":"fractions","idea":"Rational.(x) converts each decimal into the exact fraction it stores. With a matrix of fractions, A \\ b does all the calculations without rounding and gives the exact solution.","titulo":"The lost weights"}}
 ```
 
-`Rational.(grades)` applies `Rational` to each box, with the dot from *Indexing, filters and the dot*. A decimal ending in .5 or .25 is stored exactly in binary, so its fraction is exact too: 6.5 is `13//2` and 7.375 is `59//8`. The matrix `A` is of type `Matrix{Rational{Int64}}`.
+`Rational.(grades)` applies `Rational` to each box, with the dot from *Indexing, filters and the dot*. Decimals ending in .5, .25 or .375 are stored exactly in binary, so their fractions are exact too: 6.5 is `13//2` and 7.375 is `59//8`. The matrix `A` is of type `Matrix{Rational{Int64}}`.
 
-With fractions, Julia solves the system with exact additions, subtractions, products and divisions, as on paper. `w` turns out to be `[1//4, 1//4, 1//2]`: the same weights as before, with no error at all. `Float64.(w)` turns them into decimals, `[0.25, 0.25, 0.5]`.
+With fractions, Julia solves the system with exact additions, subtractions, multiplications and divisions, as on paper. `w` turns out to be `[1//4, 1//4, 1//2]`: the same weights as before, with no error at all. `Float64.(w)` turns them into decimals, `[0.25, 0.25, 0.5]`.
 
-Why not solve it directly with decimals? You can, and in this case it would also give `[0.25, 0.25, 0.5]`. But with decimals Julia rounds at each step, and in other calculations with the same matrix the last digit is a little off. You will see this in the “In depth” section.
+Why not solve it directly with decimals? You can, and you get `[0.25, 0.25, 0.5]` or something extremely close to it, depending on your computer. With decimals Julia rounds at each step, and the last digits may be a little off. You will see this in the “In depth” section.
 
 ### 4 · Is there always a solution?
 
@@ -141,7 +141,7 @@ x = B \ [1, 2]
 
 In `B`, the first equation is `2x₁ + 4x₂ = 1` and the second is `x₁ + 2x₂ = 2`. If you multiply the second one by 2, you get `2x₁ + 4x₂ = 4`: the same left side as the first one, but with a different result. No pair of numbers satisfies both. If you draw them, they are two parallel lines, which never cross. `det(B)` is 0.0.
 
-`B \ [1, 2]` tries, and as it solves for the unknowns it finds a 0 in the place it would have to divide by. Julia stops with ``SingularException: matrix is singular; factorization failed. Zero pivot found at index 2``. A **singular** matrix is a square matrix whose determinant is 0.
+`B \ [1, 2]` tries, and as it solves for the unknowns it finds a 0 where the number it has to divide by should be. Julia stops with ``SingularException: matrix is singular; factorization failed. Zero pivot found at index 2``. A **singular** matrix is a square matrix whose determinant is 0.
 
 ### 5 · The identity and the inverse
 
@@ -163,7 +163,7 @@ y = A \ [5, 11]
 {"archivo":"datos/trazas/11-linear-algebra-5.json","config":{"etiqueta":"inv · I","idea":"inv(A) is the inverse: A * inv(A) is the identity I, the matrix with ones on the diagonal. inv(A) * b solves the system, but A \\ b does it without calculating the inverse.","titulo":"The inverse of the notebooks"}}
 ```
 
-`A = [2//1 1; 4 3]` is the matrix of the notebooks, but with fractions: one box with a fraction is enough for Julia to convert them all. `inv(A)` is its **inverse**, with the boxes `3//2`, `-1//2`, `-2//1` and `1//1`. If you typed it in the console, Julia would show it as `[3//2 -1//2; -2 1]`: inside a matrix of fractions, it leaves out the `//1`.
+`A = [2//1 1; 4 3]` is the matrix of the notebooks, but with fractions: one box with a fraction is enough for Julia to convert them all. `inv(A)` is its **inverse**, with the boxes `3//2`, `-1//2`, `-2//1` and `1//1`. If you typed `Ainv` in the console, Julia would show it as `[3//2 -1//2; -2 1]`: inside a matrix of fractions, it leaves out the `//1`.
 
 `A * Ainv == I` gives `true`. `I` is the **identity matrix**: ones on the diagonal and zeros elsewhere. It is to matrices what 1 is to numbers, because `A * I` is `A`. Julia writes it as `true*I` because it has no fixed size: it takes the size of the matrix it works with.
 
@@ -184,7 +184,7 @@ grades * inv(grades) == I       # false
 grades * inv(grades) ≈ I        # true
 ```
 
-The weights come out right, but the determinant should be exactly −56.125 (with fractions, `det(Rational.(grades))` gives `-449//8`). And `grades * inv(grades)` is not exactly the identity: one box is `0.9999999999999996` and another is `-1.1102230246251565e-16`. It is the rounding from *Julia as a calculator*, which builds up step by step. NumPy, with the same matrix, gives another determinant: `-56.12500000000005`. That is why, to compare results with decimals, you use `≈` (`isapprox`), which accepts a very small difference.
+The weights are exact here (on another computer the last digits may change), but the determinant should be exactly −56.125 (with fractions, `det(Rational.(grades))` gives `-449//8`). And `grades * inv(grades)` is not exactly the identity: one box is `0.9999999999999996` and another is `-1.1102230246251565e-16`. It is the rounding from *Julia as a calculator*, which builds up step by step. NumPy, with the same matrix, gives another determinant: `-56.12500000000005`. That is why, to compare results with decimals, you use `≈` (`isapprox`), which accepts a very small difference.
 
 **What `\` does internally.** Julia factorizes `A` into two triangular matrices, `L` and `U`, and solves for the unknowns with them, from top to bottom and from bottom to top. To avoid dividing by small numbers, which make the errors bigger, it rearranges the rows and always divides by the largest number in the column: this is **partial pivoting**. You can see it with `lu`:
 
@@ -192,7 +192,7 @@ The weights come out right, but the determinant should be exactly −56.125 (wit
 F = lu([2.0 1; 4 3])
 F.L    # [1.0 0.0; 0.5 1.0]
 F.U    # [4.0 3.0; 0.0 -0.5]
-F.p    # [2, 1]: first row 2, which starts with 4
+F.p    # [2, 1]: row 2 goes first, because it starts with 4
 ```
 
 **More equations than unknowns.** With the four students from *Matrices* there are four equations and three weights. `A \ b` with a 4 × 3 matrix doesn't give an error: it looks for the weights that best satisfy the four equations, by **least squares**, with another factorization, QR. With the four exact final grades, it gives `[0.25000000000000056, 0.24999999999999983, 0.4999999999999996]`.
@@ -223,7 +223,7 @@ All three use LAPACK internally with decimals, so they give the same results exc
 - The product of a matrix and a vector, from *Matrices*, is the left side of a system. `A \ b` goes the other way.
 - `ana'` is the transposed view from *Matrices*: a row. A row times a column is the dot product.
 - The fractions from *Julia as a calculator* (`1//3`) are what make this chapter's calculations exact. The rounding in `0.1 + 0.2` is the same one that throws off the last digit of `det`.
-- `I` is a value of a type of LinearAlgebra's own, `UniformScaling`, like the ones in *Your own types*. Its method of `*` makes `A * I` give `A`.
+- `I` is a value of a type of LinearAlgebra's own, `UniformScaling`, like the ones in *Your own types*. Its own method for `*` makes `A * I` give `A`.
 - The speed of `\` compared with `inv`, and why the order of the calculations matters, will come back in *Performance*.
 
 ## What is still missing
@@ -271,5 +271,5 @@ A system of two equations is two lines. The solution is the point where they cro
 ::::{div}
 :class: afondo
 7. `w` turns out to be `[0.25000000000000056, 0.24999999999999983, 0.4999999999999996]` on the computer this book was written on (the last digits may change on yours). With four equations, Julia looks for the best solution by least squares with the QR factorization, and the rounding leaves its mark. `round.(w, digits = 2)` gives `[0.25, 0.25, 0.5]`.
-8. `inv(H)` is exact and all its boxes are whole numbers: `[16 -120 240 -140; -120 1200 -2700 1680; 240 -2700 6480 -4200; -140 1680 -4200 2800]`. With decimals, the boxes come close but don't match: on the computer this book was written on, box `[2, 2]` is `1199.999999999904` instead of 1200, and `inv(Float64.(H)) == inv(H)` gives `false`. With the 8 × 8 matrix, the difference already goes above 8 in some box.
+8. `inv(H)` is exact and all its boxes are whole numbers: `[16 -120 240 -140; -120 1200 -2700 1680; 240 -2700 6480 -4200; -140 1680 -4200 2800]`. With decimals, the boxes come close but don't match: on the computer this book was written on, box `[2, 2]` is `1199.999999999904` instead of 1200, and `inv(Float64.(H)) == inv(H)` gives `false`. With the 8 × 8 matrix, some box is already off by more than 8 (and on other computers, by more than 100).
 ::::

@@ -56,7 +56,7 @@ You already know what the first three lines do: `b = a` doesn't copy, and `b[1] 
 
 `c = copy(a)` creates a new vector, with the same values. That is why `c == a` gives `true` and `c === a` gives `false`: they are equal, but they aren't the same one. The viewer doesn't link them with “↔”. And `c[2] = 0` changes `c`, but `a` stays as it was.
 
-With numbers, the two questions give the same answer: `5 === 5` is `true`, because a number isn't an object that can be changed internally, and it makes no difference whether there is one or two.
+With two integers, the two questions give the same answer: `5 === 5` is `true`, because a number isn't an object that can be changed internally, and it makes no difference whether there is one or two.
 
 ### 2 · Sticking on a label or changing the boxes
 
@@ -84,7 +84,7 @@ x
 
 With `w = v`, both names point to the same vector. But `w = w .+ 10` doesn't touch that vector: `w .+ 10` **calculates a new one**, `[11, 12, 13]`, and the `=` sticks the label `w` on it. `v` is still on the one from before, which hasn't changed, and the viewer no longer links them.
 
-`w .+= 10` is something else. It is `w .= w .+ 10`, and the `.=` doesn't stick on any label: it **writes in the boxes** of the vector it already has. Since that vector is the one `v` has, `v` is now `[11, 12, 13]`. The difference between the two lines is a single dot, and that is why you should read it slowly: an `=` only sticks on a label; a `.=`, an index such as `w[1] =` or a function with `!` changes the object.
+`w .+= 10` is something else. It is `w .= w .+ 10`, and the `.=` doesn't stick on any label: it **writes in the boxes** of the vector it already has. Since that vector is the one `v` has, `v` is now `[11, 12, 13]`. The difference between the two lines is a single dot, and that is why you should read them slowly: an `=` only sticks on a label; a `.=`, an index such as `w[1] =` or a function with `!` changes the object.
 
 With numbers, `y += 1` is `y = y + 1`: it calculates a new number and sticks the label `y` on it. `x` is still 5. There is no way to change a number internally, so with numbers there are never any surprises.
 
@@ -116,7 +116,7 @@ class[1]
 
 Yes, they change: `class[1]` now has 5 absences too. `copy(class)` makes a new vector, but it doesn't copy the cards inside it. Each box of a vector of cards stores **which card it points to**, and that is what `copy` copies, the pointers. So `dup[1]` and `class[1]` are the same card, and the viewer marks it in each box with “↔”. This is a **shallow copy**, one level deep.
 
-The vector is a different one, though. `dup[2] = Card("Carla", 1)` changes a box of `dup`, which now points to a new card, and `class[2]` is still Biel. Changing a box of the copied vector doesn't affect the original; changing, on the inside, something that both share does.
+The vector is a different one, though. `dup[2] = Card("Carla", 1)` changes a box of `dup`, which now points to a new card, and `class[2]` is still Biel. Changing a box of the copied vector doesn't affect the original; changing the inside of an object they both share does.
 
 `deepcopy` copies every level: the vector and also each card. `deep[1]` is another Ana, with her own absences, and setting them to 0 doesn't change the Ana in `class`, who still has 5. With a vector of numbers you don't need it: numbers aren't objects that can be changed internally, and `copy` is enough.
 
@@ -233,7 +233,7 @@ In section 4, if you write `w[4]`, the view has no fourth box and Julia stops wi
 
 3. **One dot of difference.** With `v = [1, 2, 3]` and `w = v`, do `w .*= 2` and look at `v`. Then `w = w .* 2`. What are `v` and `w` at the end?
 
-4. **A shallow copy.** With the `Card` from section 3, write `team = [Card("Ana", 0), Card("Biel", 1)]` and `c = copy(team)`. Change `c[2].absences = 3` and look at `team[2]`. Then `push!(c, Card("Carla", 0))`. How many cards do `team` and `c` have?
+4. **A shallow copy.** With the `Card` from section 3, write `team = [Card("Ana", 0), Card("Biel", 1)]` and `c = copy(team)`. Set `c[2].absences = 3` and look at `team[2]`. Then `push!(c, Card("Carla", 0))`. How many cards do `team` and `c` have?
 
 5. **A view with a step.** With `v = collect(1:6)`, write `w = @view v[2:2:6]` and `w .= 0`. What does `v` look like? Then `t = v[1:2]` and `t[1] = 99`. What is `v[1]`?
 
@@ -243,7 +243,7 @@ In section 4, if you write `w[4]`, the view has no fourth box and Julia stops wi
 :class: afondo
 7. **What a slice costs.** In the cloud or on your computer, define `s(v) = sum(v[2:end])` and `sv(v) = sum(@view v[2:end])`, and `z = collect(1:10_000)`. Call each one once and then measure `@allocated s(z)` and `@allocated sv(z)`. What do they give? Where does the first number come from?
 
-8. **One box twice.** With `mutable struct Box n::Int end`, write `k = Box(1)`, `u = [k, k]` and `d = deepcopy(u)`. Change `d[1].n = 5`. What are `d[2].n` and `u[1].n`? What does `d[1] === d[2]` give?
+8. **One box twice.** With `mutable struct Box n::Int end`, write `k = Box(1)`, `u = [k, k]` and `d = deepcopy(u)`. Set `d[1].n = 5`. What are `d[2].n` and `u[1].n`? What does `d[1] === d[2]` give?
 ::::
 
 ## Answers

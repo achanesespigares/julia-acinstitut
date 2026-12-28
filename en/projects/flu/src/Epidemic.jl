@@ -23,7 +23,7 @@ function sir(u, β, γ)
     return [-infections, infections - recoveries, recoveries]
 end
 
-# One order-4 Runge–Kutta step (chapter 15)
+# One fourth-order Runge–Kutta step (chapter 15)
 function take_step(u, h, β, γ)
     k1 = sir(u, β, γ)
     k2 = sir(u + h / 2 * k1, β, γ)

@@ -1,7 +1,7 @@
 # lab/jl/expr.mjs · avisos de lo que el laboratorio aún no sabe hacer. Una frase por línea: español⟹inglés, con las comillas del código fuente.
 "escribir una llamada con argumentos con nombre"⟹"writing a call with keyword arguments"
 "escribir un QuoteNode que no guarda un símbolo"⟹"writing a QuoteNode that doesn't store a symbol"
-"escribir la línea que Julia apunta dentro de un bloque"⟹"writing the line that Julia notes down inside a block"
+"escribir la línea que Julia apunta dentro de un bloque"⟹"writing the line number that Julia records inside a block"
 "escribir esta expresión con un punto"⟹"writing this expression with a dot"
 "escribir una función de una línea guardada como expresión: Julia la escribe con su bloque begin … end y la línea en que se leyó"⟹"writing a one-line function stored as an expression: Julia writes it with its begin … end block and the line where it was read"
 "escribir una tupla con nombre como expresión"⟹"writing a named tuple as an expression"

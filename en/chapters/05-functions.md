@@ -95,12 +95,12 @@ When a function fits on one line, you write it as in mathematics: `average(v) = 
 
 `f1` turns out to be `7.800000000000001` and not 7.8. It is the rounding of decimals you saw in the first chapter: 0.6 and 0.4 can't be stored exactly in binary, and the error shows up in the last digit.
 
-The last line gives the weight without its name, as a third ordinary argument, and Julia complains: `no method matching final_grade(::Float64, ::Float64, ::Float64)`. The function can only receive two arguments in order. The full message, in the REPL, suggests the right form, `final_grade(::Any, ::Any; weight)`: the weight goes with its name.
+The last line gives the weight without its name, as a third ordinary argument, and Julia complains: `no method matching final_grade(::Float64, ::Float64, ::Float64)`. The function only takes two arguments without a name. The full message, in the REPL, suggests the right form, `final_grade(::Any, ::Any; weight)`: the weight goes with its name.
 
 ### 3 · What happens inside stays inside
 
 :::{tip} Predict
-There are two variables called `total`. What is the value of the program's one at the end?
+There are two variables called `total`. What is the value of the one in the main program at the end?
 :::
 
 ```{code-cell} julia
@@ -120,7 +120,7 @@ total
 {"archivo":"datos/trazas/05-functions-3.json","config":{"etiqueta":"local scope","idea":"The total inside the function is local: it starts with the call, grows to 15.5 and disappears on the way back. The total of the main program is 100 the whole time.","titulo":"Two totals that never touch"}}
 ```
 
-Inside `add_grades`, `total = 0.0` creates a **local** variable, which has nothing to do with the `total = 100` outside. The viewer draws both at once: the program's one in the main memory, and the call's one in the function's frame. The loop adds 9.0 and 6.5 to the one inside; the one outside knows nothing about it. On the way back, the local one disappears and `total` is still 100.
+Inside `add_grades`, `total = 0.0` creates a **local** variable, which has nothing to do with the `total = 100` outside. The viewer draws both at once: the program's, in the main memory, and the call's, in the function's frame. The loop adds 9.0 and 6.5 to the one inside; the one outside knows nothing about it. On the way back, the local one disappears and `total` is still 100.
 
 This fixes the problem from the previous chapter, the loop that failed when you ran it from a file. Inside a function there is no ambiguity: everything you assign is local, both in the REPL and in a file. That is why serious Julia code always lives inside functions. It is one of the first performance tips in the official manual: any code whose performance matters should be inside a function.
 
@@ -199,7 +199,7 @@ describe(3.0)     # "a decimal"
 describe("a")     # "something else"
 ```
 
-`x::Int` reads “`x`, which has to be an `Int`”. When you call `describe`, Julia looks at the type of **all** the arguments and chooses the most specific method that fits. This is called **multiple dispatch**, and it is the central idea of the language. `methods(describe)` lists the 3 methods. `methods(+)` lists those of addition: in Julia 1.13, 190. Adding integers, decimals, fractions or matrices are different methods of the same function `+`.
+`x::Int` reads “`x`, which has to be an `Int`”. When you call `describe`, Julia looks at the type of **all** the arguments and chooses the most specific method that fits. This is called **multiple dispatch**, and it is the central idea of the language. `methods(describe)` lists the 3 methods. `methods(+)` lists those of addition: in Julia 1.13, 190. Adding integers, adding decimals, adding fractions and adding matrices are different methods of the same function `+`.
 
 That is why the function `h(x) = 2x` works with `3`, with `1.5` and with `1//2`: Julia **compiles a specialized version** for each type the first time you use it. The first call with a new type takes a little longer, because it compiles; the ones that follow run at the speed of machine code. You will see this in *Multiple dispatch* and in *Performance*.
 
@@ -212,7 +212,7 @@ extremes(v) = (minimum(v), maximum(v))
 mn, mx = extremes([6.5, 9.0, 4.0])     # mn = 4.0, mx = 9.0
 ```
 
-Deep down it still returns **a single** value, the tuple `(4.0, 9.0)`; it is the assignment that shares it out, just as `for (name, grade)` did with the pairs from `zip`.
+Deep down it still returns **a single** value, the tuple `(4.0, 9.0)`; it is the assignment that splits it up, just as `for (name, grade)` did with the pairs from `zip`.
 ::::
 
 :::{admonition} The same idea in three languages
@@ -288,6 +288,6 @@ So far, almost everything has been numbers. But the students' names are **string
 
 ::::{div}
 :class: afondo
-7. `fact(20)` gives `2432902008176640000`. `fact(21)` gives `-4249290049419214848`: the result doesn't fit in an `Int64` and it **wraps around**, as in the first chapter, without any warning. `factorial(21)`, on the other hand, refuses: `OverflowError: 21 is too large to look up in the table; consider using factorial(big(21)) instead`.
+7. `fact(20)` gives `2432902008176640000`. `fact(21)` gives `-4249290049419214848`: the result doesn't fit in an `Int64` and it **wraps around**, as in the first chapter, without any warning. `factorial(21)`, on the other hand, refuses: ``OverflowError: 21 is too large to look up in the table; consider using `factorial(big(21))` instead``.
 8. `area(1.0)` gives `3.141592653589793` and `area(2, 3)` gives `6`. `methods(area)` lists 2 methods. Julia chooses by the **number** of arguments (and, in general, by their types): with one, the circle's method; with two, the rectangle's.
 ::::
