@@ -120,7 +120,7 @@ VERSION >= v"1.10"
 {"archivo":"datos/trazas/23-entornos-paquetes-3.json","config":{"etiqueta":"v\"1.8.3\" · VersionNumber","idea":"Un número de versión tiene tres partes, mayor.menor.parche, y Julia lo compara parte a parte, como números: v\"1.10.0\" va después de v\"1.9.2\". Como textos, sería al revés.","titulo":"Números de versión"}}
 ```
 
-`v"1.8.3"` no es un texto: es un valor de tipo `VersionNumber`, con tres partes, la mayor (1), la menor (8) y el parche (3). Se comparan parte a parte, como números, y por eso `v"1.10.0"` es mayor que `v"1.9.2"`: 10 es más que 9. Los textos `"1.10.0"` y `"1.9.2"` se comparan letra a letra, como en *Cadenas y caracteres*, y en la tercera letra `'1'` va antes que `'9'`: como textos, el orden sale al revés. `sort` y `maximum` usan el orden de las versiones.
+`v"1.8.3"` no es un texto: es un valor de tipo `VersionNumber`, con tres partes, la mayor (1), la menor (8) y el parche (3). Se comparan parte a parte, como números, y por eso `v"1.10.0"` es mayor que `v"1.9.2"`: 10 es más que 9. Los textos `"1.10.0"` y `"1.9.2"` se comparan letra a letra, como al poner palabras por orden alfabético, y en la tercera letra `'1'` va antes que `'9'`: como textos, el orden sale al revés. `sort` y `maximum` usan el orden de las versiones.
 
 Cada parte tiene un significado, el que propone el **versionado semántico** (*semver*), que siguen casi todos los paquetes de Julia:
 
@@ -216,7 +216,7 @@ Las versiones del programa son reales: las del registro General de paquetes el 2
 
 **El modo de paquetes.** En el REPL, la tecla `]` cambia al modo de paquetes, con el indicador `(@v1.13) pkg>`. `add DataFrames` instala un paquete, `status` lista los del entorno, `update` los pone al día dentro de lo que admite el `[compat]`, y `rm DataFrames` lo quita. La tecla de borrar vuelve al modo normal. Lo mismo, en un programa, es `using Pkg; Pkg.add("DataFrames")`, `Pkg.status()`…
 
-**Un entorno por proyecto.** Sin hacer nada, Julia usa el entorno general de tu usuario, el de `@v1.13`, cuyo `Project.toml` está en `~/.julia/environments/v1.13/` (`Base.active_project()` lo dice). Para un proyecto, lo normal es un entorno propio, en su carpeta: `julia --project=.` o, dentro de Julia, `Pkg.activate(".")`. El primer `add` crea allí `Project.toml` y `Manifest.toml`, y el indicador cambia al nombre del proyecto. El libro tiene el suyo, en la carpeta `herramientas`, con sus cuatro paquetes:
+**Un entorno por proyecto.** Sin hacer nada, Julia usa el entorno general de tu usuario, el de `@v1.13`, cuyo `Project.toml` está en `~/.julia/environments/v1.13/` (`Base.active_project()` lo dice). Para un proyecto, lo normal es un entorno propio, en su carpeta: `julia --project=.` o, dentro de Julia, `Pkg.activate(".")`. El indicador cambia al nombre del proyecto, y el primer `add` crea allí `Project.toml` y `Manifest.toml`. El libro tiene el suyo, en la carpeta `herramientas`, con sus cuatro paquetes:
 
 ```toml
 [deps]
@@ -259,7 +259,7 @@ En Python, `from notas import media` seguido de `from estadistica import media` 
 - `using DataFrames`, de *Tablas de datos*, `using Plots`, de *Gráficos*, y `using Test`, de *Errores y pruebas*, abren módulos como `Notas`.
 - El nombre del módulo delante ya había salido: `Random.seed!`, en *Probabilidad y simulación*, y `Base.:+`, en *Despacho múltiple*, donde `+` es una función del módulo `Base`.
 - En *Metaprogramación*, `@macroexpand` escribía `Main.println`: `Main` es el módulo del programa principal, y `Notas` vive dentro de él (`Main.Notas`).
-- Los textos se comparan letra a letra, como en *Cadenas y caracteres*; los números de versión, parte a parte.
+- Los textos se comparan letra a letra, que es como `sort` ponía los nombres por orden alfabético en *Tuplas y diccionarios*; los números de versión, parte a parte.
 - `filter`, `maximum` y `all(c -> …, piden)` usan funciones como valores, como en *Funciones*, y el manifiesto es un diccionario de *Tuplas y diccionarios*.
 
 ## La grieta
@@ -289,7 +289,7 @@ Cada programa del libro se ejecuta de arriba abajo, y si cambias una línea del 
 
 ## Solucionario
 
-1. `Notas.MINIMO + 1` da `6`: con el nombre del módulo delante, se alcanza cualquier nombre de dentro, se exporte o no. `MINIMO` sola da `UndefVarError: MINIMO not defined in Main`: `Notas` no la exporta, así que `using .Notas` no la hace visible.
+1. `Notas.MINIMO + 1` da `6`: con el nombre del módulo delante, se alcanza cualquier nombre de dentro, se exporte o no. `MINIMO` sola da ``UndefVarError: `MINIMO` not defined in `Main` ``: `Notas` no la exporta, así que `using .Notas` no la hace visible.
 2. `using .Notas: media` en lugar de `using .Notas`. Así se trae de `Notas` solo `media`, con nombre y apellido, y un nombre importado así gana a los que solo se exportan: `media(v)` da `6.3`. También vale escribir `Notas.media(v)` en la última línea.
 3. `v"0.9.12"`, `v"0.10.0"`, `v"0.10.2"` y `v"1.0.0"`. Parte a parte: todas las 0 van antes que la 1, y entre ellas, la menor 9 va antes que la 10, aunque `"0.9.12"` como texto iría detrás. `sort` da `VersionNumber[v"0.9.12", v"0.10.0", v"0.10.2", v"1.0.0"]`.
 4. `true` y `false`. `"1.2"` admite todo lo que hay desde la 1.2.0 hasta la 2.0.0, y la 1.10.0 está ahí: 10 es más que 2. `"0.2"` solo admite de la 0.2.0 a la 0.3.0, y la 0.10.0 se sale: antes de la 1.0, cada menor puede romper.

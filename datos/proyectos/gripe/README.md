@@ -8,7 +8,7 @@ Un modelo SIR del brote de gripe de un internado inglés en 1978, ajustado a los
 - `julia --project=. test/runtests.jl`: solo las pruebas.
 - `cuaderno.jl`: ábrelo en Pluto (`using Pluto; Pluto.run()`) para mover β y γ con deslizadores.
 
-En otro ordenador, instala antes los paquetes: `julia --project=. -e 'using Pkg; Pkg.instantiate()'`.
+En otro ordenador, instala antes los paquetes: `julia --project=. -e "using Pkg; Pkg.instantiate()"`.
 
 ## Los datos
 

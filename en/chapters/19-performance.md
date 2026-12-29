@@ -91,7 +91,7 @@ fib(8, memo)
 {"archivo":"datos/trazas/19-performance-2.json","config":{"etiqueta":"memoization","idea":"Each Fibonacci number is calculated only once and stored in memo. The next time you need it, you read it from the dictionary instead of calculating it again. This is memoization.","titulo":"Remembering what has already been calculated"}}
 ```
 
-Each Fibonacci number is the sum of the two before it: 1, 1, 2, 3, 5, 8, 13, 21. Written just like that, `fib(n) = n <= 2 ? 1 : fib(n - 1) + fib(n - 2)`, the function calculates the same thing a huge number of times: `fib(8)` asks for `fib(7)` and `fib(6)`, but `fib(7)` asks for `fib(6)` again, and so on all the way down. That is 41 calls for `fib(8)`, and 1,664,079 for `fib(30)`: the work grows by more than half with each new number.
+Each Fibonacci number is the sum of the two before it: 1, 1, 2, 3, 5, 8, 13, 21. Written just like that, `fib(n) = n <= 2 ? 1 : fib(n - 1) + fib(n - 2)`, the function calculates the same thing a huge number of times: `fib(8)` asks for `fib(7)` and `fib(6)`, but `fib(7)` asks for `fib(6)` again, and so on all the way down. That is 41 calls for `fib(8)`, and 1,664,079 for `fib(30)`: the work is multiplied by about 1.6 with each new number.
 
 This version takes a dictionary, `memo`, where it stores each result as soon as it calculates it. Before calculating, it uses `haskey` to see whether it already has it. The viewer shows how the chain of calls goes down to `fib(1)` and `fib(2)`, and how, on the way back, `memo` fills up: when `fib(4)` needs `fib(2)`, it is already in the dictionary. In all, 13 calls instead of 41. And the second time you ask for `fib(8)`, one is enough: the result was already stored.
 

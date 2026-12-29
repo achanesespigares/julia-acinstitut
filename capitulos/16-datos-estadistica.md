@@ -58,7 +58,7 @@ median(mal)
 
 **`std`** es la desviación típica, `1.8381479480139455`: lo que se separa una nota «típica» de la media. Se calcula con la raíz de la media de las distancias al cuadrado, dividiendo entre `n − 1` en lugar de `n`. Con estas notas, dice que la mayoría están entre 6,67 − 1,84 y 6,67 + 1,84, más o menos entre 4,8 y 8,5.
 
-Después, `[notas; 85.0]` añade al final una nota mal copiada, como `vcat` en *Matrices*. La media salta a `12.692307692307692`, una nota que nadie tiene. La mediana sigue en `7.0`: el 85 se pone el último al ordenar, y el del medio apenas se mueve. Por eso, si los datos pueden tener errores o valores extremos, la mediana es más **robusta**.
+Después, `[notas; 85.0]` añade al final una nota mal copiada. La media salta a `12.692307692307692`, una nota que nadie tiene. La mediana sigue en `7.0`: el 85 se pone el último al ordenar, y el del medio apenas se mueve. Por eso, si los datos pueden tener errores o valores extremos, la mediana es más **robusta**.
 
 ### 2 · Medir con ruido
 
@@ -81,7 +81,7 @@ std(medidas) / sqrt(10)
 
 Este programa simula un termómetro: el café está de verdad a 45,75 °C, y cada medida le suma un error al azar. `randn(10)` da diez números de la campana de *Probabilidad y simulación*, y multiplicarlos por 0.5 hace que el error típico sea de medio grado.
 
-Las diez medidas van de 45,12 a 46,93: algunas se equivocan en más de un grado. Pero su media, `45.79553831111572`, solo se equivoca en 0,05. Los errores de unas medidas se compensan en parte con los de otras.
+Las diez medidas van de 45,12 a 46,93: una se equivoca en más de un grado. Pero su media, `45.79553831111572`, solo se equivoca en 0,05. Los errores de unas medidas se compensan en parte con los de otras.
 
 `std(medidas)`, `0.5727355037925593`, estima el error de **una** medida: cerca del 0,5 que pusimos. Y dividida entre `√10` da `0.18111486888284922`, el **error típico de la media**: la media de `n` medidas se equivoca unas `√n` veces menos que una sola. Con 10 medidas, unas tres veces menos; para equivocarte diez veces menos, harían falta cien.
 
@@ -187,7 +187,7 @@ histogram(ks, label = "k remuestreado")
 
 Lo ideal sería repetir el experimento del café muchas veces y ver cuánto cambia `k`. No se puede, pero se puede imitar: en cada vuelta, `rand(1:11, 11)` elige once posiciones al azar, **pudiendo repetir**, y `t[i]` e `y[i]` son once medidas sacadas de las que hay. Unas salen dos veces y otras ninguna, como si fuera otro experimento parecido. Se ajusta la recta y se guarda el `k` con `push!`.
 
-Es el **remuestreo** (en inglés, *bootstrap*, la tira de la bota: tirar de uno mismo para levantarse). Los 100 valores de `k` van de 0,0899 a 0,1049. Ordenados, el tercero y el nonagésimo octavo dejan fuera un 2,5 % por cada lado: el **intervalo del 95 %** va de `0.09392872971629712` a `0.10428083514666348`.
+Es el **remuestreo** (en inglés, *bootstrap*, la tira de la bota: tirar de uno mismo para levantarse). Los 100 valores de `k` van de 0,0899 a 0,1049. Ordenados, el tercero y el nonagésimo octavo dejan fuera alrededor de un 2,5 % por cada lado: el **intervalo del 95 %** va de `0.09392872971629712` a `0.10428083514666348`.
 
 Así que la respuesta a la pregunta del capítulo es: **`k` vale 0,098, y casi seguro está entre 0,094 y 0,104**. El 0,1 de verdad está dentro. El histograma, con `histogram` de *Probabilidad y simulación*, enseña cómo se reparten los 100 valores: 61 de ellos caen entre 0,096 y 0,100, y solo 10 se alejan más de 0,005 del 0,098 del ajuste.
 
@@ -223,9 +223,9 @@ R es un lenguaje hecho para la estadística, y se nota: `lm(y ~ t)` da la recta,
 
 ## Conexiones
 
-- `mean`, `median` y `std` resumen un vector, como `sum`, `maximum` y `count` en *Vectores y rangos*.
+- `mean`, `median` y `std` resumen un vector, como `sum` y `maximum` en *Vectores y rangos* y `count` en *Índices, filtros y el punto*.
 - `log.(T .- 20)` y `(x .- mx) .* (y .- my)` son el punto de *Índices, filtros y el punto*.
-- `[notas; 85.0]` junta dos vectores, como en *Matrices*.
+- `[notas; 85.0]` junta un vector y un número con el punto y coma, el que separaba las filas en *Matrices*.
 - Las medidas con ruido se simulan con `randn` y la semilla de *Probabilidad y simulación*; el remuestreo es una simulación con los datos que ya tienes.
 - La curva que se ajusta es la solución del café de *Ecuaciones diferenciales*, y el ajuste por mínimos cuadrados es el `A \ b` de *Álgebra lineal* cuando hay más ecuaciones que incógnitas.
 - `scatter`, `plot!` e `histogram` son los de *Gráficos* y *Probabilidad y simulación*.
@@ -260,12 +260,12 @@ Con este capítulo termina la parte de cálculo científico. Ya sabes resolver s
 1. Media `7.0`, mediana `7.0` y desviación típica `1.2909944487358056`. La desviación típica es más pequeña que la de la sección 1 (1,84): esta clase es más homogénea, con las notas más juntas alrededor de la media. Además, media y mediana coinciden, porque las notas están repartidas por igual a los dos lados.
 2. `median([1, 2, 3, 100])` da `2.5`, el punto medio de 2 y 3. `mean` da `26.5`: el 100 se lleva la media hacia arriba, aunque tres de los cuatro datos no pasen de 3. Es lo mismo que pasó con el 85 de la sección 1.
 3. Con 4 medidas, la media es `45.87958598502873` (se equivoca en 0,13) y el error típico, `0.404150228377741`. Con 15, la media es `45.75234019534167` (se equivoca en 0,002) y el error típico, `0.12780381031079294`. El error típico baja de 0,40 a 0,13, unas tres veces: `√(15/4) ≈ 1,9` veces por tener más medidas, y el resto porque la `std` de 4 medidas (0,81) salió alta, y la de 15 (0,49) está cerca del 0,5 de verdad. Con pocas medidas, hasta el error se estima mal.
-4. `recta(h, nn)` da `a = 3.633333333333333` y `b = 0.7714285714285715`: cada hora sube la nota unas 0,77. Para 7 horas predice `9.033333333333333`. Para 20, la recta daría más de 19, una nota imposible: la recta solo vale cerca de los datos que la han hecho. Predecir lejos de ellos se llama **extrapolar**, y es peligroso.
+4. Con las horas en `h` y las notas en `nn`, `recta(h, nn)` da `a = 3.633333333333333` y `b = 0.7714285714285715`: cada hora sube la nota unas 0,77. Para 7 horas predice `9.033333333333333`. Para 20, la recta daría más de 19, una nota imposible: la recta solo vale cerca de los datos que la han hecho. Predecir lejos de ellos se llama **extrapolar**, y es peligroso.
 5. `sum(r)` da `7.105427357601002e-15`, prácticamente 0: en la recta de mínimos cuadrados, los residuos siempre suman 0 (salvo el redondeo), porque pasa por el punto de las medias. La medida más lejana es la décima, la del minuto 18 (32,7 °C), con un residuo de `0.0840877959234887`: el termómetro marcó de más.
 6. Con diez medidas sale `k = 0.09936559109815457`, más cerca de 0,1 que con las once. La última medida, 29,9 °C, está muy cerca de 20 °C, y su logaritmo agranda el error del termómetro, como explica el «A fondo». Por eso pesa tanto en la recta.
 
 ::::{div}
 :class: afondo
 7. El mínimo está en `k = 0.1005`, con una suma de cuadrados de `4.496356809125647`. Está mucho más cerca de 0,1 que el 0,0983 de la recta y casi coincide con el `0.10063…` de LsqFit (la rejilla va de 0,0005 en 0,0005). Ajustar las temperaturas directamente no agranda el ruido de las últimas medidas.
-8. El intervalo del remuestreo va de `45.548709262304655` a `46.127881091159146`; la media más o menos dos errores típicos va de `45.43330857335002` a `46.15776804888142`. Los dos contienen el 45,75 de verdad y se parecen, aunque el del remuestreo es algo más estrecho: con solo diez medidas, cien remuestreos dan un margen aproximado.
+8. Con `Random.seed!(1)` antes del bucle, como en la sección 5, el intervalo del remuestreo va de `45.548709262304655` a `46.127881091159146`; la media más o menos dos errores típicos va de `45.43330857335002` a `46.15776804888142`. Los dos contienen el 45,75 de verdad y se parecen, aunque el del remuestreo es algo más estrecho: con solo diez medidas, cien remuestreos dan un margen aproximado.
 ::::

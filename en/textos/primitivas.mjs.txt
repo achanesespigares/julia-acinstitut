@@ -99,6 +99,8 @@
 "range con length = "⟹"range with length = "
 "range con estos argumentos"⟹"range with these arguments"
 "zip sin argumentos"⟹"zip without arguments"
+"() sin argumentos"⟹"() without arguments"
 "la suma de "⟹"the sum of "
 " decimales que no es exacta: con 16 o más, Julia los suma en un orden que depende del procesador, y la última cifra puede cambiar de un ordenador a otro. El laboratorio solo da la suma cuando es exacta en cualquier orden (por ejemplo, con notas de medio punto o con enteros)"⟹" decimals that isn't exact: with 16 or more, Julia adds them in an order that depends on the processor, and the last digit can change from one computer to another. The lab only gives the sum when it is exact in any order (for example, with half-point grades or with integers)"
 " y "⟹" and "
+=searchsortedlast sign sin sinh size sort

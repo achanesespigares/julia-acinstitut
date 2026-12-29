@@ -138,7 +138,7 @@ p * 2
 {"archivo":"datos/trazas/18-despacho-multiple-4.json","config":{"etiqueta":"Base.:+ · Base.:*","idea":"Los operadores son funciones de Julia, del módulo Base. Base.:+(a::Punto, b::Punto) les añade un método para tus puntos. Como el despacho mira todos los argumentos, un número por un punto y un punto por un número son métodos distintos.","titulo":"Un método nuevo para un operador"}}
 ```
 
-`p + q` es otra forma de escribir `+(p, q)`: una llamada a la función `+` con dos argumentos. `+` es una función de Julia, del módulo `Base`, y ya tiene muchísimos métodos (`length(methods(+))` da 190 en un REPL recién abierto): uno para dos enteros, otro para un entero y un decimal, otro para dos fracciones… Ninguno para puntos.
+`p + q` es otra forma de escribir `+(p, q)`: una llamada a la función `+` con dos argumentos. `+` es una función de Julia, del módulo `Base`, y ya tiene muchísimos métodos (`length(methods(+))` da 190 en un REPL recién abierto): uno para dos enteros, otro para dos fracciones, otro para dos números de tipos distintos… Ninguno para puntos.
 
 `Base.:+(a::Punto, b::Punto) = …` le **añade un método**. Se escribe así, con `Base.` delante, para decir que no es una función nueva tuya que se llame `+`, sino un método más para la `+` de Julia. Desde ese momento, `p + q` funciona y da `Punto{Int64}(4, 6)`. Dentro del método, `a.x + b.x` vuelve a usar `+`, esta vez con dos enteros, y Julia elige el método de los enteros: el despacho trabaja en cada `+`.
 
@@ -202,7 +202,7 @@ Lo más llamativo es la última línea. `sum` es una función de Julia, escrita 
 | Un método según los tipos | despacho múltiple: todos los argumentos | un método por clase, o `functools.singledispatch`: solo el primer argumento | S3: el primer argumento; S4 (`setMethod` con `signature("integer", "numeric")`): todos |
 | Sumar dos puntos | `Base.:+(a::Punto, b::Punto)` | `def __add__(self, otro)` en la clase | `setMethod("+", signature("Punto", "Punto"))` en S4 |
 | Un número por un punto, y al revés | dos métodos de `*`: `(::Real, ::Punto)` y `(::Punto, ::Real)` | `__rmul__` y `__mul__` | dos métodos con las dos firmas |
-| Dos métodos que encajan igual | error: `is ambiguous`, con el arreglo | casi nunca, porque solo mira el primero; con herencia múltiple, `RuntimeError: Ambiguous dispatch` | S4 elige uno y avisa con una nota |
+| Dos métodos que encajan igual | error: `is ambiguous`, con el arreglo | casi nunca, porque solo mira el primero; si el valor encaja en dos clases abstractas sin relación entre ellas, `RuntimeError: Ambiguous dispatch` | S4 elige uno y avisa con una nota |
 
 En Python, `p * 2` sin `__mul__` da `TypeError: unsupported operand type(s) for *: 'Punto' and 'int'`: el mismo problema que en la sección 4, pero resuelto con métodos especiales dentro de la clase, no con métodos de `*`. En R con S4, la ambigüedad de `mezcla(1L, 2L)` no es un error: R elige el método `integer#numeric` y escribe una nota que dice que `numeric#integer` también valdría. Julia prefiere detenerse.
 :::
@@ -210,7 +210,7 @@ En Python, `p * 2` sin `__mul__` da `TypeError: unsupported operand type(s) for 
 ## Conexiones
 
 - Los métodos con un argumento de *El sistema de tipos* (`que_es`) y de *Tipos propios* (`area`) eran ya despacho múltiple, con una sola posición.
-- `1 + 2.5` funciona desde *Julia como calculadora* porque `+` tiene un método para un entero y un decimal que promociona el entero, como `promote` en *El sistema de tipos*.
+- `1 + 2.5` funciona desde *Julia como calculadora* porque `+` tiene un método para dos números de tipos distintos que los promociona a uno común, como `promote` en *El sistema de tipos*.
 - `Punto{T}` es el tipo con parámetro del capítulo anterior; aquí aprende a sumarse.
 - El `MethodError` de `p * 2` es el de `mitad(7.0)`: ninguna pareja de tipos encaja.
 - `sum` de un vector de puntos funciona por la misma razón que `sum` de una máscara cuenta los `true` (*Índices, filtros y el punto*): `sum` suma con `+`, y `+` sabe qué hacer con cada tipo.

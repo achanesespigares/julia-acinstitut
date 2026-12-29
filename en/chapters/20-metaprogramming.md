@@ -184,7 +184,7 @@ Expr
         3: Int64 2
 ```
 
-**When a macro does its work.** A macro runs when the code is **read**, not when it is run. If `@tell` is inside a loop with a thousand passes, Julia expands it only once, before starting the loop, and what it repeats a thousand times is the code that the macro returned. That is why a macro can prepare work with no cost on each pass, as `@.` does when it puts in the dots.
+**When a macro does its work.** A macro runs when the code is **read**, not when it is run. If `@tell` is inside a loop with a thousand passes, Julia expands it only once, before starting the loop, and what it repeats a thousand times is the code that the macro returned. That is why a macro can prepare work with no cost on each pass, as `@.`, which you will see in a moment, does when it puts in the dots.
 
 **Hygiene, in depth.** If a macro assigns a variable without `esc`, as in `macro set_zero(n) :($n = 0) end`, Julia changes its name to one that nobody can type: `@macroexpand @set_zero z` gives something like `:(var"#1#z" = 0)`, and afterward `z` still doesn't exist. That way, a macro doesn't overwrite by surprise the variables of whoever uses it. With `$(esc(n)) = 0`, the assignment belongs to the caller, and `@set_zero z` creates `z`.
 

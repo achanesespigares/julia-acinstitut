@@ -168,7 +168,7 @@ A `Vector{Any}` is another story. Each box stores the address of a value that li
 
 `BitVector` takes the same idea to the extreme: it stores 64 `true`/`false` answers in a single 64-bit number. `Base.summarysize(trues(64))` gives 72 bytes; the same content in a `Vector{Bool}`, `Base.summarysize(fill(true, 64))`, takes up 104.
 
-And the dot? Behind `2 .* v .+ 1` there is no intermediate vector. Julia **fuses** all the dotted operations of an expression into a single pass: for each box, it calculates `2 * v[i] + 1` and writes it in the result. This is called *broadcasting*, and it is one of the most elegant ideas in the language. In the performance chapter you will see how much of a difference it makes.
+And the dot? Behind `2 .* v .+ 1` there is no intermediate vector. Julia **fuses** all the dotted operations of an expression into a single pass: for each box, it calculates `2 * v[i] + 1` and writes it in the result. This is called *broadcasting*, and it is one of the most elegant ideas in the language. It comes back in *Performance*, among the tips for making a program fast.
 ::::
 
 :::{admonition} The same idea in three languages

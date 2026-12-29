@@ -134,7 +134,7 @@ Una función normal recibiría `6`: Julia calcula `x + 1` antes de llamarla, y e
 
 `@dime` devuelve otra expresión, una llamada a `println` con tres cosas: el texto del código, `string(ex)`, que es `"x + 1"`; el separador `" = "`, y el código mismo, `esc(ex)`. Julia ejecuta ese código en lugar de la línea, y en la consola aparece `x + 1 = 6`. Con `@dime x * x - 1`, `x * x - 1 = 24`. Es lo que hace `@show`, que trae Julia.
 
-`@macroexpand` enseña el código en que se convierte la llamada, sin ejecutarlo: `:(Main.println("x + 1", " = ", x + 1))`. `esc(ex)` marca el código del que llama: queda tal cual, `x + 1`, y se calcula con su `x`. Lo demás es código de la macro, y Julia le pone delante el módulo donde está definida, `Main.println`: así, la macro usa siempre el `println` de Julia, aunque quien la llama tenga una variable que se llame igual. Es la **higiene** de las macros.
+`@macroexpand` enseña el código en que se convierte la llamada, sin ejecutarlo: `:(Main.println("x + 1", " = ", x + 1))`. `esc(ex)` marca el código del que llama: queda tal cual, `x + 1`, y se calcula con su `x`. Lo demás es código de la macro, y Julia le pone delante el módulo donde está definida, `Main.println`: así, la macro usa siempre el `println` de Julia, aunque la función desde la que se llama tenga una variable que se llame igual. Es la **higiene** de las macros.
 
 ### 5 · Código que escribe funciones
 
@@ -184,7 +184,7 @@ Expr
         3: Int64 2
 ```
 
-**Cuándo trabaja una macro.** Una macro se ejecuta **al leer** el código, no al ejecutarlo. Si `@dime` está dentro de un bucle de mil vueltas, Julia la expande una sola vez, antes de empezar el bucle, y lo que repite mil veces es el código que ha devuelto. Por eso una macro puede preparar trabajo sin coste en cada vuelta, como hace `@time` con su cronómetro.
+**Cuándo trabaja una macro.** Una macro se ejecuta **al leer** el código, no al ejecutarlo. Si `@dime` está dentro de un bucle de mil vueltas, Julia la expande una sola vez, antes de empezar el bucle, y lo que repite mil veces es el código que ha devuelto. Por eso una macro puede preparar trabajo sin coste en cada vuelta, como hace `@.`, que verás enseguida, cuando pone los puntos.
 
 **La higiene, a fondo.** Si una macro asigna una variable sin `esc`, como `macro pon_cero(n) :($n = 0) end`, Julia le cambia el nombre por uno que nadie puede escribir: `@macroexpand @pon_cero z` da algo como `:(var"#1#z" = 0)`, y después `z` sigue sin existir. Así, una macro no pisa por sorpresa las variables de quien la usa. Con `$(esc(n)) = 0`, la asignación es del que llama, y `@pon_cero z` crea `z`.
 
@@ -197,7 +197,7 @@ Expr
 :class: seealso
 | | Julia | Python | R |
 |---|---|---|---|
-| El código como dato | `:(a + b * 2)`, de tipo `Expr` | `ast.parse("a + b * 2")`, un árbol del módulo `ast` | `quote(a + b * 2)`, de clase `"call"` |
+| El código como dato | `:(a + b * 2)`, de tipo `Expr` | `ast.parse("a + b * 2", mode="eval")`, un árbol del módulo `ast` | `quote(a + b * 2)`, de clase `"call"` |
 | Sus piezas | `ex.args`: `:+`, `:a`, `:(b * 2)` | `BinOp(left=Name(id='a', …), op=Add(), right=BinOp(…))` | `as.list(e)`: `` `+` ``, `a`, `b * 2` |
 | Ejecutarlo | `eval(ex)` | `eval(compile(arbol, "<e>", "eval"))` | `eval(e)` |
 | Meter un valor | `:(x ^ $n)` | construir los nodos a mano | `bquote(x ^ .(n))` |
@@ -253,7 +253,7 @@ En la sección 3, cada `suma` nueva guardaba dentro la de la vuelta anterior, si
    end
    ```
 
-   `@cuadrado x + 1` da `16`, y `@macroexpand @cuadrado x + 1`, `:((x + 1) ^ 2)`. Los paréntesis no los ha escrito nadie: la potencia cuelga de la suma en el árbol, y Julia los pone al escribirlo. Es la diferencia con pegar textos: `"x + 1" * "^2"` daría `x + 1^2`, que es otra cosa.
+   `@cuadrado x + 1` da `16`, y `@macroexpand @cuadrado x + 1`, `:((x + 1) ^ 2)`. Los paréntesis no los ha escrito nadie: la suma cuelga de la potencia en el árbol, y Julia los pone al escribirlo. Es la diferencia con pegar textos: `"x + 1" * "^2"` daría `x + 1^2`, que es otra cosa.
 6. Sí: `b` pasa a ser `:(0 * 1 + 2)`, y `eval(b)` da `2`. `b` no guardó una copia de `a`, sino la misma expresión, como rama. Al cambiar `a` por dentro, cambia la rama de `b`. (Julia ya no escribe los paréntesis, porque la multiplicación va antes que la suma.)
 
 ::::{div}
@@ -267,5 +267,5 @@ En la sección 3, cada `suma` nueva guardaba dentro la de la vuelta anterior, si
    ```
 
    `suma2(5, 3)` da `8` y `resta2(5, 3)` da `2`. En la primera vuelta, el código que se construye es `suma2(a, b) = a + b`: `$op(a, b)` con `op = :+` es la llamada `+(a, b)`, que Julia escribe `a + b`.
-8. Sin `esc`, `@macroexpand @pon_cero z` da algo como `:(var"#1#z" = 0)`, con un nombre que ha inventado Julia, y después `z` da `UndefVarError: z not defined`: la macro ha creado otra variable. Con `esc`, da `:(z = 0)`, y `z` vale `0`. La higiene protege las variables de quien usa la macro; `esc` dice cuándo la macro quiere tocarlas a propósito. El laboratorio no imita el cambio de nombre y te manda a la nube.
+8. Sin `esc`, `@macroexpand @pon_cero z` da algo como `:(var"#1#z" = 0)`, con un nombre que ha inventado Julia, y después `z` da ``UndefVarError: `z` not defined in `Main` ``: la macro ha creado otra variable. Con `esc`, da `:(z = 0)`, y `z` vale `0`. La higiene protege las variables de quien usa la macro; `esc` dice cuándo la macro quiere tocarlas a propósito. El laboratorio no imita el cambio de nombre y te manda a la nube.
 ::::

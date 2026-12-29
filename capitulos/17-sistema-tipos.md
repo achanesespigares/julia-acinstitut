@@ -116,7 +116,7 @@ mitad(7.0)
 
 `x::Integer` es una **anotación de tipo**: este método solo vale si `x` es algún tipo de entero. Las cuatro líneas crean una sola función, `que_es`, con **cuatro métodos**, y el visualizador lo cuenta al definirlos.
 
-En cada llamada, Julia mira el tipo del argumento y elige el método **más específico** que encaja. `7` es un `Int64`, que es a la vez `Integer`, `Number` y `Any`: los cuatro métodos encajan, y gana el de `Integer`, el más bajo en el árbol. `7.5` va al de `AbstractFloat`. `3//4` es un `Rational`, que no es ni entero ni decimal: gana el de `Number`. `"siete"` no es un número, y solo encaja el último, que no pone tipo (es lo mismo que `x::Any`). Y `true` es un `Bool`, un entero: «un entero».
+En cada llamada, Julia mira el tipo del argumento y elige el método **más específico** que encaja. `7` es un `Int64`, que es a la vez `Integer`, `Number` y `Any`: encajan tres de los métodos, y gana el de `Integer`, el más bajo en el árbol. `7.5` va al de `AbstractFloat`. `3//4` es un `Rational`, que no es ni entero ni decimal: gana el de `Number`. `"siete"` no es un número, y solo encaja el último, que no pone tipo (es lo mismo que `x::Any`). Y `true` es un `Bool`, un entero: «un entero».
 
 `mitad(x::Integer)` solo tiene un método. `mitad(7)` da `3`, pero `mitad(7.0)` da un **`MethodError`**: `no method matching mitad(::Float64)`. Aunque `7.0` valga lo mismo que `7`, es otro tipo, y nadie ha dicho qué hacer con él. Mejor un error claro que un resultado inesperado.
 
@@ -142,7 +142,7 @@ push!(v, 4.5)
 
 El parámetro de `Vector{Int64}` dice qué guarda: `eltype(v)`, el tipo de sus elementos, es `Int64`. Cuando un vector se escribe con números de varios tipos, Julia los **promociona** a un tipo común, como `promote(1, 2.5)`, que da `(1.0, 2.5)`: el entero pasa a decimal, porque un decimal puede guardar el 1 sin perder nada y un entero no puede guardar el 2,5.
 
-Si quieres que cada elemento conserve su tipo, puedes poner el tipo del vector delante de los corchetes: `Real[1, 2.5]` es un `Vector{Real}`, con un `Int64` y un `Float64` dentro. Es más flexible, pero, como explica el «A fondo», mucho más lento.
+Si quieres que cada elemento conserve su tipo, puedes poner el tipo de los elementos delante de los corchetes: `Real[1, 2.5]` es un `Vector{Real}`, con un `Int64` y un `Float64` dentro. Es más flexible, pero, como explica el «A fondo», mucho más lento.
 
 Un vector no cambia de tipo después de crearse. `push!(v, 4.0)` funciona: Julia convierte el 4,0 en el entero 4 sin perder nada. Pero `push!(v, 4.5)` da un **`InexactError: Int64(4.5)`**: el 4,5 no cabe en un entero, y Julia prefiere avisar a redondearlo sin decir nada. Es el mismo error que en *Tipos propios*, al guardar 2,5 faltas en un campo `Int`.
 
@@ -181,13 +181,13 @@ Al construir `Punto(3, 4)`, Julia mira los argumentos, ve dos `Int64` y deduce `
 :class: afondo
 ### 6 · Bits, invarianza y velocidad
 
-**Un tipo concreto dice cuántos bytes ocupa.** `sizeof(1)` y `sizeof(1.0)` son `8`: 64 bits cada uno. Pero no significan lo mismo: `bitstring(1.0)` da `0011111111110000…0000`, el signo, el exponente y la mantisa del capítulo *Julia como calculadora*, y el `1` entero sería 63 ceros y un uno. El tipo es lo que dice a Julia cómo leer esos 64 bits.
+**Un tipo concreto dice cuántos bytes ocupa.** `sizeof(1)` y `sizeof(1.0)` son `8`: 64 bits cada uno. Pero no significan lo mismo: `bitstring(1.0)` da `0011111111110000…0000`, el signo, el exponente y la mantisa de un número en coma flotante (así se guardan los decimales de *Julia como calculadora*), y el `1` entero sería 63 ceros y un uno. El tipo es lo que dice a Julia cómo leer esos 64 bits.
 
-**Por qué `Vector{Real}` es lento.** Un `Vector{Float64}` guarda los números uno detrás de otro, 8 bytes cada uno, y Julia sabe que todos son `Float64`: puede sumar sin preguntar. Un `Vector{Real}` guarda en cada casilla la dirección de un número, que puede ser de cualquier tipo, y en cada suma Julia tiene que ir a buscarlo y mirar qué es. Con diez millones de números, sumar el `Vector{Real}` tardó unas 18 veces más que el `Vector{Float64}` (0,21 s frente a 0,012 s en el ordenador de pruebas) y ocupó el doble de memoria (160 MB frente a 80 MB). Es el primer secreto del capítulo *Rendimiento*: usa tipos concretos en los contenedores.
+**Por qué `Vector{Real}` es lento.** Un `Vector{Float64}` guarda los números uno detrás de otro, 8 bytes cada uno, y Julia sabe que todos son `Float64`: puede sumar sin preguntar. Un `Vector{Real}` guarda en cada casilla la dirección de un número, que puede ser de cualquier tipo, y en cada suma Julia tiene que ir a buscarlo y mirar qué es. Con diez millones de números, sumar el `Vector{Real}` tardó unas 18 veces más que el `Vector{Float64}` (0,21 s frente a 0,012 s en el ordenador de pruebas) y ocupó el triple de memoria (240 MB frente a 80 MB). Es uno de los consejos del capítulo *Rendimiento*: usa tipos concretos en los contenedores.
 
 **La invarianza.** `Int64 <: Real` es `true`, pero `Vector{Int64} <: Vector{Real}` es `false`. Un `Vector{Real}` tiene que poder guardar un 2,5, y un `Vector{Int64}` no puede, así que no es «un tipo de» `Vector{Real}`. Para decir «un vector de cualquier tipo de real» se escribe `Vector{<:Real}`, y `Vector{Int64} <: Vector{<:Real}` sí es `true`. Por eso una función que quiera aceptar vectores de enteros y de decimales se escribe `f(v::Vector{<:Real})`, o directamente `f(v::AbstractVector)`.
 
-**Los hijos de un tipo.** `subtypes(Integer)` da `Bool`, `Signed` y `Unsigned` (los enteros sin signo, como `UInt8`); `subtypes(Real)` da `AbstractFloat`, `AbstractIrrational` (el tipo de `π`), `Integer` y `Rational`. Viene en el paquete InteractiveUtils, que el REPL carga solo; en un archivo hay que escribir `using InteractiveUtils`.
+**Los hijos de un tipo.** `subtypes(Integer)` da `Bool`, `Signed` y `Unsigned` (los enteros sin signo, como `UInt8`); `subtypes(Real)` da `AbstractFloat`, `AbstractIrrational` (de donde cuelga el tipo de `π`), `Integer` y `Rational`. Viene en el paquete InteractiveUtils, que el REPL carga solo; en un archivo hay que escribir `using InteractiveUtils`.
 
 **`Union` y `nothing`.** `findfirst(==(7), [1, 2, 3])` no encuentra nada y devuelve `nothing`, cuyo tipo es `Nothing`. Así que `findfirst` puede devolver un `Int64` o un `Nothing`: su resultado es de tipo `Union{Nothing, Int64}`, un tipo que es «uno de estos dos». Con `x === nothing` se comprueba cuál ha llegado.
 
@@ -203,7 +203,7 @@ Al construir `Punto(3, 4)`, Julia mira los argumentos, ve dos `Int64` y deduce `
 | Un método para cada tipo | despacho múltiple: `f(x::Integer)`, `f(x::AbstractFloat)` | un método por clase, o `functools.singledispatch` (solo por el primer argumento) | S3: `f.integer`, `f.numeric`, por la clase del primer argumento |
 | Contenedor de un solo tipo | `Vector{Float64}` | `numpy.array([...], dtype = float)` (una lista guarda cualquier cosa) | un vector atómico (`c(1, 2.5)` es todo `double`) |
 
-En Python y en R, los números de siempre no se parecen a los de Julia: el `int` de Python no tiene límite de tamaño (no da la vuelta, pero es más lento), y en R `42` es un decimal; el entero se escribe `42L`. Y el despacho de Python y R mira solo el primer argumento; el de Julia, todos a la vez.
+En Python y en R, los números de siempre no se parecen a los de Julia: el `int` de Python no tiene límite de tamaño (no da la vuelta, pero es más lento), y en R `42` es un decimal; el entero se escribe `42L`. Y el despacho de Python y el de S3, en R, miran solo el primer argumento; el de Julia, todos a la vez.
 :::
 
 ## Conexiones
@@ -213,7 +213,7 @@ En Python y en R, los números de siempre no se parecen a los de Julia: el `int`
 - `Vector{Float64}`, `Dict{String, Int64}` y `Rational{Int64}`, que el visualizador escribe desde el principio, son tipos con parámetros.
 - El `InexactError` de `push!(v, 4.5)` es el de las faltas de *Tipos propios*; el `MethodError`, el de `media` con un vector.
 - `Bool <: Integer` explica por qué `sum` y `count` de una máscara cuentan los `true` (*Índices, filtros y el punto*).
-- La promoción de `[1, 2.5]` es la misma que hacía `1 + 2.5` en *Julia como calculadora*.
+- La promoción de `[1, 2.5]` es la misma que hace `1 + 2.5`.
 
 ## La grieta
 

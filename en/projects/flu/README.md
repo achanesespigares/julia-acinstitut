@@ -8,7 +8,7 @@ An SIR model of the flu outbreak at an English boarding school in 1978, fitted t
 - `julia --project=. test/runtests.jl`: only the tests.
 - `notebook.jl`: open it in Pluto (`using Pluto; Pluto.run()`) to move β and γ with sliders.
 
-On another computer, install the packages first: `julia --project=. -e 'using Pkg; Pkg.instantiate()'`.
+On another computer, install the packages first: `julia --project=. -e "using Pkg; Pkg.instantiate()"`.
 
 ## The data
 

@@ -52,7 +52,7 @@ notas[5]
 
 Las casillas se numeran **desde 1**, como en R y como en matemáticas: el primer elemento de un vector $v$ es $v_1$. `end` dentro de los corchetes significa «la última», así que `notas[end]` funciona sea cual sea la longitud.
 
-`mezcla` sale como `Vector{Float64}`: los enteros 1 y 3 se han convertido en `1.0` y `3.0`. Julia busca un tipo en el que quepan todos los valores sin perder nada, y lo usa para el vector entero. Si no lo hay, como en `[1, "dos"]`, el vector es un `Vector{Any}`, donde cabe cualquier cosa. Funciona, pero es mucho más lento.
+`mezcla` sale como `Vector{Float64}`: los enteros 1 y 3 se han convertido en `1.0` y `3.0`. Julia busca un tipo al que se puedan convertir todos los valores, y lo usa para el vector entero. Si no lo hay, como en `[1, "dos"]`, el vector es un `Vector{Any}`, donde cabe cualquier cosa. Funciona, pero es mucho más lento.
 
 Las casillas se pueden cambiar: `notas[2] = 6.8` cambia la segunda. Lo que no se puede es leer una casilla que no existe. `notas[5]` da un `BoundsError`, un error de «fuera de los límites». Julia no inventa un valor para la casilla quinta: se detiene.
 
@@ -87,7 +87,7 @@ Al final, `notas + 0.5` da un error. Merece la pena leerlo: *no method matching 
 El punto funciona con cualquier operador (`.-`, `.*`, `./`, `.^`, `.==`…) y con cualquier función, también con las tuyas: `sqrt.(v)`, `round.(v)`, `abs.(v)`. Y se puede encadenar: `2 .* v .+ 1` hace las dos cuentas casilla a casilla de una sola pasada.
 
 :::{note} ¿Y dos vectores?
-Entre dos vectores del **mismo tamaño**, `+` y `-` sí funcionan sin punto, porque la suma de vectores existe en matemáticas: `[1, 2] + [3, 4]` da `[4, 6]`. Con tamaños distintos, Julia da un error (`DimensionMismatch`), con punto o sin él. R, en cambio, repetiría el vector corto sin preguntar.
+Entre dos vectores del **mismo tamaño**, `+` y `-` sí funcionan sin punto, porque la suma de vectores existe en matemáticas: `[1, 2] + [3, 4]` da `[4, 6]`. Con tamaños distintos, Julia da un error (`DimensionMismatch`), con punto o sin él. La única excepción es un vector de una sola casilla: con el punto, Julia la repite. R, en cambio, repetiría el vector corto sin preguntar.
 :::
 
 ### 3 · Los rangos
@@ -168,7 +168,7 @@ Un `Vector{Any}` es otra cosa. Cada casilla guarda la dirección de un valor que
 
 El `BitVector` lleva la misma idea al extremo: guarda 64 respuestas `true`/`false` en un solo número de 64 bits. `Base.summarysize(trues(64))` da 72 bytes; el mismo contenido en un `Vector{Bool}`, `Base.summarysize(fill(true, 64))`, ocupa 104.
 
-¿Y el punto? Detrás de `2 .* v .+ 1` no hay dos vectores intermedios. Julia **fusiona** todas las operaciones con punto de una expresión en un solo recorrido: para cada casilla calcula `2 * v[i] + 1` y lo escribe en el resultado. Se llama *broadcasting* y es una de las ideas más elegantes del lenguaje. En el capítulo de rendimiento verás cuánto se nota.
+¿Y el punto? Detrás de `2 .* v .+ 1` no hay ningún vector intermedio. Julia **fusiona** todas las operaciones con punto de una expresión en un solo recorrido: para cada casilla calcula `2 * v[i] + 1` y lo escribe en el resultado. Se llama *broadcasting* y es una de las ideas más elegantes del lenguaje. Volverá en *Rendimiento*, entre los consejos para que un programa vaya deprisa.
 ::::
 
 :::{admonition} La misma idea en tres lenguajes

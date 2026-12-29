@@ -51,7 +51,7 @@ trozos(10, 3)
 {"archivo":"datos/trazas/25-paralelismo-1.json","config":{"etiqueta":"trozos · sumas parciales","idea":"Para repartir un trabajo entre varios núcleos, se parte en trozos que no dependen unos de otros. Cada núcleo hace el suyo, y al final se juntan los resultados.","titulo":"Repartir el trabajo"}}
 ```
 
-`trozos(n, k)` parte los números del 1 al `n` en `k` rangos seguidos. `cld(n, k)` es la división entera **redondeando hacia arriba** (de *ceiling division*): con `cld(100, 4)`, cada trozo tiene 25 números; con `cld(10, 3)`, 4. La comprensión empieza un trozo cada `t` números, `1:t:n`, y `min(i + t - 1, n)` corta el último para que no pase de `n`. Por eso `trozos(10, 3)` da `[1:4, 5:8, 9:10]`: el último trozo es más corto. `partes` es un vector de rangos, `Vector{UnitRange{Int64}}`.
+`trozos(n, k)` parte los números del 1 al `n` en `k` rangos seguidos (a veces menos: `trozos(5, 4)` da tres). `cld(n, k)` es la división entera **redondeando hacia arriba** (de *ceiling division*): con `cld(100, 4)`, cada trozo tiene 25 números; con `cld(10, 3)`, 4. La comprensión empieza un trozo cada `t` números, `1:t:n`, y `min(i + t - 1, n)` corta el último para que no pase de `n`. Por eso `trozos(10, 3)` da `[1:4, 5:8, 9:10]`: el último trozo es más corto. `partes` es un vector de rangos, `Vector{UnitRange{Int64}}`.
 
 Cada trozo se suma por su cuenta: `parciales` es `[325, 950, 1575, 2200]`, y su suma, `5050`, la de siempre. Lo importante es que ningún trozo necesita a los otros. Con cuatro núcleos, cada uno sumaría su trozo a la vez que los demás, y solo la última línea, juntar los cuatro resultados, tendría que esperar a que terminen todos. Aquí el visualizador los suma uno detrás de otro; en el «A fondo», Julia los reparte de verdad entre dos núcleos.
 
@@ -115,9 +115,9 @@ pierden = count(o -> o[1] != o[2], ordenes)
 
 `intercala(a, b)` da todas las formas de intercalar `a` pasos del hilo 1 con `b` pasos del hilo 2, como vectores de unos y doses. Es recursiva. Si a un hilo no le quedan pasos, solo hay una forma: los del otro, seguidos (`fill(2, b)` es un vector de `b` doses). Si no, el primer paso es del hilo 1 o del 2: `con1` pone un 1 delante (`[1; o]`) de cada forma de intercalar lo que queda, y `con2`, un 2. `[con1; con2]` junta las dos listas. Con dos pasos cada uno salen 6 órdenes, de `[1, 1, 2, 2]` a `[2, 2, 1, 1]`.
 
-¿En cuáles se pierde una suma? Los dos primeros pasos de cualquier orden son una lectura, la del hilo que empieza. Si el segundo paso es del **otro** hilo, también es una lectura, y los dos han leído antes de que nadie escriba: se pierde una suma, como con `[1, 2, 1, 2]`. Si es del **mismo** hilo, ese hilo escribe antes de que el otro lea, y todo va bien. `count(o -> o[1] != o[2], ordenes)` cuenta las del primer caso: 4 de 6.
+¿En cuáles se pierde una suma? El primer paso de cualquier orden es una lectura, la del hilo que empieza. Si el segundo paso es del **otro** hilo, también es una lectura, y los dos han leído antes de que nadie escriba: se pierde una suma, como con `[1, 2, 1, 2]`. Si es del **mismo** hilo, ese hilo escribe antes de que el otro lea, y todo va bien. `count(o -> o[1] != o[2], ordenes)` cuenta las del primer caso: 4 de 6.
 
-En un ordenador, los órdenes no salen todos con la misma frecuencia. Leer y escribir están a millonésimas de segundo, y casi siempre un hilo los da juntos: el fallo puede aparecer una vez de cada mil, o solo con más núcleos, o solo cuando el ordenador va cargado. Por eso un error de paralelismo es de los más difíciles de encontrar: el programa pasa las pruebas, y falla después. Y los órdenes crecen muy deprisa: con tres pasos por hilo ya son 20, y con dos hilos que suman 1000 veces cada uno, el número de órdenes tiene 1203 cifras. Nadie puede probarlos todos.
+En un ordenador, los órdenes no salen todos con la misma frecuencia. Entre leer y escribir pasa menos de una millonésima de segundo, y casi siempre un hilo da los dos pasos juntos: el fallo puede aparecer una vez de cada mil, o solo con más núcleos, o solo cuando el ordenador va cargado. Por eso un error de paralelismo es de los más difíciles de encontrar: el programa pasa las pruebas, y falla después. Y los órdenes crecen muy deprisa: con tres pasos por hilo ya son 20, y con dos hilos que suman 1000 veces cada uno, el número de órdenes tiene 1203 cifras. Nadie puede probarlos todos.
 
 ### 4 · Cada hilo en su casilla
 
@@ -196,7 +196,7 @@ end
 cuenta
 ```
 
-Con dos hilos, en cinco ejecuciones, `cuenta` acabó en 502 257, 500 034, 506 013, 596 332 y 500 000: casi la mitad de las sumas, perdidas, y cada vez un número distinto. Es la carrera de la sección 2, de verdad. Con la misma cuenta en una casilla de un vector, `total[1] += 1`, salió bien las cinco veces, porque el compilador juntó por su cuenta las sumas de cada hilo. Pero no hay que fiarse: el manual de Julia avisa de que, con carreras, Julia no es seguro con la memoria. La documentación de `@threads` da la regla: escribir solo en lo que no comparten las vueltas, salvo con un cerrojo o una operación atómica.
+Con dos hilos, en cinco ejecuciones, `cuenta` acabó en 502 257, 500 034, 506 013, 596 332 y 500 000: casi la mitad de las sumas, perdidas, y cada vez un número distinto. Es la carrera de la sección 2, de verdad. Con la misma cuenta en una casilla de un vector, `total[1] += 1`, y el bucle dentro de una función, salió bien las cinco veces, porque el compilador juntó por su cuenta las sumas de cada hilo. Pero no hay que fiarse (escrito tal cual en la consola, el mismo bucle también pierde sumas): el manual de Julia avisa de que, con carreras, Julia no es seguro con la memoria. La documentación de `@threads` da la regla: escribir solo en lo que no comparten las vueltas, salvo con un cerrojo o una operación atómica.
 
 **Operaciones atómicas.** `t = Threads.Atomic{Int}(0)` es un entero que se puede cambiar desde varios hilos a la vez sin carreras: `Threads.atomic_add!(t, 1)` lee, suma y escribe en un solo paso que nadie puede interrumpir, y `t[]` da su valor. Con el millón de sumas dio 1 000 000, en 5,6 milésimas de segundo.
 
@@ -276,6 +276,6 @@ Con este capítulo se acaba la parte V, y con ella el recorrido por Julia: los n
 
 ::::{div}
 :class: afondo
-7. Con más de un hilo, cada vez sale un número distinto y menor que 1 000 000 (en el ordenador de pruebas, con 2 hilos, alrededor de 500 000). Con `t = Threads.Atomic{Int}(0)` y `Threads.atomic_add!(t, 1)` dentro del bucle, `t[]` da siempre 1 000 000. Si `Threads.nthreads()` da 1, no hay carrera: hay que arrancar Julia con `-t`.
+7. Con más de un hilo, sale un número menor que 1 000 000, casi siempre distinto cada vez (en el ordenador de pruebas, con 2 hilos, alrededor de 500 000). Con `t = Threads.Atomic{Int}(0)` y `Threads.atomic_add!(t, 1)` dentro del bucle, `t[]` da siempre 1 000 000. Si `Threads.nthreads()` da 1, no hay carrera: hay que arrancar Julia con `-t`.
 8. Con 2 núcleos, en el ordenador de pruebas, unas 1,95 veces más rápido (3,18 frente a 1,63 segundos); con más núcleos, más, aunque nunca tantas veces como núcleos, porque repartir y juntar también cuesta. Con `n = 1000`, la versión con hilos es más lenta (en el ordenador de pruebas, 27 millonésimas de segundo frente a 13): el trabajo de cada trozo es tan pequeño que cuesta más crear las tareas que hacer las sumas. Los números concretos dependen de tu ordenador.
 ::::

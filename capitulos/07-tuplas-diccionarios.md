@@ -159,10 +159,10 @@ Al terminar, `el` aparece 3 veces, `y` 2, y `gato`, `perro` y `pez`, una cada un
 :class: afondo
 ### 6 · Cómo guarda Julia un diccionario
 
-Un `Dict` es una **tabla hash**. Por dentro tiene una fila de casillas, al principio 16. Para colocar una clave, Julia calcula su **hash**, un número de 64 bits que se obtiene revolviendo los bytes de la clave:
+Un `Dict` es una **tabla hash**. Por dentro tiene una fila de casillas, 16 en cuanto metes la primera pareja. Para colocar una clave, Julia calcula su **hash**, un número de 64 bits que se obtiene revolviendo los bytes de la clave:
 
 ```julia
-hash("Ana")    # 1701938670630303911
+hash("Ana")    # 0x179e8034246b78a7, que es 1701938670630303911
 ```
 
 De ese número se quedan los 4 bits de abajo (las casillas son 16 = 2⁴), que dan la casilla: `Base.hashindex("Ana", 16)` da `(8, 0x8b)`, la casilla 8. Biel va a la 15, Carla a la 12 y Dani a la 10. Al recorrer el diccionario, Julia va casilla a casilla, de la 1 a la 16. Por eso sale Ana (8), Dani (10), Carla (12) y Biel (15).
@@ -173,7 +173,7 @@ Esto tiene tres consecuencias:
 
 - **El orden no es fiable.** Depende del hash, que puede cambiar entre versiones de Julia. Si necesitas el orden en que metiste las parejas, el paquete OrderedCollections tiene `OrderedDict`.
 - **Las claves no deben cambiar.** Si la clave es un vector y lo modificas, su hash cambia, pero sigue guardado en la casilla vieja. Con `k = [1, 2]`, `d = Dict(k => "x")` y luego `push!(k, 3)`, ya no hay forma de encontrarlo: ni `haskey(d, k)` ni `haskey(d, [1, 2])` dan `true`. Por eso las claves suelen ser textos, números o tuplas, que no cambian.
-- **Dos cosas iguales tienen el mismo hash.** Como `1 == 1.0`, `hash(1) == hash(1.0)`, y `Dict(1 => "a")[1.0]` encuentra la pareja.
+- **Dos cosas iguales tienen el mismo hash** (`0.0` y `-0.0` son una excepción). Como `1 == 1.0`, `hash(1) == hash(1.0)`, y `Dict(1 => "a")[1.0]` encuentra la pareja.
 
 El laboratorio de este libro reproduce el hash y la tabla de Julia 1.13, para que veas los diccionarios en el mismo orden que Julia.
 ::::

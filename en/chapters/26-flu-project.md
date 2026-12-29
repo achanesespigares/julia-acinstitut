@@ -44,7 +44,7 @@ And it moves forward in five steps: **looking** at the data (chapters 2 and 6), 
 The model has two numbers we don't know, β and γ, and there are fourteen data points. If two numbers are enough to follow fourteen, the model has captured something true about the flu. And where it doesn't follow them, it will be telling us something too: what it is missing.
 :::
 
-You can download the whole folder: [flu.zip](https://julia.antonychanes.com/en/datos/proyectos/flu.zip). To repeat the project, open a terminal in it, install its packages the first time with `julia --project=. -e 'using Pkg; Pkg.instantiate()'`, and type `julia --project=. analysis.jl`.
+You can download the whole folder: [flu.zip](https://julia.antonychanes.com/en/datos/proyectos/flu.zip). To repeat the project, open a terminal in it, install its packages the first time with `julia --project=. -e "using Pkg; Pkg.instantiate()"`, and type `julia --project=. analysis.jl`.
 
 ## Building it
 

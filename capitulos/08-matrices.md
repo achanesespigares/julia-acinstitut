@@ -12,7 +12,7 @@ kernelspec:
 
 ## Punto de partida
 
-En el cuaderno de un profesor, las notas no están en una lista: están en una cuadrícula. Cada fila es un alumno y cada columna, un examen. Para encontrar la nota de Biel en el tercer examen no cuentas posiciones: vas a su fila y bajas hasta la tercera columna.
+En el cuaderno de un profesor, las notas no están en una lista: están en una cuadrícula. Cada fila es un alumno y cada columna, un examen. Para encontrar la nota de Biel en el tercer examen no cuentas posiciones: vas a su fila y avanzas hasta la tercera columna.
 
 Con una cuadrícula se hacen cosas que con una lista no se pueden: sumar cada columna para la media de un examen, sumar cada fila para el total de un alumno, o ponderar los exámenes para sacar la nota final.
 

@@ -1,6 +1,6 @@
 ---
 title: Ecuaciones y optimización
-subtitle: Cuando no hay fórmula, se busca: cada vuelta, un poco más cerca
+subtitle: "Cuando no hay fórmula, se busca: cada vuelta, un poco más cerca"
 kernelspec:
   name: julia
   display_name: Julia
@@ -18,7 +18,7 @@ En *Álgebra lineal* resolviste sistemas de ecuaciones con una barra, `A \ b`. P
 
 ## La pregunta
 
-¿Cómo resuelve Julia una ecuación que no tiene fórmula, como `x³ − x − 2 = 0`? ¿Cómo encuentra el valor que hace más grande una cantidad, como el volumen de una caja? ¿Y cómo sabe cuándo ha terminado?
+¿Cómo resuelve Julia una ecuación que no tiene una fórmula sencilla, como `x³ − x − 2 = 0`? ¿Cómo encuentra el valor que hace más grande una cantidad, como el volumen de una caja? ¿Y cómo sabe cuándo ha terminado?
 
 ## La idea
 
@@ -125,7 +125,7 @@ x == sqrt(2)
 
 La idea de Newton es cambiar la curva por su tangente, que es una recta, y resolver la recta. La tangente en `x` corta el eje en `x − f(x)/f'(x)`, y ese punto suele estar mucho más cerca de la raíz. Por eso hace falta la derivada: `df(x) = 2x` es la de `x² − 2`.
 
-Las cifras correctas van 1, 2 (`1.4166…`), 5 (`1.41421568…`), 11 (`1.41421356237468…`) y, en la quinta vuelta, todas: `1.4142135623730951`. Cerca de la raíz, cada vuelta **dobla** las cifras correctas. La bisección gana una cifra cada tres vueltas y pico.
+Las cifras correctas van 1, 3 (`1.4166…`), 6 (`1.41421568…`), 12 (`1.41421356237468…`) y, en la quinta vuelta, todas: `1.4142135623730951`. Cerca de la raíz, cada vuelta **dobla** las cifras correctas. La bisección gana una cifra cada tres vueltas y pico.
 
 La última línea compara con `sqrt(2)` y da `true`: cinco vueltas de Newton dan exactamente el mismo `Float64` que la raíz cuadrada de Julia. No hay nada mejor que encontrar: es el `Float64` más cercano a `√2`.
 
@@ -186,7 +186,7 @@ La sección áurea hace con el máximo lo que la bisección hacía con la raíz:
 
 `r = (√5 − 1)/2 ≈ 0,618` es la proporción áurea, la de los rectángulos «bonitos». Cada vuelta, el intervalo se queda en 0,618 veces lo que medía: de 10 a menos de 0,0001 hacen falta 24 vueltas. El resultado es `x = 3.3333494081261312`.
 
-`x` acierta 4 cifras de 10/3. Pero `V(x)`, `592.5925925822567`, acierta 10 del volumen exacto, 592,5925925925926. Cerca del máximo, la curva es casi plana: moverse un poco a un lado o a otro apenas cambia el volumen. Por eso el máximo de `V` se encuentra con mucha precisión, y el `x` que lo da, con mucha menos.
+`x` acierta 5 cifras de 10/3. Pero `V(x)`, `592.5925925822567`, acierta 10 del volumen exacto, 592,5925925925926. Cerca del máximo, la curva es casi plana: moverse un poco a un lado o a otro apenas cambia el volumen. Por eso el máximo de `V` se encuentra con mucha precisión, y el `x` que lo da, con mucha menos.
 
 ::::{div}
 :class: afondo
@@ -200,7 +200,7 @@ La sección áurea hace con el máximo lo que la bisección hacía con la raíz:
 
 **Lo que usan los profesionales.** El paquete **Roots** resuelve ecuaciones: `find_zero(g, (1, 2))` da `1.5213797068045676`, con `g(r) == 0.0` exactamente, y `find_zero(g, 1.5)` hace lo mismo empezando en un punto. El paquete **Optim** busca mínimos: para el máximo de la caja, se minimiza `-V`, con `optimize(x -> -V(x), 0, 10)`. Usa el método de Brent, que mezcla la sección áurea con parábolas, y encontró `3.333333308782097` en 10 vueltas y 11 llamadas a la función. Comprobado con Roots 3.0.14 y Optim 2.3.2.
 
-**La derivada, sin escribirla.** Newton necesita `f'(x)`, y escribirla a mano es fácil equivocarse. El paquete **ForwardDiff** la calcula sola, exacta y sin redondeos de más: `ForwardDiff.derivative(g, 1.5)` da `5.75`, que es `3 · 1.5² − 1`. Con ella, Newton llega a la raíz de `g` en 4 vueltas.
+**La derivada, sin escribirla.** Newton necesita `f'(x)`, y al escribirla a mano es fácil equivocarse. El paquete **ForwardDiff** la calcula sola, exacta y sin redondeos de más: `ForwardDiff.derivative(g, 1.5)` da `5.75`, que es `3 · 1.5² − 1`. Con ella, empezando en 1.5, Newton llega a la raíz de `g` en 4 vueltas.
 
 **Y en el laboratorio.** Las cinco construcciones de este capítulo funcionan en el laboratorio, con los mismos números, porque solo usan sumas, restas, productos, divisiones y `sqrt`, que dan el mismo resultado en cualquier ordenador. Para `exp`, `log`, `sin`, `cos` y las potencias, el laboratorio lleva copiados los algoritmos de Julia, para no inventar el último dígito: con las funciones del navegador, `exp` difería de Julia una vez de cada diez. `tan`, `sinh`, `asin` y compañía aún no, y te manda a la nube. Roots, Optim y ForwardDiff están en la nube, que tiene Julia completo.
 ::::

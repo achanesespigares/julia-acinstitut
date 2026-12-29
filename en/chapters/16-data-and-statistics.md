@@ -58,7 +58,7 @@ median(wrong)
 
 **`std`** is the standard deviation, `1.8381479480139455`: how far a “typical” grade is from the mean. It is calculated as the square root of the average of the squared distances, dividing by `n − 1` instead of `n`. With these grades, it says that most of them are between 6.67 − 1.84 and 6.67 + 1.84, more or less between 4.8 and 8.5.
 
-Then `[grades; 85.0]` adds a badly copied grade at the end, like `vcat` with matrices. The mean jumps to `12.692307692307692`, a grade that nobody has. The median is still `7.0`: the 85 goes last when you sort, and the middle hardly moves. That is why, if the data may have errors or extreme values, the median is more **robust**.
+Then `[grades; 85.0]` adds a badly copied grade at the end. The mean jumps to `12.692307692307692`, a grade that nobody has. The median is still `7.0`: the 85 goes last when you sort, and the middle hardly moves. That is why, if the data may have errors or extreme values, the median is more **robust**.
 
 ### 2 · Measuring with noise
 
@@ -225,7 +225,7 @@ R is a language made for statistics, and it shows: `lm(y ~ t)` gives the line, a
 
 - `mean`, `median` and `std` summarize a vector, like `sum` and `maximum` in *Vectors and ranges* and `count` in *Indexing, filters and the dot*.
 - `log.(T .- 20)` and `(x .- mx) .* (y .- my)` are the dot from *Indexing, filters and the dot*.
-- `[grades; 85.0]` joins vectors with the semicolon, the one that separated the rows in *Matrices*.
+- `[grades; 85.0]` joins a vector and a number with the semicolon, the one that separated the rows in *Matrices*.
 - The noisy measurements are simulated with the `randn` and the seed from *Probability and simulation*; resampling is a simulation with the data you already have.
 - The curve you fit is the solution for the coffee from *Differential equations*, and the least-squares fit is the `A \ b` from *Linear algebra* when there are more equations than unknowns.
 - `scatter`, `plot!` and `histogram` are the ones from *Plots* and *Probability and simulation*.

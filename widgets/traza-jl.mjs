@@ -351,14 +351,20 @@ function dibujaGrafico(g) {
 
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const code = s => "<code>" + esc(s) + "</code>";
-const plural = c => c === "vector" ? "vectores" : c + "s";
+const plural = c => ({ vector: "vectores", matriz: "matrices", "expresión": "expresiones" })[c] || c + "s";
+// cómo se llama lo que guarda una variable, con su género: la matriz, el diccionario, la tabla…
+const clase = v => v.dict ? "diccionario" : v.d ? "matriz" : v.struct ? "objeto" : v.plot ? "gráfico" : v.df ? "tabla" : v.expr ? "expresión" : "vector";
+const esFem = v => !!(v.d || v.df || v.expr);
+const elMismo = v => (esFem(v) ? "la misma " : "el mismo ") + clase(v);
+const unoNuevo = v => esFem(v) ? "una " + clase(v) + " nueva" : "un " + clase(v) + " nuevo";
+const elDeAntes = v => (esFem(v) ? "la " : "el ") + clase(v) + " de antes";
 // un argumento que es un objeto del programa principal (el mismo, no una copia) o una vista de uno suyo
 const nombreDeId = (id, est) => id ? Object.keys(est || {}).find(m => est[m] && est[m].id === id && !est[m].vista) : null;
 const deFuera = (v, est) => {
   if (!v) return "";
   if (v.vista) { const p = nombreDeId(v.vista.padre, est); return p ? " (una <b>vista</b> de " + code(p + "[" + v.vista.i + "]") + ": sus casillas son las de " + code(p) + ")" : ""; }
   const m = !v.e && nombreDeId(v.id, est);
-  return m ? " (" + (v.d ? "la misma matriz" : v.dict ? "el mismo diccionario" : v.struct ? "el mismo objeto" : "el mismo vector") + " que " + code(m) + ", no una copia)" : "";
+  return m ? " (" + elMismo(v) + " que " + code(m) + ", no una copia)" : "";
 };
 const PALABRAS = /\b(for|in|while|if|elseif|else|end|function|return|continue|break|begin|let|local|global|const|struct|mutable|using|import|module|do|try|catch|finally|true|false|nothing|missing)\b/g;
 
@@ -623,7 +629,7 @@ function dibujaTraza(el, C, D) {
     const ds = [...lt.matchAll(/\$(\w+)|\$\(([^()]*(?:\([^()]*\))?[^()]*)\)/g)].map(m => m[1] ? { t: "$" + m[1], n: m[1] } : { t: "$(" + m[2] + ")" });
     let s = "";
     if (ds.length) {
-      const partes = ds.map(d => d.n && vale(d.n) ? code(d.t) + " mete " + code(muestra(vale(d.n))) : code(d.t) + " mete el resultado de " + code(d.t.slice(2, -1)));
+      const partes = ds.map(d => d.n && vale(d.n) ? code(d.t) + " mete " + code(muestra(vale(d.n))) : d.n ? code(d.t) + " mete el valor de " + code(d.n) : code(d.t) + " mete el resultado de " + code(d.t.slice(2, -1)));
       s += " " + (ds.length === 1 ? "El " + partes[0] + (ds[0].n && vale(ds[0].n) ? ", el valor que tiene " + code(ds[0].n) + " en ese momento" : " en ese momento")
         : "Cada " + code("$") + " mete el valor que tiene la variable en ese momento: " + partes.slice(0, -1).join(", ") + " y " + partes[partes.length - 1]) + ". No mete el nombre, sino su valor: es la <b>interpolación</b>.";
     }
@@ -668,7 +674,7 @@ function dibujaTraza(el, C, D) {
     if (v.v && /^Vector\{Vector\{/.test(v.t)) return "un <b>vector de vectores</b> de " + longitud(v) + (longitud(v) === 1 ? " elemento" : " elementos") + " (" + code(v.t) + "): cada casilla es otro vector";
     if (v.v) return "un vector de " + longitud(v).toLocaleString("es-ES") + (longitud(v) === 1 ? " elemento" : " elementos") + " (" + code(v.t) + ")" + (v.nv ? ". Aquí se ven los " + v.v.length + " primeros" : "");
     if (v.df && false) return "una tabla (" + code("DataFrame") + ") de " + longitud(v) + (longitud(v) === 1 ? " fila" : " filas") + " y " + v.cols.length + (v.cols.length === 1 ? " columna" : " columnas") + (v.cols.length ? ": " + v.cols.map(code).join(", ") : "");
-    if (v.struct) return "un valor del tipo propio " + code(v.t) + ", con " + v.el.length + (v.el.length === 1 ? " campo" : " campos") + ": " + v.el.map(e => code(e.nombre)).join(", ") + (v.mutable ? ". Es <b>mutable</b>: sus campos se pueden cambiar" : "");
+    if (v.struct) return "un valor del tipo propio " + code(v.t) + (!v.el.length ? ", sin campos" : ", con " + v.el.length + (v.el.length === 1 ? " campo" : " campos") + ": " + v.el.map(e => code(e.nombre)).join(", ")) + (v.mutable ? ". Es <b>mutable</b>: sus campos se pueden cambiar" : "");
     if (v.t === "DataType") return "un tipo, " + code(v.r) + ": no es un dato, sino el molde con el que se hacen los datos de ese tipo";
     if (v.tupla && v.el.length && v.el.every(e => e.nombre)) return "una tupla con nombre, con " + v.el.length + (v.el.length === 1 ? " campo" : " campos") + ": " + v.el.map(e => code(e.nombre)).join(", ");
     if (/^(LinearAlgebra\.)?UniformScaling\{/.test(v.t)) return "la identidad multiplicada por un número (" + code(v.t) + "): una matriz sin tamaño fijo, con ese número en la diagonal y ceros fuera, que toma el tamaño de la matriz con la que opera";
@@ -832,7 +838,7 @@ function dibujaTraza(el, C, D) {
     if (p.tipo === "fin") {
       const lp = prev && prev.linea ? (L[prev.linea - 1] || "").trim() : "";
       const idas = nombres(prev.estado, prev.orden).filter(n => prev.estado[n].local && !p.estado[n]);
-      const desap = idas.length ? " " + idas.map(code).join(" y ") + (idas.length === 1 ? " desaparece: era local del bucle." : " desaparecen: eran locales del bucle.") : "";
+      const desap = idas.length ? " " + yLista(idas.map(code)) + (idas.length === 1 ? " desaparece: era local del bucle." : " desaparecen: eran locales del bucle.") : "";
       if (/^break\b/.test(lp)) return "El <code>break</code> ha cortado el bucle" + (p.vuelta ? " en la vuelta " + p.vuelta : "") + ": las vueltas que quedaban ya no se dan y el programa sigue después del bucle." + desap;
       if (/^\s*while\b/.test(L[p.linea - 1] || "")) return "La condición del <code>while</code> ya es <code>false</code>: el bucle termina" + (p.vuelta ? " después de " + p.vuelta + (p.vuelta === 1 ? " vuelta" : " vueltas") : "") + " y el programa sigue después de él." + desap;
       return (p.vuelta ? "El <code>for</code> ya ha recorrido todos los elementos (" + p.vuelta + (p.vuelta === 1 ? " vuelta" : " vueltas") + "): el programa sigue después del bucle."
@@ -919,9 +925,9 @@ function dibujaTraza(el, C, D) {
     for (const n of lista) {
       const a = antes[n], b = ahora[n];
       const gemelo = b.id ? nombres(ahora, orden).find(m => m !== n && antes[m] && antes[m].id === b.id) : null;
-      const cosa = b.dict ? "diccionario" : b.d ? "matriz" : b.struct ? "objeto" : b.plot ? "gráfico" : "vector", fem = !!b.d;
-      if (!a && gemelo) { frases.push("Se crea " + code(n) + ", pero no es " + (fem ? "una matriz nueva" : "un " + cosa + " nuevo") + ": es <b>otro nombre</b> para " + (fem ? "la misma" : "el mismo") + " " + cosa + " que " + code(gemelo) + ". Julia no copia " + (fem ? "las matrices" : "los " + plural(cosa)) + " al asignarlos."); continue; }
-      if (a && a.dict && b.dict && !igual(a, b)) {         // un diccionario que cambia
+      const cosa = clase(b), fem = esFem(b);
+      if (!a && gemelo) { frases.push("Se crea " + code(n) + ", pero no es " + unoNuevo(b) + ": es <b>otro nombre</b> para " + elMismo(b) + " que " + code(gemelo) + ". Julia no copia " + (fem ? "las " : "los ") + plural(cosa) + (fem ? " al asignarlas." : " al asignarlos.")); continue; }
+      if (a && a.dict && b.dict && !(a.id && b.id && a.id !== b.id) && !igual(a, b)) {         // un diccionario que cambia (si es otro, más abajo)
         const mapa = d => new Map(d.k.map((k, i) => [k, d.v[i]]));
         const ma = mapa(a), mb = mapa(b), fr = [];
         for (const [k, v] of mb) {
@@ -953,21 +959,23 @@ function dibujaTraza(el, C, D) {
           (cas.length && cas.length <= 6 ? ": sus " + (k === 1 ? "casilla es " + cas[0] : k + " casillas son " + cas.slice(0, -1).join(", ") + " y " + cas[k - 1]) : "") + ". Lo que se escriba en " + code(n) + " se escribirá en " + (pn ? code(pn) : "el vector del que sale") + ".");
         continue;
       }
-      if (!a && prof && b.id) { frases.push("Se crea " + code(n) + ", una copia <b>profunda</b> de " + code(prof) + ": un " + (b.d ? "objeto" : "vector") + " nuevo y, dentro, " + (b.ids ? "objetos nuevos, una copia de cada uno" : "una copia de todo lo que guarda") + ". " + code(n) + " ya no comparte nada con " + code(prof) + "."); continue; }
+      if (!a && prof && b.id) { frases.push("Se crea " + code(n) + ", una copia <b>profunda</b> de " + code(prof) + ": " + unoNuevo(b) + " y, dentro, " + (b.ids ? "objetos nuevos, una copia de cada uno" : "una copia de todo lo que guarda") + ". " + code(n) + " ya no comparte nada con " + code(prof) + "."); continue; }
       if (!a && copia && b.id && b.ids && b.ids.some(x => x != null)) {
         const og = ahora[copia] || p.estado[copia], k = og && og.ids ? b.ids.findIndex((x, i) => x != null && og.ids[i] === x) : -1;
         frases.push("Se crea " + code(n) + ", una copia de " + code(copia) + ": un vector nuevo, pero de <b>un solo piso</b>. Sus casillas señalan a los mismos objetos que las de " + code(copia) + ", sin copiarlos" +
           (k >= 0 ? ": " + code(n + "[" + (k + 1) + "]") + " y " + code(copia + "[" + (k + 1) + "]") + " son el mismo objeto." : "."));
         continue;
       }
-      if (!a && copia && b.id) { frases.push("Se crea " + code(n) + ", una <b>copia</b> de " + code(copia) + ": " + (b.d ? "una matriz nueva" : "un vector nuevo") + ", con los mismos valores pero independiente."); continue; }
+      if (!a && copia && b.id) { frases.push("Se crea " + code(n) + ", una <b>copia</b> de " + code(copia) + ": " + unoNuevo(b) + ", con los mismos valores pero independiente."); continue; }
       if (!a && (b.t === "DataType" || b.t === "UnionAll") && /^\s*(mutable\s+struct|struct|abstract\s+type)\s/.test(L[p.linea - 1] || "")) {     // la definición de un tipo
         const lt = L[p.linea - 1], abstracto = /abstract/.test(lt);
         const pm = lt.match(/(?:struct|type)\s+\w+\{([^}]*)\}/);       // struct Punto{T<:Real}: sus parámetros
         const padre = (lt.replace(/\{[^}]*\}/, "").match(/<:\s*(\w+)/) || [])[1];
         const params = pm ? pm[1].split(",").map(x => x.trim()).map(x => { const m = x.match(/^(\w+)\s*<:\s*(\w+)$/); return m ? code(m[1]) + ", que puede ser cualquier subtipo de " + code(m[2]) : code(x) + ", que puede ser cualquier tipo"; }) : [];
-        const campos = [], unaLinea = /\bend\s*$/.test(lt);       // struct Piedra <: Jugada end: sin campos
-        if (!abstracto && !unaLinea) for (let k = p.linea; k < L.length && !/^\s*end\b/.test(L[k]); k++) { const c = (L[k].match(/^\s*(\w+)/) || [])[1]; if (c) campos.push(c); }
+        const CAMPO = /^\s*(?:const\s+)?(\w+)\s*(?:::|#|;|$)/;       // x, x::Int o const x::Int; un constructor no es un campo
+        const campos = [], unaLinea = /\bend\s*$/.test(lt);       // struct Piedra <: Jugada end: sin campos; struct Punto x::Int; y::Int end: dos
+        if (!abstracto && !unaLinea) for (let k = p.linea; k < L.length && !/^\s*end\b/.test(L[k]); k++) { const c = (L[k].match(CAMPO) || [])[1]; if (c) campos.push(c); }
+        if (!abstracto && unaLinea) for (const t of lt.replace(/^.*?\bstruct\s+\w+(\{[^}]*\})?(\s*<:\s*[\w{}.]+)?/, "").replace(/\bend\s*$/, "").replace(/\bconst\s+/g, "").split(/;|\s+(?=\w+::)/)) { const c = (t.match(CAMPO) || [])[1]; if (c) campos.push(c); }
         frases.push(abstracto ? "Se define " + code(n) + ", un tipo <b>abstracto</b>: no tiene campos ni se pueden crear valores suyos. Sirve para agrupar otros tipos, que dirán que son de este con " + code("<: " + n) + "."
           : !campos.length ? "Se define el tipo " + code(n) + ", <b>sin campos</b>: sus valores no guardan nada, y lo único que importa de ellos es de qué tipo son." + (padre ? " Es un subtipo de " + code(padre) + "." : "") + " Un valor se crea con " + code(n + "()") + "."
           : "Se define el tipo " + code(n) + (/mutable/.test(lt) ? ", <b>mutable</b>," : "") + (params.length ? ", con " + (params.length === 1 ? "un parámetro, " : params.length + " parámetros: ") + params.join("; ") + "," : "") + " con " + campos.length + (campos.length === 1 ? " campo" : " campos") + ": " + campos.map(code).join(", ") + "." + (padre ? " Es un subtipo de " + code(padre) + "." : "") +
@@ -1003,7 +1011,7 @@ function dibujaTraza(el, C, D) {
         frases.push("Se crea " + code(n) + ", " + quees(b) + "." + extra + (b.local && !mp ? " Es una variable local del bucle." : "")); continue;
       }
       if (b.id && a.id === b.id && !igual(a, b) && hechos.some(m => ahora[m] && ahora[m].id === b.id)) {
-        frases.push("Y " + code(n) + " también cambia, porque es " + (b.d ? "la misma matriz" : b.dict ? "el mismo diccionario" : b.struct ? "el mismo objeto" : b.plot ? "el mismo gráfico" : "el mismo vector") + " que " + code(hechos.find(m => ahora[m] && ahora[m].id === b.id)) + "."); hechos.push(n); continue;
+        frases.push("Y " + code(n) + " también cambia, porque es " + elMismo(b) + " que " + code(hechos.find(m => ahora[m] && ahora[m].id === b.id)) + "."); hechos.push(n); continue;
       }
       if (a.t === "function" && b.t === "function" && b.m > a.m) {       // un método más para la misma función
         const sig = ((L[p.linea - 1] || "").match(/^\s*(?:function\s+)?(\w+!?\(.*?\))/) || [])[1];
@@ -1078,7 +1086,7 @@ function dibujaTraza(el, C, D) {
           hechos.push(n); continue;
         }
         frases.push("El nombre " + code(n) + " pasa a señalar " + (b.d ? "una matriz <b>nueva</b>" : "un vector <b>nuevo</b>") + valores + ": " + quees(b) + "." +
-          (otros.length ? " " + otros.map(code).join(" y ") + " no cambia: sigue siendo " + (b.d ? "la matriz" : "el vector") + " de antes." : ""));
+          (otros.length ? " " + yLista(otros.map(code)) + (otros.length === 1 ? " no cambia: sigue siendo " : " no cambian: siguen siendo ") + elDeAntes(a) + "." : ""));
         hechos.push(n); continue;
       }
       if (a.v && b.v && a.v.length === b.v.length && !a.nv && !b.nv && a.t === b.t) {
@@ -1098,7 +1106,7 @@ function dibujaTraza(el, C, D) {
           frases.push("Cambia por dentro el objeto de " + code(n + "[" + (k0 + 1) + "]") + ": valía " + esc(a.v[k0]) + " y ahora vale " + esc(b.v[k0]) + ". Es el mismo objeto, con un campo distinto." + (nombres(ahora, orden).some(m => (m !== n && ahora[m].ids && ahora[m].ids.includes(b.ids[k0])) || (ahora[m].struct && ahora[m].id === b.ids[k0])) ? "" : " Ningún otro nombre lo señala, así que nada más cambia."));
         else if (camb.length === 1 && a.ids && b.ids && a.ids[k0] != null && a.ids[k0] !== b.ids[k0]) {
           const sigue = nombres(ahora, orden).flatMap(m => m !== n && ahora[m].ids ? ahora[m].ids.flatMap((y, j) => y === a.ids[k0] ? [m + "[" + (j + 1) + "]"] : []) : []);
-          frases.push(code(n + "[" + (k0 + 1) + "]") + " pasa a señalar otro objeto, " + code(b.v[k0]) + "." + (sigue.length ? " " + sigue.map(code).join(" y ") + " no cambia: sigue señalando a " + code(a.v[k0]) + ". Cambiar una casilla de " + code(n) + " no toca el otro vector." : ""));
+          frases.push(code(n + "[" + (k0 + 1) + "]") + " pasa a señalar otro objeto, " + code(b.v[k0]) + "." + (sigue.length ? " " + yLista(sigue.map(code)) + (sigue.length === 1 ? " no cambia: sigue señalando a " : " no cambian: siguen señalando a ") + code(a.v[k0]) + ". Cambiar una casilla de " + code(n) + " no toca " + (sigue.length === 1 ? "el otro vector." : "los otros vectores.") : ""));
         }
         else if (camb.length === 1) frases.push("Cambia " + code(n + "[" + (k0 + 1) + "]") + ": valía " + esc(a.v[k0]) + " y ahora vale " + esc(b.v[k0]) + ".");
         else if (camb.length <= 4) frases.push("Cambian " + camb.map(i => code(n + "[" + (i + 1) + "]")).slice(0, -1).join(", ") + " y " + code(n + "[" + (camb[camb.length - 1] + 1) + "]") + ": ahora valen " + camb.map(i => esc(b.v[i])).slice(0, -1).join(", ") + " y " + esc(b.v[camb[camb.length - 1]]) + ".");
@@ -1120,8 +1128,8 @@ function dibujaTraza(el, C, D) {
       }
       if (a.id && b.id && a.id !== b.id) {     // otro objeto con el mismo nombre (diccionarios, tablas…)
         const otros = nombres(p.estado, p.orden).filter(m => m !== n && p.estado[m] && p.estado[m].id === a.id);
-        frases.push("El nombre " + code(n) + " pasa a señalar un vector <b>nuevo</b>: " + quees(b) + "." +
-          (otros.length ? " " + otros.map(code).join(" y ") + " no cambia: sigue siendo el vector de antes." : ""));
+        frases.push("El nombre " + code(n) + " pasa a señalar " + (fem ? "una " + cosa + " <b>nueva</b>" : "un " + cosa + " <b>nuevo</b>") + ": " + quees(b) + "." +
+          (otros.length ? " " + yLista(otros.map(code)) + (otros.length === 1 ? " no cambia: sigue siendo " : " no cambian: siguen siendo ") + elDeAntes(a) + "." : ""));
         hechos.push(n); continue;
       }
       if (a.t === "DataType" && b.t === "DataType") frases.push(code(n) + " valía el tipo " + code(a.r) + " y ahora vale el tipo " + code(b.r) + ".");
@@ -1145,7 +1153,7 @@ function dibujaTraza(el, C, D) {
       casillasDe.splice(casillasDe.indexOf(padreV), 1);
     }
     if (hijasV.length) {
-      frases.push("Y " + hijasV.map(code).join(" y ") + " también " + (hijasV.length === 1 ? "cambia: es una vista" : "cambian: son vistas") + " de " + code(enLinea) + ", y sus casillas son las de " + code(enLinea) + ".");
+      frases.push("Y " + yLista(hijasV.map(code)) + " también " + (hijasV.length === 1 ? "cambia: es una vista" : "cambian: son vistas") + " de " + code(enLinea) + ", y sus casillas son las de " + code(enLinea) + ".");
       for (const m of hijasV) casillasDe.splice(casillasDe.indexOf(m), 1);
     }
     if (casillasDe.length) {
@@ -1182,8 +1190,8 @@ function dibujaTraza(el, C, D) {
       const bang = (linea.match(/^(\w+!)\(/) || [])[1];
       const mac = linea.match(/^@(\w+)\s*(.*)$/), propia = mac && p.estado["@" + mac[1]];
       const ev = linea.match(/\beval\((\w+)\)/), evx = ev && p.estado[ev[1]] && p.estado[ev[1]].t === "Expr" ? p.estado[ev[1]] : null;
-      if (/^@macroexpand1?\b/.test(linea)) frases.push(code("@macroexpand") + " no ejecuta la macro: enseña el código en que se convierte la llamada, " + muestra1 + ". Lo que la macro protege con " + code("esc") + " queda tal cual: es código del que la llama. Los demás nombres llevan delante " + code("Main.") + ": la macro los busca en el programa principal, se use donde se use. Es la <b>higiene</b> de las macros.");
-      else if (propia) frases.push("La macro " + code("@" + mac[1]) + " recibe el código " + code(mac[2]) + " sin calcularlo y devuelve código nuevo, que Julia ejecuta en lugar de la línea. Ese código escribe en la consola " + muestra1 + ".");
+      if (/^@macroexpand1?\b/.test(linea)) frases.push(code("@macroexpand") + " no ejecuta la macro: enseña el código en que se convierte la llamada, " + muestra1 + ". Lo que la macro protege con " + code("esc") + " queda tal cual: es código del que la llama. Los nombres que pone la macro se buscan en el programa principal, se use donde se use: eso quiere decir " + code("Main.") + " delante de un nombre. Es la <b>higiene</b> de las macros.");
+      else if (propia) frases.push("La macro " + code("@" + mac[1]) + " recibe el código " + code(mac[2]) + " sin calcularlo y devuelve código nuevo, que Julia ejecuta en lugar de la línea. En la consola se " + (nueva.length === 1 ? "ve " : "ven ") + muestra1 + ".");
       else if (/^dump\(/.test(linea)) frases.push(code("dump") + " escribe la expresión por dentro, nivel a nivel: cada " + code("Expr") + " con su cabeza (" + code("head") + ") y sus argumentos (" + code("args") + "), y cada hoja con su tipo. Es el mismo árbol que se ve en la memoria.");
       else if (evC) frases.push("Como la línea no es una asignación, Julia muestra lo que devuelve " + code("eval") + ": el último valor que calcula la celda, " + muestra1 + ".");
       else if (ev) frases.push(code("eval") + " ejecuta " + (evx ? "la expresión " + code(evx.r) : code(ev[1])) + " como si su código estuviera escrito aquí, en el programa principal, con los valores de ahora, y Julia muestra el resultado: " + muestra1 + ".");
@@ -1203,7 +1211,10 @@ function dibujaTraza(el, C, D) {
         if (/v"[^"]*"\s*(<|>|<=|>=|==)\s*v"/.test(linea)) frases.push("Los números de versión se comparan parte a parte, como números: primero el mayor, después el menor y al final el parche. Por eso " + code('v"1.10.0"') + " va después de " + code('v"1.9.2"') + ": 10 es más que 9.");
         const tx = linea.match(/^"([\d.]+)"\s*(<|>)\s*"([\d.]+)"$/);
         if (tx) { let k = 0; while (k < tx[1].length && tx[1][k] === tx[3][k]) k++;
-          frases.push("Son <b>textos</b>, no versiones: Julia los compara letra a letra. Las " + k + " primeras letras son iguales (" + code(tx[1].slice(0, k)) + ") y, en la siguiente, " + code(tx[1][k] || "") + " va " + ((tx[1][k] || "") < (tx[3][k] || "") ? "antes" : "después") + " que " + code(tx[3][k] || "") + ": como en un diccionario, sin mirar qué número forman."); }
+          const iguales = (k === 1 ? "La primera letra es igual" : "Las " + k + " primeras letras son iguales") + " (" + code(tx[1].slice(0, k)) + ")";
+          frases.push("Son <b>textos</b>, no versiones: Julia los compara letra a letra. " + (tx[1] === tx[3] ? "Los dos son iguales, así que ninguno va antes."
+            : k === tx[1].length || k === tx[3].length ? iguales + " y ahí se acaba " + code(k === tx[1].length ? tx[1] : tx[3]) + ": el más corto va antes, como en un diccionario."
+            : (k ? iguales + " y, en la siguiente, " : "Ya la primera letra es distinta, y ") + code(tx[1][k]) + " va " + (tx[1][k] < tx[3][k] ? "antes" : "después") + " que " + code(tx[3][k]) + ": como en un diccionario, sin mirar qué número forman.")); }
         if (/===/.test(linea)) frases.push(/(^|[^=!])==($|[^=])/.test(linea) ? code("==") + " compara los valores, casilla a casilla; " + code("===") + " pregunta si los dos lados son el <b>mismo objeto</b> de la memoria." : code("===") + " no compara los valores: pregunta si los dos lados son el <b>mismo objeto</b> de la memoria.");
         // una función definida con eval no tiene firma escrita en el programa: el visualizador no entra en ella
         const fe = (linea.match(/^(\w+!?)\(/) || [])[1], fv = fe && p.estado[fe];
@@ -1443,7 +1454,7 @@ function dibujaTraza(el, C, D) {
       const mir = v.vista ? [] : miranle(n, v), vt = v.vista ? vistaTxt(v) : null;
       const marcadas = mir.length ? new Set(mir.flatMap(([, x]) => x.vista.pos.map(k => k - 1))) : null;
       html += '<div class="vec' + (cambio && ant ? " cambia" : "") + (v.local ? " local" : "") + (v.rango ? " esrango" : "") + (v.vista ? " esvista" : "") + '"><div class="vec-cab"><span class="nom">' + esc(n) + "</span>" + cabecera(v) +
-        (gem.length ? '<span class="comparte">↔ ' + (v.dict ? "el mismo diccionario" : v.d ? "la misma matriz" : v.struct ? "el mismo objeto" : v.plot ? "el mismo gráfico" : "el mismo vector") + " que " + gem.join(", ") + "</span>" : "") +
+        (gem.length ? '<span class="comparte">↔ ' + elMismo(v) + " que " + gem.join(", ") + "</span>" : "") +
         (v.vista ? '<span class="comparte" title="no tiene casillas propias: son las de otro vector">vista de ' + (vt ? code(vt) : "otro vector") + "</span>" : "") +
         (mir.length ? '<span class="comparte" title="las casillas marcadas debajo">' + mir.map(([m, x, et]) => esc(et)).join(", ") + (mir.length === 1 ? " mira " : " miran ") + (marcadas.size === 1 ? "una casilla" : marcadas.size + " casillas") + "</span>" : "") + "</div>" +
         (v.t === "function" ? '<div class="otro">' + esc(v.r) + "</div>" : valor(v, a, { grande: conFoco && n === C.foco && !v.d && !v.e, foco: foco >= 1 && foco <= (v.v || []).length ? foco : null, puntero: C.puntero, celda,

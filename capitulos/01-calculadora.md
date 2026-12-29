@@ -78,7 +78,7 @@ Y mira las etiquetas de la memoria. `precio` es un `Int64`, porque 40 es un ente
 En el REPL, la ventana donde se escribe Julia línea a línea, Julia muestra el valor de **cada** línea, también el de las asignaciones. Si la línea termina en punto y coma, no lo muestra. En los visualizadores del libro solo se ve el valor de las líneas que no son asignaciones, como si todas ellas terminaran en punto y coma. Así la consola enseña solo lo que has pedido ver.
 :::
 
-Los nombres pueden llevar letras, números, guiones bajos y el signo `!`, y no pueden empezar por número. Julia distingue mayúsculas de minúsculas: `Precio` y `precio` son dos variables distintas. Y las letras pueden ser de cualquier alfabeto: `α = 0.05` es un nombre válido. Se escribe `\alpha` seguido del tabulador, como en LaTeX. La constante `π` ya viene definida, y vale lo que tiene que valer.
+Los nombres pueden llevar letras, números, guiones bajos y el signo `!`, y no pueden empezar por un número ni por `!`. Julia distingue mayúsculas de minúsculas: `Precio` y `precio` son dos variables distintas. Y las letras pueden ser de cualquier alfabeto: `α = 0.05` es un nombre válido. Se escribe `\alpha` seguido del tabulador, como en LaTeX. La constante `π` ya viene definida, y vale lo que tiene que valer.
 
 ### 3 · Los tipos básicos
 
@@ -143,7 +143,7 @@ Hay además valores especiales que conviene distinguir:
 
 - `Inf` y `-Inf`, el infinito: `1 / 0` da `Inf`. Julia no se detiene con un error.
 - `NaN` (*not a number*), un resultado indefinido: `0 / 0` da `NaN`. Ni siquiera es igual a sí mismo: `NaN == NaN` da `false`.
-- `missing`, un dato que falta. Contagia todo lo que toca: `missing + 1` es `missing`, e incluso `missing > 3` es `missing`, porque no se sabe.
+- `missing`, un dato que falta. Contagia casi todo lo que toca: `missing + 1` es `missing`, e incluso `missing > 3` es `missing`, porque no se sabe.
 
 Los enteros también tienen un límite, y aquí Julia se comporta distinto que R o Python. El mayor `Int64` es `typemax(Int64)`, 9 223 372 036 854 775 807. Si lo sobrepasas, Julia **da la vuelta** sin avisar: `typemax(Int64) + 1` da `-9223372036854775808`, el menor. Es el precio de la velocidad: comprobar cada suma costaría tiempo. Por eso `10^19` da un número negativo. Cuando haga falta, `big()` pasa a enteros sin límite: `big(typemax(Int64)) + 1` da `9223372036854775808`.
 ::::

@@ -1,6 +1,6 @@
 ---
 title: Gráficos
-subtitle: Un gráfico es un objeto: se crea, se cambia y, cuando se muestra, se dibuja
+subtitle: "Un gráfico es un objeto: se crea, se cambia y, cuando se muestra, se dibuja"
 kernelspec:
   name: julia
   display_name: Julia
@@ -83,7 +83,7 @@ p
 
 `q = p` no copia el gráfico: `q` es **otro nombre** para el mismo objeto, como `b = a` con los vectores de *Vectores y rangos*. Por eso, cuando `plot!(p, examen, biel, …)` le añade la serie de Biel, `q` también la tiene: son el mismo gráfico, con 2 series. Cada serie toma un color de la paleta de Plots, en orden: la primera, azul; la segunda, naranja.
 
-`plot!` devuelve el gráfico cambiado, y como la línea no es una asignación, Julia lo muestra: se dibuja otra vez, ya con las dos líneas.
+`plot!` devuelve el gráfico cambiado, y como la línea no es una asignación, Julia lo muestra: se dibuja, ya con las dos líneas.
 
 `r = plot(…)`, sin `!`, crea un gráfico **nuevo** y no toca `p`. Es el convenio de *Funciones*: `sort` da un vector nuevo y `sort!` cambia el que le das; `plot` da un gráfico nuevo y `plot!` cambia el que le das.
 
@@ -169,7 +169,7 @@ p
 :class: afondo
 ### 6 · Quién dibuja: los motores y los archivos
 
-**Plots no dibuja.** Plots es una fachada: describe el gráfico (las series, los colores, los ejes) y le pasa el trabajo a un **motor**. El de serie es GR, que es el que han usado todos los gráficos de este capítulo. Con `plotlyjs()` (y el paquete PlotlyJS instalado) se cambia a PlotlyJS, que hace gráficos interactivos en el navegador, y hay otros, como UnicodePlots, que dibuja con letras en la propia consola. El mismo `plot(x, y)` sirve para todos. Por eso el tipo del gráfico es `Plots.Plot{Plots.GRBackend}`: el motor va entre las llaves.
+**Plots no dibuja.** Plots es una fachada: describe el gráfico (las series, los colores, los ejes) y le pasa el trabajo a un **motor**. El de serie es GR, que es el que han usado todos los gráficos de este capítulo. Con `plotlyjs()` (y el paquete PlotlyJS instalado) se cambia a PlotlyJS, que hace gráficos interactivos en una ventana propia, y hay otros, como UnicodePlots, que dibuja con letras en la propia consola. El mismo `plot(x, y)` sirve para todos. Por eso el tipo del gráfico es `Plots.Plot{Plots.GRBackend}`: el motor va entre las llaves.
 
 **Guardar un gráfico.** `savefig(p, "notas.png")` lo guarda como imagen, y el formato sale de la extensión: `.png`, `.svg` o `.pdf`. Los gráficos de este libro son SVG, que se ven nítidos a cualquier tamaño. Con el primer gráfico de la sección 1, en el ordenador donde se escribió este libro, el PNG ocupó 13 753 bytes; el SVG, 24 071, y el PDF, 5 438.
 

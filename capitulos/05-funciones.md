@@ -288,6 +288,6 @@ Hasta ahora casi todo han sido números. Pero los nombres de los alumnos son **t
 
 ::::{div}
 :class: afondo
-7. `fact(20)` da `2432902008176640000`. `fact(21)` da `-4249290049419214848`: el resultado no cabe en un `Int64` y **da la vuelta**, como en el primer capítulo, sin ningún aviso. `factorial(21)`, en cambio, se niega: `OverflowError: 21 is too large to look up in the table; consider using factorial(big(21)) instead`.
+7. `fact(20)` da `2432902008176640000`. `fact(21)` da `-4249290049419214848`: el resultado no cabe en un `Int64` y **da la vuelta**, como en el primer capítulo, sin ningún aviso. `factorial(21)`, en cambio, se niega: ``OverflowError: 21 is too large to look up in the table; consider using `factorial(big(21))` instead``.
 8. `area(1.0)` da `3.141592653589793` y `area(2, 3)` da `6`. `methods(area)` lista 2 métodos. Julia elige por el **número** de argumentos (y, en general, por sus tipos): con uno, el del círculo; con dos, el del rectángulo.
 ::::

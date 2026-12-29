@@ -3,81 +3,26 @@
 lab.md | texto | Se dice que el cuaderno de Binder da la bienvenida en español: está en la rama laboratorio, que es común a los dos idiomas.
 02-vectors.md | texto | Se dice que las notas van de cero a diez, como en España, y que cinco es aprobado.
 02-vectors.md | cifras | «de 0,25 en 0,25» y «de 0,1 en 0,1» → «in steps of 0.25», «in steps of 0.1»: una cifra menos cada vez.
-03-indexing-and-filters.md | cifras | Errata del original: dice «La línea 6 enseña la alternativa», y es la 5 (la 6 es la del error).
-03-indexing-and-filters.md | texto | Errata del original: «La última línea es como la quinta, pero sin paréntesis»: es como la segunda.
-03-indexing-and-filters.md | texto | El original dice que Julia no recorre la máscara cada vez que la usas; sí la recorre: lo que no hace es agrandar el resultado de uno en uno. Se dice así.
 04-deciding-and-repeating.md | texto | «apto / no apto» → «passed / not passed», y las notas en palabras: excellent, good, pass, fail (las de la guía).
 05-functions.md | texto | La función calificacion → verdict (da la nota en palabras).
 06-strings.md | texto | «canción» → «fiancée» (también 7 letras y 8 bytes, con la letra de dos bytes en el 6), «año» → «café», «añadir» → «piñata», «¡Hola, mundo!» → «Hello, moon!» (9 letras). «El niño» → «El Niño», que se usa igual en inglés. El palíndromo es «A man, a plan, a canal: Panama» y el que falla por la tilde, «Noël sees Leon».
-06-strings.md | texto | Errata del original, ejercicio 4: en «añadir» la ñ está en s[2] (bytes 2 y 3), así que s[2] es 'ñ', s[3] da el error y s[4] es 'a'. En inglés, con «piñata», la ñ sí está en el 3 y lo que dice la solución es verdad.
 09-your-own-types.md | texto | Alumna → Student, Expediente → Transcript, Ficha → Card. Base.show escribe «Ana (year 2): 9.0» en vez de «Ana (2º): 9.0».
 10-data-tables.md | texto | En la tabla de los tres lenguajes, la columna de Python usa students en vez de class, que es una palabra reservada de Python; se dice en una frase entre paréntesis. En el original, «clase» sirve en los tres.
 12-plots.md | cifras | «de 0.1 en 0.1», «de 0,5 en 0,5», «de 1 en 1» → una sola cifra o ninguna (in steps of 0.1, every 0.5, at every whole number).
-15-differential-equations.md | texto | Errata del original: «con dos millonésimas» de error para R (deSolve); la diferencia es 1,75·10⁻⁵, dos cienmilésimas. En inglés, «about two hundred-thousandths».
-15-differential-equations.md | texto | El original dice que sol(10) «acierta cuatro decimales» (45,7515 frente a 45,7516): son tres. En inglés, tres.
-15-differential-equations.md | texto | El original dice que los segmentos de Euler son las tangentes de la curva: solo lo es el primero (los demás son tangentes a otras soluciones). En inglés, «Euler's first segment».
-16-data-and-statistics.md | texto | El original remite a *Matrices* para vcat y para juntar vectores con punto y coma; en Matrices no salen. Se dice «like vcat with matrices» y «the one that separated the rows».
 16-data-and-statistics.md | texto | El bootstrap: en vez de traducir la palabra al español, se dice de dónde viene (pulling yourself up by your own bootstraps).
-17-type-system.md | texto | Errata del original: con what_is(7) «los cuatro métodos encajan»; encajan tres (el de AbstractFloat, no).
-17-type-system.md | texto | El original dice que el signo, el exponente y la mantisa, y la promoción de 1 + 2.5, están en *Julia como calculadora*; ese capítulo no los cuenta. Se quita la referencia exacta.
 17-type-system.md | texto | Pareja → Duo: Pair ya es un tipo de Julia.
 16-data-and-statistics.md | cifras | «de 0,0005 en 0,0005» → «in steps of 0.0005»: una cifra menos.
 19-performance.md | texto | El texto que copia C es "home" en vez de "hola" (también cuatro letras); strchr busca la "m".
-19-performance.md | texto | El original dice que con fib(n) sin memoria «el trabajo casi se duplica con cada número más»: se multiplica por 1,6. En inglés se dice así.
-19-performance.md | texto | El original da por visto @show, que no sale antes: se explica en la misma frase.
 19-performance.md | texto | El enlace al libro de Rust va a la edición en español, con «(in Spanish)»: aún no está en inglés.
 20-metaprogramming.md | texto | @dime → @tell.
-21-memory.md | texto | El original pone DomainError entre los errores ya vistos; sale por primera vez en el capítulo 22. En inglés, ArgumentError.
-21-memory.md | texto | El original dice que @allocated se midió en *Rendimiento*; allí solo se nombra. Se dice así.
 22-errors-and-testing.md | texto | SinStock → OutOfStock, y la tiza, chalk. NotaFuera → GradeOutOfRange.
 23-environments-and-packages.md | texto | El aviso de R se cita en inglés, como lo da R: «NAs introduced by coercion» (cap. 22) y «The following objects are masked from 'package:stats'».
 24-pluto-notebooks.md | texto | lee → read_cell (read ya es de Julia); usa! → add_names!.
-25-parallelism.md | texto | El original dice que leer y escribir están «a millonésimas de segundo»: es mucho menos. En inglés, «less than a millionth of a second apart».
 26-flu-project.md | texto | S, I y R se explican con sus nombres en inglés (susceptible, infected, recovered). La función paso → take_step (step ya es de Julia). El archivo de datos es data/boarding_school.csv.
 27-derivative-project.md | texto | El paquete se llama Derivatives y tiene su propio uuid. Las salidas de Pkg.test() se han vuelto a sacar, con el módulo de ejemplo, con el fallo del cos y con la versión buena.
-27-derivative-project.md | cifras | El tiempo de la prueba que falla, medido otra vez: 2.5s en vez de 2.4s. Lo demás coincide (comprobado antes de cambiarlo).
 06-strings.md | texto | «hola» → "hello" en el primer programa: cinco letras en vez de cuatro.
-# ── Correcciones de la relectura (28·XII·2026). Las que empiezan por «Original:» son errores que también están en el español. ──
-00-how-to-read.md | texto | Original: la tabla de los tres lenguajes no está en «algunos» capítulos, sino en todos; la tabla de traza también puede ir por líneas.
-lab.md | texto | Original: «los textos se cuentan en bytes»: son las posiciones. Y la consola del REPL no enseña lo mismo que el visualizador en las asignaciones.
-01-calculator.md | texto | Original: un nombre tampoco puede empezar por «!»: «!x = 3» cambia la función !, sin avisar. «missing» no contagia todo: true | missing da true.
-02-vectors.md | texto | Original: [1, 2] .+ [3] no da error. Sin fusión habría un vector intermedio, no dos. Un vector sí puede perder cifras al convertir ([2^53 + 1, 0.5]).
-03-indexing-and-filters.md | texto | Original: el laboratorio ya dibuja vistas. filter no acepta una máscara, solo una función. Las temperaturas son de seis días, no de una semana.
-04-deciding-and-repeating.md | texto | Original: los bucles son igual de rápidos que el punto solo dentro de una función (en el programa principal, cientos de veces más lentos). Las notas cortan en «9 o más», no «por encima de 9».
 04-deciding-and-repeating.md | texto | aprobados → num_passed: «pass» es también la vuelta de un bucle. nombres → students: names es una función de Julia.
-05-functions.md | texto | Original: el mensaje de factorial(21) lleva comillas invertidas dentro.
-06-strings.md | texto | Original: las letras sin acento ocupan 1 byte solo si son del alfabeto inglés (α, 2; 漢, 3), y no todos los emojis ocupan 4. En Python, ir a la letra i no es más lento. for y collect dan letras, no posiciones.
-07-tuples-and-dictionaries.md | texto | Original: hash("Ana") sale en hexadecimal; con Int(…) sale el número del texto. Un Dict vacío no tiene 16 huecos hasta la primera pareja. 0.0 == -0.0, pero tienen distinto hash.
-09-your-own-types.md | texto | Original: si Alumna ya está definida, su constructor antiguo sigue ahí y Alumna("Ana", 2, 11.0) no da error: hay que empezar una sesión nueva.
 10-data-tables.md | texto | El mensaje de class.age no es el de clase.edad: DataFrames propone el nombre más parecido.
-11-linear-algebra.md | texto | Original: notas \ [7.375, 6.875, 9.25] solo da los pesos exactos en algunos procesadores; que 5.0 == 5 no está en el capítulo 1; R tiene fracciones exactas con el paquete gmp.
-12-plots.md | texto | Original: en la línea 7 el gráfico se dibuja por primera vez, no «otra vez». PlotlyJS abre una ventana propia, no el navegador.
-13-probability.md | texto | Original: sample sin replace sí sirve para tirar un dado una vez. El bucle de count no lleva acumulador.
-14-equations-and-optimization.md | cifras | Original: las cifras buenas de Newton son 1, 3, 6 y 12 (el texto cuenta 1, 2, 5 y 11, mezclando cifras y decimales), y x acierta 5 cifras, no 4.
-14-equations-and-optimization.md | texto | Original: x³ − x − 2 = 0 sí tiene fórmula (la de Cardano): se dice «simple formula». Newton tarda 4 vueltas empezando en 1.5.
-15-differential-equations.md | texto | Original, ejercicio 7: con «while t < 1» salen 11 y 13 pasos, no 10 y 12: hay que contar los pasos con un for. Un temperature «rate», no «speed».
-16-data-and-statistics.md | texto | Original: solo una medida se va más de un grado; count está en el capítulo 3, no en el 2; el intervalo del ejercicio 8 sale con Random.seed!(1) delante.
-17-type-system.md | cifras | Original: un Vector{Real} de 10⁷ decimales ocupa el triple (240 MB de memoria viva), no el doble (160 MB es lo que dice Base.summarysize, que no cuenta la cabecera de cada número).
-17-type-system.md | texto | Original: Rendimiento no tiene un «primer secreto»; Real[1, 2.5] lleva delante el tipo de los elementos, no el del vector; en R, S4 sí mira todos los argumentos.
-18-multiple-dispatch.md | texto | Original: no hay un método de + para un entero y un decimal: es el de dos números de tipos distintos. En Python, singledispatch no da error con la herencia múltiple normal.
-19-performance.md | texto | Original: la variable de suma_mitades es total, no s, y @code_warntype la marca en amarillo. Una global ya usada no se puede declarar const ni con tipo. En el ejercicio 8, busqueda_binaria no estaba definida.
-19-performance.md | cifras | «total::Float64 = 0.0» y el ejercicio 8 cambian las cifras que se nombran.
-20-metaprogramming.md | texto | Original: ast.parse necesita mode="eval" para el eval de debajo; @time sí cuesta en cada vuelta (el ejemplo es ahora @.); la higiene no protege si se cambia println en el programa principal; en la solución, es la suma la que cuelga de la potencia.
-21-memory.md | texto | Original: con números, == y === solo coinciden si son del mismo tipo (5 == 5.0).
-22-errors-and-testing.md | texto | Original: «es lo que permite lanzarlo con throw» no es verdad: throw acepta cualquier valor. subtypes(Exception) da 63 en un guion y 65 en el REPL: «more than 60».
-22-errors-and-testing.md | cifras | Por lo mismo: 60 en vez de 63.
-23-environments-and-packages.md | texto | Original: comparar textos letra a letra no sale en *Cadenas y caracteres*. El mensaje de MINIMUM lleva comillas invertidas.
-24-pluto-notebooks.md | texto | Original: si Pluto abre el navegador, escribe «Opening …», no «Go to …».
-25-parallelism.md | texto | Original: total[1] += 1 solo sale bien dentro de una función; en la consola también se pierden sumas. trozos(5, 4) da tres trozos. El primer paso de un orden es una lectura; el original dice los dos primeros.
-25-parallelism.md | cifras | El ejemplo chunks(5, 4), que no está en el original.
-26-flu-project.md | texto | Original: 226 051 parejas son de dos en dos milésimas; γ = 0,44 es un ritmo, no «el 44 % cada día» (en un día entero se cura el 36 %); la tabla de los tres lenguajes necesita tolerancias de 10⁻⁸; antes de analisis.jl hay que instalar los paquetes, y se escribe en un terminal, no en Julia.
-26-flu-project.md | cifras | Por lo mismo: el 36 % y la tolerancia.
-27-derivative-project.md | texto | Original: simplifica tiene dos métodos, no tres; con x ^ x, deriva no da error: da un resultado malo.
-traza-jl.mjs | texto | Fallos del visualizador que en inglés se arreglan desde la tabla: llama «vector» a una expresión o a una tabla; un struct en una sola línea dice «sin campos»; «$r mete el resultado de» sin nada detrás; «las 0 primeras letras»; Main. en @macroexpand; «ese código escribe» cuando no escribe.
-06-strings.md | cifras | Los 4 bytes por letra de Python con un emoji.
-07-tuples-and-dictionaries.md | cifras | El 0.0 y el -0.0 de la excepción.
-09-your-own-types.md | cifras | El Student("Ana", 2, 11.0) de la sesión antigua.
-11-linear-algebra.md | cifras | El .375 que faltaba en la regla y la diferencia en otros procesadores.
+06-strings.md | cifras | Ejercicio 4: en «añadir» la ñ está en s[2] y el error lo da s[3]; en «piñata», la ñ es s[3] y el error lo da s[4].
 13-probability.md | cifras | 1000 → 1,000, para que todos los millares de la frase se escriban igual.
-15-differential-equations.md | cifras | El «while t < 1» del aviso del ejercicio 7.
-00-how-to-read.md | texto | Original y edición en inglés, sin tocar: el libro dice que la consola enseña el valor de cada línea que no es una asignación. Un if que acaba en asignación (primer visualizador del capítulo 4) no lo enseña; el REPL sí (escribiría "good").
+26-flu-project.md | cifras | «el método de orden 4» → «the fourth-order method».

@@ -56,7 +56,7 @@ Lo de las tres primeras líneas ya lo conoces: `b = a` no copia, y `b[1] = 100` 
 
 `c = copy(a)` crea un vector nuevo, con los mismos valores. Por eso `c == a` da `true` y `c === a` da `false`: son iguales, pero no son el mismo. El visualizador no los une con «↔». Y `c[2] = 0` cambia `c`, pero `a` se queda como estaba.
 
-Con los números, las dos preguntas dan lo mismo: `5 === 5` es `true`, porque un número no es un objeto que se pueda cambiar por dentro, y da igual si hay uno o dos.
+Con dos enteros, las dos preguntas dan lo mismo: `5 === 5` es `true`, porque un número no es un objeto que se pueda cambiar por dentro, y da igual si hay uno o dos.
 
 ### 2 · Pegar una etiqueta o cambiar las casillas
 
@@ -192,7 +192,7 @@ Si en lugar de la vista le pasaras `notas[1:2]`, la función cambiaría una copi
 
 **`ismutable`.** `ismutable(x)` dice si `x` es un objeto que se puede cambiar por dentro: `true` para vectores, matrices, diccionarios y fichas de un `mutable struct`; `false` para números, caracteres, tuplas, rangos y `struct` normales. Hay dos sorpresas: `ismutable("hola")` da `true`, porque por dentro un texto es un objeto de la memoria, aunque Julia no te deje cambiarlo; y una vista da `false`, porque lo que se cambia no es la vista, sino el vector al que mira.
 
-**Las vistas y el rendimiento.** Un trozo copia las casillas, y copiar cuesta memoria. Con un vector de 10 000 números, `sum(v[2:end])` pide unos 80 000 bytes para la copia; `sum(@view v[2:end])`, ninguno. Es lo que medía `@allocated` en *Rendimiento*. `@views` delante de una función, de un bucle o de una línea cambia todos sus trozos por vistas de una vez. No siempre gana: una vista de casillas sueltas, como `view(v, [3, 1, 4])`, es más lenta de recorrer que un vector propio, y si vas a usar el trozo muchas veces, a veces compensa copiarlo una vez.
+**Las vistas y el rendimiento.** Un trozo copia las casillas, y copiar cuesta memoria. Con un vector de 10 000 números, `sum(v[2:end])` pide unos 80 000 bytes para la copia; `sum(@view v[2:end])`, ninguno. Se puede medir con `@allocated`, una de las macros de medir que se nombraban en *Rendimiento*. `@views` delante de una función, de un bucle o de una línea cambia todos sus trozos por vistas de una vez. No siempre gana: una vista de casillas sueltas, como `view(v, [3, 1, 4])`, es más lenta de recorrer que un vector propio, y si vas a usar el trozo muchas veces, a veces compensa copiarlo una vez.
 
 **Otras formas de compartir.** Muchas operaciones devuelven un objeto que comparte las casillas con otro, sin copiarlas: `vec(A)`, `reshape(A, …)` y la traspuesta `A'` de *Matrices*; `clase.nota` en *Tablas de datos* (mientras que `clase[:, :nota]` copia); los `SubString` de `split`; y `view(A, :, 2)`, una columna de una matriz. Para lo contrario, copiar sin crear un objeto nuevo, está `copyto!(destino, origen)`, que escribe los valores de `origen` en las casillas de `destino`.
 
@@ -219,11 +219,11 @@ Julia y Python se parecen mucho: los dos pasan etiquetas, no copias, y los dos d
 - Los trozos de *Índices, filtros y el punto* copian; las vistas de este capítulo, no. El `.=` de ese capítulo es lo que escribe en las casillas sin pegar etiquetas nuevas.
 - El convenio del `!` de *Funciones* avisa de que una función cambia sus casillas; con una vista, puedes elegir qué casillas le dejas cambiar.
 - `vec`, `reshape` y `A'` de *Matrices*, `clase.nota` de *Tablas de datos* y el `SubString` de *Cadenas y caracteres* comparten las casillas de otro objeto, como una vista.
-- `@allocated`, de *Rendimiento*, mide lo que ahorra una vista, y `@view`, como las macros de *Metaprogramación*, reescribe el código antes de ejecutarlo.
+- `@allocated` mide lo que ahorra una vista, y `@view`, como las macros de *Metaprogramación*, reescribe el código antes de ejecutarlo.
 
 ## La grieta
 
-En la sección 4, si escribes `w[4]`, la vista no tiene cuarta casilla y Julia se detiene con un `BoundsError`. Y en todo el libro han salido otros: `MethodError`, `UndefVarError`, `InexactError`, `DomainError`. Hasta ahora, cada error ha detenido el programa. ¿Se puede **atrapar** un error y seguir? ¿Se puede lanzar uno propio, con un mensaje que diga qué ha ido mal? ¿Y cómo se comprueba, con un programa, que otro programa hace lo que debe? Es la parte V, que empieza con *Errores y pruebas*.
+En la sección 4, si escribes `w[4]`, la vista no tiene cuarta casilla y Julia se detiene con un `BoundsError`. Y en todo el libro han salido otros: `MethodError`, `UndefVarError`, `InexactError`, `ArgumentError`. Hasta ahora, cada error ha detenido el programa. ¿Se puede **atrapar** un error y seguir? ¿Se puede lanzar uno propio, con un mensaje que diga qué ha ido mal? ¿Y cómo se comprueba, con un programa, que otro programa hace lo que debe? Es la parte V, que empieza con *Errores y pruebas*.
 
 ## Ejercicios
 

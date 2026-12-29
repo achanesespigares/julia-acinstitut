@@ -89,7 +89,7 @@ A * x == b
 
 Cada fila de `A` es una ecuación: `2x₁ + x₂ = 5` y `4x₁ + 3x₂ = 11`, con `x₁` el precio de un cuaderno y `x₂` el de un bolígrafo. `A \ b` da `[2.0, 1.0]`: el cuaderno cuesta 2 € y el bolígrafo, 1 €.
 
-La solución es un `Vector{Float64}`, aunque todos los datos sean enteros. Para despejar hay que dividir, y Julia convierte la matriz a decimales antes de empezar. Por eso `A * x` da `[5.0, 11.0]`, con decimales, y aun así `A * x == b` da `true`: `5.0 == 5` es cierto en Julia, como viste en *Julia como calculadora*.
+La solución es un `Vector{Float64}`, aunque todos los datos sean enteros. Para despejar hay que dividir, y Julia convierte la matriz a decimales antes de empezar. Por eso `A * x` da `[5.0, 11.0]`, con decimales, y aun así `A * x == b` da `true`: `5.0 == 5` es cierto en Julia, porque `==` compara los valores, no los tipos.
 
 ### 3 · Los pesos de los exámenes, exactos
 
@@ -112,11 +112,11 @@ Float64.(w)
 {"archivo":"datos/trazas/11-algebra-lineal-3.json","config":{"etiqueta":"fracciones","idea":"Rational.(x) convierte cada decimal en la fracción exacta que guarda. Con una matriz de fracciones, A \\ b hace todas las cuentas sin redondear y da la solución exacta.","titulo":"Los pesos perdidos"}}
 ```
 
-`Rational.(notas)` aplica `Rational` a cada casilla, con el punto de *Índices, filtros y el punto*. Un decimal acabado en .5 o en .25 se guarda exacto en binario, así que su fracción también es exacta: 6.5 es `13//2` y 7.375 es `59//8`. La matriz `A` es de tipo `Matrix{Rational{Int64}}`.
+`Rational.(notas)` aplica `Rational` a cada casilla, con el punto de *Índices, filtros y el punto*. Un decimal acabado en .5, .25 o .375 se guarda exacto en binario, así que su fracción también es exacta: 6.5 es `13//2` y 7.375 es `59//8`. La matriz `A` es de tipo `Matrix{Rational{Int64}}`.
 
 Con fracciones, Julia resuelve el sistema con sumas, restas, productos y divisiones exactas, como en un papel. `w` sale `[1//4, 1//4, 1//2]`: los pesos de siempre, sin ningún error. `Float64.(w)` los pasa a decimales, `[0.25, 0.25, 0.5]`.
 
-¿Por qué no resolverlo directamente con decimales? Se puede, y en este caso también daría `[0.25, 0.25, 0.5]`. Pero con decimales Julia redondea en cada paso, y en otras cuentas con la misma matriz la última cifra sale torcida. Lo verás en el «A fondo».
+¿Por qué no resolverlo directamente con decimales? Se puede, y sale `[0.25, 0.25, 0.5]` o algo muy parecido, según el ordenador. Con decimales Julia redondea en cada paso, y las últimas cifras pueden salir torcidas. Lo verás en el «A fondo».
 
 ### 4 · ¿Siempre hay solución?
 
@@ -184,7 +184,7 @@ notas * inv(notas) == I        # false
 notas * inv(notas) ≈ I         # true
 ```
 
-Los pesos salen bien, pero el determinante debería ser exactamente −56.125 (con fracciones, `det(Rational.(notas))` da `-449//8`). Y `notas * inv(notas)` no es exactamente la identidad: una casilla vale `0.9999999999999996` y otra, `-1.1102230246251565e-16`. Es el redondeo de *Julia como calculadora*, que se acumula paso a paso. NumPy, con la misma matriz, da otro determinante: `-56.12500000000005`. Por eso, para comparar resultados con decimales se usa `≈` (`isapprox`), que admite una diferencia muy pequeña.
+Los pesos salen exactos aquí (en otro ordenador pueden cambiar las últimas cifras), pero el determinante debería ser exactamente −56.125 (con fracciones, `det(Rational.(notas))` da `-449//8`). Y `notas * inv(notas)` no es exactamente la identidad: una casilla vale `0.9999999999999996` y otra, `-1.1102230246251565e-16`. Es el redondeo de *Julia como calculadora*, que se acumula paso a paso. NumPy, con la misma matriz, da otro determinante: `-56.12500000000005`. Por eso, para comparar resultados con decimales se usa `≈` (`isapprox`), que admite una diferencia muy pequeña.
 
 **Qué hace `\` por dentro.** Julia factoriza `A` en dos matrices triangulares, `L` y `U`, y despeja con ellas, de arriba abajo y de abajo arriba. Para no dividir entre números pequeños, que agrandan los errores, reordena las filas y divide siempre entre el número más grande de la columna: es el **pivote parcial**. Se puede ver con `lu`:
 
@@ -213,7 +213,7 @@ F.p    # [2, 1]: primero la fila 2, que empieza por 4
 | Inversa | `inv(A)` | `np.linalg.inv(A)` | `solve(A)` |
 | Producto escalar | `dot(u, v)` o `u' * v` | `u @ v` | `sum(u * v)` |
 | Norma | `norm(v)` | `np.linalg.norm(v)` | `norm(v, "2")` |
-| Fracciones exactas | `Rational.(A) \ Rational.(b)` | otro paquete (SymPy) | no las tiene |
+| Fracciones exactas | `Rational.(A) \ Rational.(b)` | otro paquete (SymPy) | otro paquete (gmp) |
 
 Los tres usan LAPACK por dentro con los decimales, así que dan los mismos resultados salvo en la última cifra. Python tiene fracciones exactas (`fractions.Fraction`), pero NumPy no resuelve sistemas con ellas. Y en R, `MASS::fractions` solo escribe un decimal como la fracción más parecida: `fractions(1/3 + 1e-10)` da `1/3`, aunque el número no lo sea.
 :::
@@ -271,5 +271,5 @@ Un sistema de dos ecuaciones son dos rectas. La solución es el punto donde se c
 ::::{div}
 :class: afondo
 7. `w` sale `[0.25000000000000056, 0.24999999999999983, 0.4999999999999996]` en el ordenador donde se escribió este libro (las últimas cifras pueden cambiar en el tuyo). Con cuatro ecuaciones, Julia busca la mejor solución por mínimos cuadrados con la factorización QR, y el redondeo deja su rastro. `round.(w, digits = 2)` da `[0.25, 0.25, 0.5]`.
-8. `inv(H)` es exacta y tiene todas las casillas enteras: `[16 -120 240 -140; -120 1200 -2700 1680; 240 -2700 6480 -4200; -140 1680 -4200 2800]`. Con decimales, las casillas se acercan pero no coinciden: en el ordenador donde se escribió este libro, la casilla `[2, 2]` sale `1199.999999999904` en lugar de 1200, e `inv(Float64.(H)) == inv(H)` da `false`. Con la matriz de 8 × 8, la diferencia ya llega a más de 8 en alguna casilla.
+8. `inv(H)` es exacta y tiene todas las casillas enteras: `[16 -120 240 -140; -120 1200 -2700 1680; 240 -2700 6480 -4200; -140 1680 -4200 2800]`. Con decimales, las casillas se acercan pero no coinciden: en el ordenador donde se escribió este libro, la casilla `[2, 2]` sale `1199.999999999904` en lugar de 1200, e `inv(Float64.(H)) == inv(H)` da `false`. Con la matriz de 8 × 8, la diferencia ya llega a más de 8 en alguna casilla (y en otros ordenadores, a más de 100).
 ::::

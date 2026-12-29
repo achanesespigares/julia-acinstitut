@@ -168,7 +168,7 @@ registra!(notas, -1.0)
 {"archivo":"datos/trazas/22-errores-pruebas-4.json","config":{"etiqueta":"<: Exception · finally","idea":"Un tipo propio que es subtipo de Exception se puede lanzar como un error, con sus campos y su forma de escribirse. El bloque finally se ejecuta siempre, haya error o no.","titulo":"Un tipo de error propio"}}
 ```
 
-`NotaFuera` es un tipo propio, como los de *Tipos propios*, pero con `<: Exception`: es un subtipo de `Exception`, el tipo abstracto del que cuelgan todos los errores de Julia (*El sistema de tipos*). Eso es lo que permite lanzarlo con `throw`. Guarda en su campo la nota que no valía, para que quien lo atrape sepa cuál fue: `e.nota`.
+`NotaFuera` es un tipo propio, como los de *Tipos propios*, pero con `<: Exception`: es un subtipo de `Exception`, el tipo abstracto del que cuelgan todos los errores de Julia (*El sistema de tipos*). `throw` aceptaría cualquier valor, pero así se dice que un tipo es un error. Guarda en su campo la nota que no valía, para que quien lo atrape sepa cuál fue: `e.nota`.
 
 La línea de `Base.showerror` le dice a Julia cómo **escribir** ese error. Es un método nuevo para una función de Julia, como los métodos de `+` de *Despacho múltiple*, y el programa nunca lo llama: lo llama Julia cuando tiene que enseñar el error. Sin él, Julia escribiría `NotaFuera(-1.0)`.
 
@@ -208,7 +208,7 @@ Una prueba es un programa que comprueba otro programa. Escritas una vez, se pued
 :class: afondo
 ### 6 · Errores y pruebas, a fondo
 
-**El árbol de los errores.** Todos los errores de Julia son subtipos de `Exception`: con Julia 1.13 y `Test` cargado, `subtypes(Exception)` (de `InteractiveUtils`) da 63. Un `catch e` sin preguntar por el tipo los atrapa todos, también los que no esperabas, como un nombre mal escrito (`UndefVarError`). Por eso es buena costumbre mirar el tipo y usar `rethrow()` para los demás.
+**El árbol de los errores.** Todos los errores de Julia son subtipos de `Exception`: con Julia 1.13 y `Test` cargado, `subtypes(Exception)` (de `InteractiveUtils`) da más de 60. Un `catch e` sin preguntar por el tipo los atrapa todos, también los que no esperabas, como un nombre mal escrito (`UndefVarError`). Por eso es buena costumbre mirar el tipo y usar `rethrow()` para los demás.
 
 **`@assert`.** `@assert condición "mensaje"` lanza un `AssertionError` si la condición es falsa: `@assert 1 == 2` da `AssertionError: 1 == 2`. Sirve para comprobar algo que *debería* ser cierto siempre, no para validar lo que escribe el usuario: el manual avisa de que, en algunos modos, Julia puede no ejecutarlos. Para validar, `throw` o `error`.
 
@@ -238,7 +238,7 @@ Python funciona casi igual, con otras palabras: `except` en lugar de `catch` y `
 
 ## Conexiones
 
-- Los errores de capítulos anteriores, como el `BoundsError` de *Índices*, el `KeyError` de *Tuplas y diccionarios* o el `DomainError` de `sqrt`, son valores con su tipo, que un `catch` puede atrapar y mirar.
+- Los errores de capítulos anteriores, como el `BoundsError` de *Índices* o el `KeyError` de *Tuplas y diccionarios*, y el `DomainError` de `sqrt`, son valores con su tipo, que un `catch` puede atrapar y mirar.
 - `condición || error("…")`, de *Ecuaciones y optimización*, es la forma más corta de lanzar un error.
 - Los tipos de error cuelgan de `Exception` en el árbol de *El sistema de tipos*, y un tipo de error propio es un `struct` de *Tipos propios*.
 - `Base.showerror` es un método nuevo para una función de Julia, como los de `+` en *Despacho múltiple*.

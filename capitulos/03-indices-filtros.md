@@ -95,7 +95,7 @@ Normalmente no hace falta guardar la máscara con un nombre: `notas[notas .>= 5]
 ### 3 · Dos condiciones a la vez
 
 :::{tip} Predice
-La última línea es como la quinta, pero sin paréntesis. ¿Dará el mismo resultado?
+La última línea es como la segunda, pero sin paréntesis. ¿Dará el mismo resultado?
 :::
 
 ```{code-cell} julia
@@ -115,7 +115,7 @@ notas .>= 5 .& notas .< 9
 
 En la última línea faltan los paréntesis, y Julia la lee de otra manera. El `.&` va antes que las comparaciones, igual que la multiplicación va antes que la suma. Así que Julia calcula primero `5 .& notas`, «5 y cada nota», y eso no tiene sentido: no existe el «y» entre un entero y un decimal. El error lo dice, `no method matching &(::Int64, ::Float64)`. La regla práctica es **poner siempre los paréntesis**.
 
-La línea 6 enseña la alternativa: `.&&` y `.||` van después de las comparaciones, como `&&` y `||`, así que no necesitan paréntesis. `notas .> 2 .&& notas .< 7` funciona tal cual.
+La línea 5 enseña la alternativa: `.&&` y `.||` van después de las comparaciones, como `&&` y `||`, así que no necesitan paréntesis. `notas .> 2 .&& notas .< 7` funciona tal cual.
 
 :::{note} `&&` o `.&`
 `&&` y `||` (sin punto) son para **un solo** valor `true` o `false`, como en `x > 2 && x < 9`. Con vectores dan un error, porque un vector no es ni verdadero ni falso. Para vectores, `.&`, `.|` o `.&&` y `.||`.
@@ -161,7 +161,7 @@ Su tipo lo cuenta: `SubArray{Float64, 1, Vector{Float64}, Tuple{UnitRange{Int64}
 
 ¿Y cuando se escribe `v[v .< 5] .= 5.0`? Ahí Julia no hace una copia que luego tiraría: a la izquierda de un `.=`, un trozo es automáticamente una vista. Por eso la asignación cambia `v`.
 
-Una cosa más sobre las máscaras. Julia no recorre una máscara buscando los `true` cada vez que la usas: `notas[aprobado]` calcula primero cuántas casillas pasan (`count`) para reservar el resultado de una vez, y después las copia. Volverás a las vistas, con números de tiempo y memoria, en el capítulo *Memoria: copias y vistas*. Por ahora, el visualizador del laboratorio aún no sabe dibujar vistas.
+Una cosa más sobre las máscaras. Julia no agranda el resultado cada vez que encuentra un `true`: `notas[aprobado]` calcula primero cuántas casillas pasan (`count`), para reservar todo el espacio de una vez, y después las copia. Volverás a las vistas, con números de memoria, en el capítulo *Memoria: copias y vistas*. El laboratorio también dibuja vistas, así que puedes probar este ejemplo ahí.
 ::::
 
 :::{admonition} La misma idea en tres lenguajes
@@ -181,8 +181,8 @@ NumPy necesita los paréntesis por la misma razón que Julia: su `&` también va
 
 ## Conexiones
 
-- Las máscaras son la forma de trabajar con datos. En la parte III, filtrar una tabla de datos será exactamente esto: una condición que da `true` o `false` por cada fila.
-- `findall`, `count` y `filter` aceptan también una función en lugar de una máscara. Lo verás bien en el capítulo de funciones: `filter(x -> x >= 5, notas)` hace lo mismo que `notas[notas .>= 5]`.
+- Las máscaras son la forma de trabajar con datos. En la parte II, filtrar una tabla de datos será exactamente esto: una condición que da `true` o `false` por cada fila.
+- `findall` y `count` aceptan también una función en lugar de una máscara, y `filter` la pide siempre. Lo verás bien en el capítulo de funciones: `filter(x -> x >= 5, notas)` hace lo mismo que `notas[notas .>= 5]`.
 - Que un trozo sea una copia y que a la izquierda de `.=` sea una vista volverá en *Memoria: copias y vistas*, en la parte IV.
 
 ## La grieta
@@ -193,7 +193,7 @@ Un filtro aplica la misma regla a todas las casillas. Pero a veces lo que hay qu
 
 1. **Trozos.** Con `v = [10, 20, 30, 40, 50, 60]`, escribe el índice que da: las tres primeras casillas; las dos últimas; las casillas pares; el vector al revés (pista: un rango con paso negativo).
 
-2. **Contar y localizar.** Con `t = [12.5, 18.0, 21.3, 25.8, 19.9, 30.1]`, las temperaturas de una semana, calcula cuántos días pasaron de 20 grados y cuáles fueron (sus posiciones).
+2. **Contar y localizar.** Con `t = [12.5, 18.0, 21.3, 25.8, 19.9, 30.1]`, las temperaturas de seis días, calcula cuántos días pasaron de 20 grados y cuáles fueron (sus posiciones).
 
 3. **La media de los aprobados.** Con `notas = [4.5, 7.0, 5.0, 3.2, 8.8]`, calcula en una sola línea la media de las notas aprobadas.
 

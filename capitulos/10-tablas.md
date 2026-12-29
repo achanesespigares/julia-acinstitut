@@ -219,7 +219,7 @@ Las tres guardan las tablas por columnas. En R, el `data.frame` viene con el len
 - Una tabla es como una matriz en la que cada columna tiene su tipo y su nombre, y se guarda, como las matrices, por columnas.
 - Una columna que se comparte (`col = clase.nota`) es lo mismo que `b = a` con un vector; una copia, `clase[:, :nota]`, como `copy`.
 - Un vector de `Alumna`, del capítulo anterior, guarda la clase **por filas**; un `DataFrame`, **por columnas**. En *Rendimiento* verás por qué la segunda forma suele ser más rápida.
-- En la parte III, *Datos y estadística* y *Gráficos* trabajarán con tablas como esta.
+- En la parte III, *Gráficos* y *Datos y estadística* trabajarán con vectores, uno por cada cosa que se mide: lo mismo que las columnas de esta tabla.
 
 ## La grieta
 

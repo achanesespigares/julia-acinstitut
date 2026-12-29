@@ -63,6 +63,25 @@ const DOM_LOG = (f, x) => new ErrorJulia("DomainError with " + V.decimal(x) + ":
 
 // el resultado de una función de matematicas.mjs, o NoSoportado si queda fuera de lo copiado de Julia
 const julia = (nombre, x, v) => { if (v === null) throw new NoSoportado(nombre + "(" + V.decimal(x) + "): el laboratorio aún no lo calcula con el último dígito de Julia"); return v; };
+// Las que en Julia no tienen un método sin argumentos: maximum() es un MethodError (la lista la ha dado Julia 1.13.4)
+const SIN_ARGUMENTOS_NO = new Set((
+  "abs abs2 acos adjoint all any append! argmax argmin asin atan cbrt ceil chop cld collect copy cos cosh count deepcopy " +
+  "delete! display div dump eltype empty! endswith enumerate esc eval exp expm1 factorial fieldnames fill fill! filter " +
+  "findall findfirst findlast findmax findmin findnext findprev first firstindex fld floor gcd get get! haskey inv " +
+  "isabstracttype isapprox isascii isconcretetype isdigit isempty iseven isfinite isinteger isless isletter islowercase " +
+  "ismissing ismutable isnan isnothing isnumeric isodd ispunct isspace isuppercase isvalid iszero join keys last " +
+  "lastindex length log log10 log1p log2 lowercase lowercasefirst lstrip map max maximum merge min minimum mod names " +
+  "ncodeunits ndims nextind occursin pairs parent parse permutedims pop! popfirst! prevind prod push! pushfirst! rem " +
+  "repeat replace reshape reverse reverse! round rstrip searchsortedfirst searchsortedlast sign sin sinh size sort sort! " +
+  "split sqrt startswith strip sum supertype tan tanh thisind titlecase transpose trunc tryparse typemax typemin unique " +
+  "uppercase uppercasefirst values vec view mean median middle quantile std var cor cov dot cross det tr norm rank diag " +
+  "eigen eigvals lu qr shuffle shuffle! randperm randcycle").split(" "));
+const exigeArgumentos = (nombre, f) => (args, kw) => {
+  if (args.length || (kw && kw.size)) return f(args, kw);
+  if (SIN_ARGUMENTOS_NO.has(nombre)) throw errorMetodo(nombre, []);
+  try { return f(args, kw); } catch (e) { if (e instanceof TypeError) throw new NoSoportado(nombre + "() sin argumentos"); throw e; }
+};
+
 export function crearPrimitivas(prog) {
   const P = {};
   // ── Aritmética ───────────────────────────────────────────────────────
@@ -1048,11 +1067,11 @@ export function crearPrimitivas(prog) {
   AZ.funcionesDeAzar(P, fn, prog);
   ER.operacionesDeErrores(P, fn, prog);
   P.paquetes.Test = {};             // using Test: @test y @test_throws están en julia.mjs (son macros)
-  const tabla = new Map(Object.entries(fn).map(([k, f]) => [k, { T: "Primitiva", nombre: k, f }]));
+  const tabla = new Map(Object.entries(fn).map(([k, f]) => [k, { T: "Primitiva", nombre: k, f: exigeArgumentos(k, f) }]));
   const constantes = { Random: { T: "Modulo", nombre: "Random" }, Meta: { T: "Modulo", nombre: "Meta" }, VERSION: VN.VERSION_JULIA, π: V.PI, pi: V.PI, ℯ: V.E, Inf: F(Infinity), NaN: F(NaN), nothing: NADA, missing: FALTA, true: B(true), false: B(false) };
   // los paquetes que el programa ha cargado con using (DataFrames, Statistics)
   const cargados = new Map();
-  P.carga = nombre => { if (!P.paquetes[nombre]) return false; cargados.set(nombre, new Map(Object.entries(P.paquetes[nombre]).map(([k, f]) => [k, typeof f === "function" ? { T: "Primitiva", nombre: k, f } : f]))); return true; };
+  P.carga = nombre => { if (!P.paquetes[nombre]) return false; cargados.set(nombre, new Map(Object.entries(P.paquetes[nombre]).map(([k, f]) => [k, typeof f === "function" ? { T: "Primitiva", nombre: k, f: exigeArgumentos(k, f) } : f]))); return true; };
   V.GANCHOS.usaRandom = () => cargados.has("Random");
   P.cargado = nombre => cargados.has(nombre);
   const dePaquete = n => { for (const t of cargados.values()) if (t.has(n)) return t.get(n); return null; };

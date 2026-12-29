@@ -134,12 +134,12 @@ La solución de una ecuación diferencial es una función, y lo natural es dibuj
 
 `exacta` es la fórmula, calculada minuto a minuto con una comprensión. La primera línea, `plot`, dibuja la curva exacta; `plot!` le añade los siete puntos de Euler, unidos por rectas.
 
-Con pasos de 5 minutos, el primer paso baja de 90 a 55 de golpe, porque supone que el café se enfría 7 °C por minuto durante cinco minutos enteros. A los 5 minutos, el café de verdad está a 62,5 °C. La línea de Euler va siempre **por debajo**, y llega a 30 minutos con `21.09375` °C en lugar de 23,49. Se ve en el gráfico: los segmentos de Euler son las tangentes de la curva, y la curva se dobla hacia arriba, separándose de ellas.
+Con pasos de 5 minutos, el primer paso baja de 90 a 55 de golpe, porque supone que el café se enfría 7 °C por minuto durante cinco minutos enteros. A los 5 minutos, el café de verdad está a 62,5 °C. La línea de Euler va siempre **por debajo**, y llega a 30 minutos con `21.09375` °C en lugar de 23,49. Se ve en el gráfico: el primer segmento de Euler es tangente a la curva, y la curva se dobla hacia arriba, separándose de él.
 
 ### 4 · Dos ecuaciones a la vez
 
 :::{tip} Predice
-Un muelle sin rozamiento oscila siempre igual. Tras 63 pasos de 0,1 segundos, casi una oscilación completa, ¿volverá `u` a `[1.0, 0.0]`?
+Un muelle sin rozamiento oscila siempre igual. Tras 63 pasos de 0,1 segundos, casi exactamente una oscilación completa, ¿volverá `u` a `[1.0, 0.0]`?
 :::
 
 ```{code-cell} julia
@@ -216,7 +216,7 @@ sol = solve(prob, Tsit5())
 sol(10)
 ```
 
-`Tsit5` es un Runge–Kutta de orden 5 que elige solo el tamaño de cada paso: lo agranda donde la solución cambia poco y lo encoge donde cambia mucho. Aquí hizo 9 pasos, el primero de 0,17 minutos y el más largo de casi 6,4, y llamó 57 veces a `cafe`. `sol(10)` da `45.751465078275494`: aunque el minuto 10 no es uno de sus pasos, `sol` es una función que rellena lo de en medio. Con la tolerancia por defecto acierta cuatro decimales; con `solve(prob, Tsit5(), reltol = 1e-8, abstol = 1e-8)` da `45.75156087255496`, en 38 pasos. Y si no le dices el método, `solve(prob)` elige uno solo, que cambia a un método implícito si detecta que la ecuación es rígida. Comprobado con OrdinaryDiffEq 7.8.1; instalarlo y compilarlo la primera vez tardó 12 minutos en el ordenador de pruebas, y `using OrdinaryDiffEq`, unos 3 segundos.
+`Tsit5` es un Runge–Kutta de orden 5 que elige solo el tamaño de cada paso: lo agranda donde la solución cambia poco y lo encoge donde cambia mucho. Aquí hizo 9 pasos, el primero de 0,17 minutos y el más largo de casi 6,4, y llamó 57 veces a `cafe`. `sol(10)` da `45.751465078275494`: aunque el minuto 10 no es uno de sus pasos, `sol` es una función que rellena lo de en medio. Con la tolerancia por defecto acierta tres decimales; con `solve(prob, Tsit5(), reltol = 1e-8, abstol = 1e-8)` da `45.75156087255496`, en 38 pasos. Y si no le dices el método, `solve(prob)` elige uno solo, que cambia a un método implícito si detecta que la ecuación es rígida. Comprobado con OrdinaryDiffEq 7.8.1; instalarlo y compilarlo la primera vez tardó 12 minutos en el ordenador de pruebas, y `using OrdinaryDiffEq`, unos 3 segundos.
 
 **Y en el laboratorio.** Las cinco construcciones funcionan en el laboratorio con los mismos números que Julia: solo usan sumas, productos y `exp`, que el laboratorio calcula con el algoritmo de Julia. DifferentialEquations es un paquete grande; está en la nube y en tu ordenador, tras instalarlo con `] add OrdinaryDiffEq`.
 ::::
@@ -230,7 +230,7 @@ sol(10)
 | Método | el que pidas; `Tsit5()` es Runge–Kutta de orden 5 | `RK45` por defecto, un Runge–Kutta de orden 5 | `lsoda` por defecto, que cambia a implícito si la ecuación es rígida |
 | El valor en `t = 10` | `sol(10)` | con `dense_output = True`, `sol.sol(10)` | la fila de `t = 10` |
 
-Ojo con el orden de los argumentos de la ecuación: Julia pone el valor primero (`T, p, t`), SciPy el tiempo (`t, T`), y R el tiempo, el valor y los parámetros (`t, y, p`). Y con las tolerancias por defecto: en el minuto 10, SciPy da `45.76169975400321`, con un error de una centésima, y R da `45.751578392635146`, con dos millonésimas. Comprobado con SciPy 1.18.1 y deSolve 1.40.
+Ojo con el orden de los argumentos de la ecuación: Julia pone el valor primero (`T, p, t`), SciPy el tiempo (`t, T`), y R el tiempo, el valor y los parámetros (`t, y, p`). Y con las tolerancias por defecto: en el minuto 10, SciPy da `45.76169975400321`, con un error de una centésima, y R da `45.751578392635146`, con un error de unas dos cienmilésimas. Comprobado con SciPy 1.18.1 y deSolve 1.40.
 :::
 
 ## Conexiones
@@ -262,7 +262,7 @@ En todo el capítulo, `k = 0.1` venía dado. Pero ¿de dónde sale? Nadie lo sab
 
 ::::{div}
 :class: afondo
-7. **Un café que explota.** Con `k = 25`, repite la sección 1 durante un minuto con tres pasos distintos: `h = 0.1` (10 pasos), `h = 0.08` (12 pasos) y `h = 0.05` (20 pasos). Escribe las cuatro primeras temperaturas de cada uno. ¿Qué pasa con cada `h`? Relaciónalo con la condición `h < 2/k` del «A fondo».
+7. **Un café que explota.** Con `k = 25`, repite la sección 1 durante un minuto, más o menos, con tres pasos distintos: `h = 0.1` (10 pasos), `h = 0.08` (12 pasos) y `h = 0.05` (20 pasos). Usa un `for` que cuente los pasos: con `while t < 1`, los dos primeros darían un paso de más. Escribe las cuatro primeras temperaturas de cada uno. ¿Qué pasa con cada `h`? Relaciónalo con la condición `h < 2/k` del «A fondo».
 
 8. **Un método de orden 2.** El método de **Heun** está a medio camino entre Euler y Runge–Kutta: calcula la pendiente al principio, `k1 = f(t, y)`, da un paso de prueba con ella, calcula la pendiente al final, `k2 = f(t + h, y + h * k1)`, y avanza con la media: `y + h / 2 * (k1 + k2)`. Escribe `heun(f, y0, t0, tf, n)` como la `euler` de la sección 2 y prueba con las bacterias con 100 y 200 pasos. ¿Entre cuánto se divide el error al doblar los pasos?
 ::::

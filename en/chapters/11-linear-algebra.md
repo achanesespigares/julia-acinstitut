@@ -213,7 +213,7 @@ F.p    # [2, 1]: row 2 goes first, because it starts with 4
 | Inverse | `inv(A)` | `np.linalg.inv(A)` | `solve(A)` |
 | Dot product | `dot(u, v)` or `u' * v` | `u @ v` | `sum(u * v)` |
 | Norm | `norm(v)` | `np.linalg.norm(v)` | `norm(v, "2")` |
-| Exact fractions | `Rational.(A) \ Rational.(b)` | another package (SymPy) | doesn't have them |
+| Exact fractions | `Rational.(A) \ Rational.(b)` | another package (SymPy) | another package (gmp) |
 
 All three use LAPACK internally with decimals, so they give the same results except in the last digit. Python has exact fractions (`fractions.Fraction`), but NumPy doesn't solve systems with them. And in R, `MASS::fractions` only writes a decimal as the closest fraction: `fractions(1/3 + 1e-10)` gives `1/3`, even though the number isn't that.
 :::

@@ -161,7 +161,7 @@ Its type tells the story: `SubArray{Float64, 1, Vector{Float64}, Tuple{UnitRange
 
 And what about `v[v .< 5] .= 5.0`? There Julia doesn't make a copy that it would then throw away: on the left of a `.=`, a slice is automatically a view. That is why the assignment changes `v`.
 
-One more thing about masks. Julia doesn't grow the result one `true` at a time: `grades[passed]` first calculates how many boxes get through (`count`), to set aside all the space for the result in one go, and then copies them. You will come back to views, with figures for time and memory, in the chapter *Memory: copies and views*. The lab draws views too, so you can try this example there.
+One more thing about masks. Julia doesn't grow the result one `true` at a time: `grades[passed]` first calculates how many boxes get through (`count`), to set aside all the space for the result in one go, and then copies them. You will come back to views, with figures for memory, in the chapter *Memory: copies and views*. The lab draws views too, so you can try this example there.
 ::::
 
 :::{admonition} The same idea in three languages
@@ -181,7 +181,7 @@ NumPy needs the parentheses for the same reason as Julia: its `&` also comes bef
 
 ## Connections
 
-- Masks are the way to work with data. In Part III, filtering a table of data will be exactly this: a condition that gives `true` or `false` for each row.
+- Masks are the way to work with data. In Part II, filtering a table of data will be exactly this: a condition that gives `true` or `false` for each row.
 - `findall` and `count` also accept a function instead of a mask, and `filter` always takes one. You will see this properly in the chapter on functions: `filter(x -> x >= 5, grades)` does the same as `grades[grades .>= 5]`.
 - The fact that a slice is a copy, and that on the left of `.=` it is a view, will come back in *Memory: copies and views*, in Part IV.
 

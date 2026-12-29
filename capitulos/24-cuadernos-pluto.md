@@ -220,7 +220,7 @@ En Pluto, las dos cosas son errores que se ven en las celdas implicadas, con el 
 :class: afondo
 ### 6 · Pluto, a fondo
 
-**Instalarlo y abrirlo.** Pluto es un paquete, como los de *Entornos y paquetes*: `import Pkg; Pkg.add("Pluto")`, y después `import Pluto; Pluto.run()`. Julia escribe `Go to http://localhost:1234/?secret=… in your browser to start writing ~ have fun!` y abre el navegador: el cuaderno es una página web, servida por tu propio ordenador, y las celdas se ejecutan en el Julia de esa ventana del terminal (`Ctrl+C` lo para). En el ordenador de pruebas, el 22 de noviembre de 2026, se instalaron Pluto 1.1.0 y PlutoUI 0.7.84 con Julia 1.13.4.
+**Instalarlo y abrirlo.** Pluto es un paquete, como los de *Entornos y paquetes*: `import Pkg; Pkg.add("Pluto")`, y después `import Pluto; Pluto.run()`. Julia abre el navegador y escribe `Opening http://localhost:1234/?secret=… in your default browser... ~ have fun!` (si no puede abrirlo, escribe `Go to http://localhost:1234/?secret=… in your browser to start writing ~ have fun!`): el cuaderno es una página web, servida por tu propio ordenador, y las celdas se ejecutan en el Julia de esa ventana del terminal (`Ctrl+C` lo para). En el ordenador de pruebas, el 22 de noviembre de 2026, se instalaron Pluto 1.1.0 y PlutoUI 0.7.84 con Julia 1.13.4.
 
 **Pluto reacciona como el de la sección 4.** Con las cuatro celdas de la sección 4 cargadas en Pluto, sus resultados fueron `2`, `3`, `30` y `32`. Al cambiar la primera a `x = 5` y ejecutar **solo esa**, Pluto recalculó las demás: `5`, `6`, `60` y `65`. Con las celdas escritas al revés en la página (`z = 10 * y` arriba, `x = 2` abajo) dio `30`, `3` y `2`: el orden de la página no importa, solo el grafo. Con dos celdas `z = 3` y `z = 4`, las dos dieron `Multiple definitions for z`, seguido de `Combine all definitions into a single reactive cell using a begin ... end block.`; y una tercera, `z + 1`, dio `UndefVarError`, porque `z` no llegó a existir.
 
@@ -257,7 +257,7 @@ marimo hace en Python lo mismo que Pluto: lee qué define y qué usa cada celda,
 
 - Leer una celda sin ejecutarla es *Metaprogramación*: `Meta.parse`, la cabeza y los argumentos de una `Expr`, y `eval`.
 - `usa!`, `afectadas` y `llega` son funciones recursivas, como `fact` en *Funciones*, y `usa!` termina en `!` porque cambia el vector que recibe.
-- `orden` y `vistas` son un mismo vector compartido por todas las llamadas, como en *Memoria: copias y vistas*.
+- `orden` y `vistas` son, cada uno, un solo vector que comparten todas las llamadas, como en *Memoria: copias y vistas*.
 - `cond && return true` es la forma corta de `condición && throw(…)`, de *Errores y pruebas*.
 - El cuaderno de Pluto guarda su `Project.toml` y su `Manifest.toml`, los de *Entornos y paquetes*.
 - `findall` y `count(==(d), …)` usan funciones como valores, como en *Funciones* y *Probabilidad y simulación*.

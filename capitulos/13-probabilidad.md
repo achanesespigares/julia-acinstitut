@@ -192,14 +192,14 @@ Han aprobado 226 de 300, un 75 %. La campana da para este caso un 74,8 %, unos 2
 | La semilla | `Random.seed!(42)` | `rng = np.random.default_rng(42)` | `set.seed(42)` |
 | Un histograma | `histogram(x)` | `plt.hist(x)` | `hist(x)` |
 
-Cuidado con los extremos: en NumPy, `rng.integers(1, 7)` no incluye el 7, y en R, `sample` sin `replace = TRUE` no repite valores, así que no sirve para un dado. Y la misma semilla no da los mismos números en los tres lenguajes: cada uno usa su generador (NumPy, PCG64; R, Mersenne Twister).
+Cuidado con los extremos: en NumPy, `rng.integers(1, 7)` no incluye el 7, y en R, `sample` sin `replace = TRUE` no repite valores, así que no sirve para tirar un dado varias veces. Y la misma semilla no da los mismos números en los tres lenguajes: cada uno usa su generador (NumPy, PCG64; R, Mersenne Twister).
 :::
 
 ## Conexiones
 
 - `rand(1:6, 1000)` crea un vector de una vez, como `zeros` y los rangos de *Vectores y rangos*. Y `d1 .+ d2` es el punto de *Índices, filtros y el punto*.
 - `count(==(6), tiradas)` es el `count(tiradas .== 6)` de las máscaras, con una función en lugar de una máscara.
-- La simulación de la sección 3 es un `for` con un acumulador, como los de *Decidir y repetir*.
+- La simulación de la sección 3 es un `for`, como los de *Decidir y repetir*.
 - `==(6)` es una función, como las de *Funciones*: se puede guardar en una variable, `es6 = ==(6)`, y llamar, `es6(4)`.
 - `bar` y `histogram` hacen un gráfico, un valor que se guarda y se muestra, como `plot` en *Gráficos*.
 - Que un número «al azar» sea un cálculo que se repite es la misma idea que la coma flotante de *Julia como calculadora*: el ordenador no guarda lo que parece, sino una aproximación muy bien hecha.

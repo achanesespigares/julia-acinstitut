@@ -12,7 +12,7 @@ kernelspec:
 
 ## Punto de partida
 
-Cuando corriges un montón de exámenes, haces lo mismo con cada uno: miras la nota y decides qué poner en el boletín. Por encima de 9, sobresaliente; por encima de 7, notable; y así. Repites ese gesto hasta que se acaba el montón. Y a veces paras antes, por ejemplo cuando encuentras el examen que buscabas.
+Cuando corriges un montón de exámenes, haces lo mismo con cada uno: miras la nota y decides qué poner en el boletín. Con un 9 o más, sobresaliente; con un 7 o más, notable; y así. Repites ese gesto hasta que se acaba el montón. Y a veces paras antes, por ejemplo cuando encuentras el examen que buscabas.
 
 ## La pregunta
 
@@ -101,7 +101,7 @@ En cada vuelta, `nota` vale una casilla distinta: 9.0, 6.5, 4.0, 7.5 y 3.0. Dent
 `nota` es una variable **local** del bucle: se crea en cada vuelta y desaparece al terminar el `for`. Si después escribes `nota`, Julia responde que no existe.
 
 :::{note} ¿Bucle o máscara?
-Lo que acabas de hacer con un `for` se puede escribir con las máscaras del capítulo anterior: `count(notas .>= 5)` y `sum(notas[notas .>= 5])`. En R o en Python se suele preferir la versión con máscara, porque sus bucles son lentos. En Julia los bucles son tan rápidos como las operaciones con punto: elige la forma que se lea mejor.
+Lo que acabas de hacer con un `for` se puede escribir con las máscaras del capítulo anterior: `count(notas .>= 5)` y `sum(notas[notas .>= 5])`. En R o en Python se suele preferir la versión con máscara, porque sus bucles son lentos. En Julia, cuando el código está dentro de una función (el capítulo siguiente), los bucles son tan rápidos como las operaciones con punto: elige la forma que se lea mejor.
 :::
 
 ### 3 · Recorrer dos vectores a la vez
@@ -234,7 +234,7 @@ En Julia la sangría no cambia nada, pero se usa igual para leer mejor. Y la var
 
 ## Conexiones
 
-- Las máscaras del capítulo anterior y los bucles de este hacen el mismo trabajo de dos maneras. En Julia puedes elegir sin pensar en la velocidad; lo verás con números en el capítulo *Rendimiento*.
+- Las máscaras del capítulo anterior y los bucles de este hacen el mismo trabajo de dos maneras. En Julia, dentro de una función, puedes elegir sin pensar en la velocidad; lo verás con números en el capítulo *Rendimiento*.
 - `iterate` es el primer ejemplo de una idea que recorre todo Julia: el lenguaje está construido sobre funciones normales que puedes ampliar. Volverá en *Despacho múltiple*.
 - El ámbito de las variables (qué se ve desde dónde) es la puerta del capítulo siguiente.
 

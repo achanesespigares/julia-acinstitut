@@ -231,7 +231,7 @@ Dos herramientas más para tus tipos:
   end
   ```
 
-  Ahora `Alumna("Ana", 2, 11)` se detiene con «la nota debe estar entre 0 y 10»: no puede existir una alumna con una nota imposible.
+  En una sesión nueva, `Alumna("Ana", 2, 11)` se detiene con «la nota debe estar entre 0 y 10»: no puede existir una alumna con una nota imposible. (Si `Alumna` ya está definida como en la sección 1, Julia conserva también el constructor antiguo, y `Alumna("Ana", 2, 11.0)` se cuela.)
 - **Escribirlo a tu manera.** `Base.show(io::IO, a::Alumna) = print(io, a.nombre, " (", a.curso, "º): ", a.nota)` añade un método a `show`, la función con la que Julia escribe los valores. Desde ese momento, una alumna se escribe `Ana (2º): 9.0`. Es despacho múltiple otra vez: le enseñas a una función de Julia a trabajar con tu tipo.
 
 Los tipos de Julia están hechos así. Un rango `1:10` es un struct con dos campos (`fieldnames(UnitRange)` da `(:start, :stop)`), y un `Dict` es un struct con sus vectores de claves, valores y casillas. Tus tipos no son de segunda: Julia los trata igual que a los suyos.
@@ -287,7 +287,7 @@ Un vector de `Alumna` guarda toda la clase, pero cada pregunta exige un bucle o 
 :class: afondo
 7. **Cuánto ocupa.** Compara `sizeof([Punto(i, i) for i in 1:1000])` con lo mismo para `PuntoM`, la versión mutable. Explica la diferencia con lo que guarda cada vector.
 
-8. **Una nota imposible.** Escribe el constructor que comprueba la nota del «A fondo» y prueba `Alumna("Ana", 2, 11)` y `Alumna("Ana", 2, 9)`. ¿Qué escribe Julia en cada caso?
+8. **Una nota imposible.** En una sesión nueva, escribe el constructor que comprueba la nota del «A fondo» y prueba `Alumna("Ana", 2, 11)` y `Alumna("Ana", 2, 9)`. ¿Qué escribe Julia en cada caso?
 ::::
 
 ## Solucionario

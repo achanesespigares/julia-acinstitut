@@ -162,7 +162,7 @@ At the end, `the` appears 3 times, `and` 2, and `cat`, `dog` and `fish` once eac
 A `Dict` is a **hash table**. Internally it has a row of slots, 16 once you put in the first pair. To place a key, Julia calculates its **hash**, a 64-bit number obtained by scrambling the bytes of the key:
 
 ```julia
-Int(hash("Ana"))    # 1701938670630303911
+hash("Ana")    # 0x179e8034246b78a7, which is 1701938670630303911
 ```
 
 From that number it keeps the lowest 4 bits (there are 16 = 2⁴ slots), which give the slot: `Base.hashindex("Ana", 16)` gives `(8, 0x8b)`, slot 8. Biel goes to 15, Carla to 12 and Dani to 10. When it goes through the dictionary, Julia goes slot by slot, from 1 to 16. That is why you get Ana (8), Dani (10), Carla (12) and Biel (15).

@@ -219,7 +219,7 @@ All three store tables by columns. In R, `data.frame` comes with the language; i
 - A table is like a matrix in which each column has its own type and its own name, and it is stored, like matrices, by columns.
 - A shared column (`col = class.grade`) is the same as `b = a` with a vector; a copy, `class[:, :grade]`, is like `copy`.
 - A vector of `Student`, from the previous chapter, stores the class **by rows**; a `DataFrame` stores it **by columns**. In *Performance* you will see why the second way is usually faster.
-- In Part III, *Data and statistics* and *Plots* will work with tables like this one.
+- In Part III, *Plots* and *Data and statistics* will work with vectors, one for each thing that is measured: just like the columns of this table.
 
 ## What is still missing
 

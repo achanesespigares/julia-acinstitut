@@ -22,10 +22,10 @@ Llevas usando textos desde el primer capítulo: `println("La media es ", media)`
 
 Un texto, un **`String`**, es una fila de **caracteres**. Cada carácter es un valor de tipo **`Char`** y se escribe entre comillas simples: `'a'`, `'ñ'`, `'7'`. El texto va entre comillas dobles: `"año"`.
 
-Por dentro, Julia guarda el texto en **bytes**, con la codificación **UTF-8**: las letras sin tilde ocupan 1 byte; la `ñ`, la `á` o la `ó`, 2; un emoji, 4. Y los índices de un texto **cuentan bytes, no letras**. En `"hola"` da igual, porque cada letra es un byte. En `"canción"` no: la `ó` ocupa los bytes 6 y 7, así que `s[6]` es `'ó'`, `s[7]` no es una posición válida y `s[8]` es la `n`.
+Por dentro, Julia guarda el texto en **bytes**, con la codificación **UTF-8**: las letras del alfabeto inglés ocupan 1 byte; la `ñ`, la `á` o la `ó`, 2; casi todos los emojis, 4. Y los índices de un texto **cuentan bytes, no letras**. En `"hola"` da igual, porque cada letra es un byte. En `"canción"` no: la `ó` ocupa los bytes 6 y 7, así que `s[6]` es `'ó'`, `s[7]` no es una posición válida y `s[8]` es la `n`.
 
 :::{important} Recorre el texto, no cuentes posiciones a mano
-`length(s)` cuenta letras y `ncodeunits(s)` cuenta bytes. Con acentos no coinciden. Para ir letra a letra, usa `for c in s`, `collect(s)` o `eachindex(s)`, que dan las posiciones válidas, y no `1:length(s)`. Y recuerda que un texto **no se puede cambiar**: `s[1] = 'X'` da un error. Para cambiarlo, se construye un texto nuevo.
+`length(s)` cuenta letras y `ncodeunits(s)` cuenta bytes. Con acentos no coinciden. Para ir letra a letra, usa `for c in s` o `collect(s)`; si necesitas las posiciones, `eachindex(s)` da las válidas. No uses `1:length(s)`. Y recuerda que un texto **no se puede cambiar**: `s[1] = 'X'` da un error. Para cambiarlo, se construye un texto nuevo.
 :::
 
 ## Construcción
@@ -195,7 +195,7 @@ Por eso Julia puede reconocer un índice que cae en medio de una letra: el byte 
 | Con datos dentro | `"Tienes $n"` | `f"Tienes {n}"` | `paste0("Tienes ", n)` |
 | Partir | `split(s, ",")` | `s.split(",")` | `strsplit(s, ",")[[1]]` |
 
-Los tres guardan textos inmutables. Python y R esconden los bytes: cuentan siempre en letras, a costa de que ir a la letra `i` pueda ser más lento.
+Los tres guardan textos inmutables. Python y R esconden los bytes: cuentan siempre en letras. Python lo paga en memoria (un solo emoji hace que cada letra del texto ocupe 4 bytes) y R, en tiempo (con acentos, para llegar a la letra `i` recorre el texto desde el principio).
 :::
 
 ## Conexiones
@@ -243,7 +243,7 @@ Con `split` has convertido `"Ana,9.0,Biel,4.0"` en nombres y notas. Pero han que
    ```
 
    `es_palindromo("Anita lava la tina")` da `true`. Con tildes hay que tener cuidado: en `"Dábale arroz a la zorra el abad"`, la `á` no es igual que la `a` y la función da `false`. Se arregla quitando las tildes antes con `replace`.
-4. `length(s)` da 6 y `ncodeunits(s)`, 7: la `ñ` ocupa 2 bytes. `s[3]` es `'ñ'`, y `s[4]` da un `StringIndexError`: el byte 4 es la segunda mitad de la `ñ`.
+4. `length(s)` da 6 y `ncodeunits(s)`, 7: la `ñ` ocupa 2 bytes. `s[3]` da un `StringIndexError`: el byte 3 es la segunda mitad de la `ñ`, que empieza en el 2. Y `s[4]` es `'a'`.
 5. Sale `"krod"`. Para descifrar, se resta: `join([c - 3 for c in "krod"])` da `"hola"`.
 6. `length(split(s))` da 4: sin separador, `split` corta por los espacios y descarta los trozos vacíos. Con `split(s, " ")` aparecen trozos vacíos `""` entre los espacios seguidos.
 

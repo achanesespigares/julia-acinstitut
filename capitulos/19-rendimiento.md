@@ -91,7 +91,7 @@ fib(8, memo)
 {"archivo":"datos/trazas/19-rendimiento-2.json","config":{"etiqueta":"memoización","idea":"Cada número de Fibonacci se calcula una sola vez y se guarda en memo. La próxima vez que haga falta, se lee del diccionario en lugar de calcularlo otra vez. Es la memoización.","titulo":"Recordar lo que ya se ha calculado"}}
 ```
 
-Cada número de Fibonacci es la suma de los dos anteriores: 1, 1, 2, 3, 5, 8, 13, 21. Escrito tal cual, `fib(n) = n <= 2 ? 1 : fib(n - 1) + fib(n - 2)`, la función calcula lo mismo muchísimas veces: `fib(8)` pide `fib(7)` y `fib(6)`, pero `fib(7)` vuelve a pedir `fib(6)`, y así hacia abajo. Son 41 llamadas para `fib(8)`, y 1 664 079 para `fib(30)`: el trabajo casi se duplica con cada número más.
+Cada número de Fibonacci es la suma de los dos anteriores: 1, 1, 2, 3, 5, 8, 13, 21. Escrito tal cual, `fib(n) = n <= 2 ? 1 : fib(n - 1) + fib(n - 2)`, la función calcula lo mismo muchísimas veces: `fib(8)` pide `fib(7)` y `fib(6)`, pero `fib(7)` vuelve a pedir `fib(6)`, y así hacia abajo. Son 41 llamadas para `fib(8)`, y 1 664 079 para `fib(30)`: el trabajo se multiplica por 1,6, más o menos, con cada número más.
 
 Esta versión lleva un diccionario, `memo`, donde guarda cada resultado nada más calcularlo. Antes de calcular, mira si ya lo tiene con `haskey`. El visualizador enseña cómo baja la cadena de llamadas hasta `fib(1)` y `fib(2)`, y cómo, al volver, `memo` se va llenando: cuando `fib(4)` necesita `fib(2)`, ya está en el diccionario. En total, 13 llamadas en lugar de 41. Y la segunda vez que se pide `fib(8)`, basta una: el resultado ya estaba guardado.
 
@@ -197,7 +197,7 @@ Los dos trozos suman `0.5 + 1.0 + 1.5 + 2.0` y dan `5.0`. Arriba, `total` es una
 
 Para la máquina, la diferencia es enorme. Una variable global puede cambiar en cualquier momento, desde cualquier sitio, y hasta de tipo: después del bucle podrías escribir `total = "hola"`. Así que Julia no puede compilar el bucle de arriba suponiendo que `total` es un `Float64`, y en cada vuelta tiene que comprobar qué hay dentro. Dentro de la función, `total` empieza siendo `0.0` y solo se le suman decimales, así que Julia compila código directo para decimales.
 
-Con diez millones de vueltas, el bucle global tardó 2,5 segundos y la función, 0,007 segundos: unas 360 veces menos. Es el primer consejo del manual de rendimiento de Julia: el código que tiene que ir deprisa, dentro de una función. Si de verdad necesitas una global, decláralo con `const` o dale un tipo, `total::Float64 = 0.0`, y Julia ya sabrá qué esperar.
+Con diez millones de vueltas, el bucle global tardó 2,5 segundos y la función, 0,007 segundos: unas 360 veces menos. Es el primer consejo del manual de rendimiento de Julia: el código que tiene que ir deprisa, dentro de una función. Si de verdad necesitas una global, declárala con `const` o dale un tipo, `total::Float64 = 0.0`, la primera vez que la uses, y Julia ya sabrá qué esperar.
 
 ::::{div}
 :class: afondo
@@ -219,7 +219,7 @@ Dos tercios de la primera vez fueron compilar. Por eso una medida que importe nu
 
 **BenchmarkTools.** El paquete BenchmarkTools repite la llamada muchas veces y da el tiempo más corto (`@btime`) o un resumen con la media y la dispersión (`@benchmark`). Las variables de fuera se escriben con `$`, como `@btime busca_binaria($v, $x)`, para que no cuente el coste de leer una global. Así se midieron los tiempos de este capítulo.
 
-**`@code_warntype`: ver lo que Julia sabe.** `@code_warntype suma_mitades(10)` enseña el tipo que Julia ha deducido para cada variable. Si la función empezara con `s = 0` en lugar de `s = 0.0`, `s` sería primero un `Int64` y después un `Float64`, y `@code_warntype` lo marcaría en rojo como `Union{Float64, Int64}`: una variable que cambia de tipo. El manual aconseja evitarlo. En este caso concreto, las dos versiones tardaron lo mismo (0,006 s), porque Julia sabe manejar bien una unión de solo dos tipos; con campos abstractos, contenedores abstractos o globales, en cambio, la diferencia es la de las secciones 4 y 5.
+**`@code_warntype`: ver lo que Julia sabe.** `@code_warntype suma_mitades(10)` enseña el tipo que Julia ha deducido para cada variable. Si la función empezara con `total = 0` en lugar de `total = 0.0`, `total` sería primero un `Int64` y después un `Float64`, y `@code_warntype` lo marcaría en amarillo como `Union{Float64, Int64}`: una variable que cambia de tipo. El manual aconseja evitarlo. En este caso concreto, las dos versiones tardaron lo mismo (0,006 s), porque Julia sabe manejar bien una unión de solo dos tipos; con campos abstractos, contenedores abstractos o globales, en cambio, la diferencia es la de las secciones 4 y 5.
 
 **Otros consejos del manual.** La página *Performance Tips* del manual de Julia recoge estos y algunos más: recorrer las matrices por columnas (*Matrices*), usar vistas en lugar de copias para los trozos de un vector (el capítulo *Memoria: copias y vistas*), fusionar operaciones con el punto (*Índices, filtros y el punto*) y separar una función en métodos para tipos concretos.
 
@@ -248,7 +248,7 @@ julia> @ccall "libm.so.6".cos(1.0::Cdouble)::Cdouble
 
 La llamada se escribe como la declaración de la función en C: el nombre, cada argumento con `::` y su tipo de C, y detrás del paréntesis el tipo que devuelve. `strlen` y `abs` están en la biblioteca básica de C, que Julia ya tiene cargada, y no hace falta decir dónde. `cos` está en la biblioteca matemática, `libm`, y su nombre va delante, con un punto: `"libm.so.6"` es el nombre del archivo en Linux. Da lo mismo que `cos(1.0)` de Julia.
 
-Cada tipo de C tiene en Julia un nombre que empieza por `C`:
+Los tipos básicos de C tienen en Julia un nombre que empieza por `C`:
 
 | En C | En Julia | Qué es en Julia |
 |---|---|---|
@@ -324,7 +324,7 @@ Los tiempos son de la misma suma de la sección 5, medidos en el mismo ordenador
 
 ## La grieta
 
-`@time`, `@btime`, `@eval`, `@code_warntype`… y antes `@show` y `@view`. ¿Qué es esa `@`? No son funciones: una función recibe valores, y `@time` recibe el código mismo, `suma_mitades(10^7)`, y lo rodea de un cronómetro antes de ejecutarlo. Código que escribe código: es la **metaprogramación**, el capítulo siguiente.
+`@time`, `@btime`, `@eval`, `@code_warntype`… y antes `@view`. ¿Qué es esa `@`? No son funciones: una función recibe valores, y `@time` recibe el código mismo, `suma_mitades(10^7)`, y lo rodea de un cronómetro antes de ejecutarlo. Código que escribe código: es la **metaprogramación**, el capítulo siguiente.
 
 ## Ejercicios
 
@@ -344,7 +344,7 @@ Los tiempos son de la misma suma de la sección 5, medidos en el mismo ordenador
 :class: afondo
 7. **La búsqueda de Julia.** Prueba `searchsortedfirst(v, 97)` y `searchsortedfirst(v, 50)` con el vector de la sección 1. ¿Qué devuelve cuando el número no está? Prueba también con un vector desordenado, `[9, 2, 7, 1, 8]`, buscando el 9.
 
-8. **Medir de verdad.** En la nube o en tu ordenador, con `using BenchmarkTools`, mide `@btime busca_binaria($v, $x)` y una búsqueda uno a uno con un vector de un millón de números. ¿Cuántas veces más rápida es la binaria en tu ordenador? ¿Qué pasa si quitas los `$`?
+8. **Medir de verdad.** En la nube o en tu ordenador, pon el bucle de la sección 1 en una función `busca_binaria(v, x)` y, con `using BenchmarkTools`, mide `@btime busca_binaria($v, $x)` y una búsqueda uno a uno con un vector de un millón de números. ¿Cuántas veces más rápida es la binaria en tu ordenador? ¿Qué pasa si quitas los `$`?
 ::::
 
 ## Solucionario

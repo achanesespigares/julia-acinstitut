@@ -372,7 +372,7 @@ Sin la prueba, ese fallo habría llegado al aula.
 
 **Los paquetes de verdad.** Symbolics.jl deriva expresiones con `expand_derivatives(Differential(x)(sin(x^2)))` y sabe mucho más álgebra que `simplifica`. Y para derivar numéricamente, sin árboles, ForwardDiff (capítulo 14) usa **números duales**: un número que lleva su valor y su derivada a la vez, y un método de `+`, `*`, `sin`… para ellos. Otra vez despacho múltiple: el mismo código de la función, con otro tipo de número, calcula la derivada.
 
-**Lo que no hace.** `simplifica` no junta términos (`x + x`), no saca factor común y no sabe que `(1 / x) * x` es 1. `deriva` no sabe derivar `x ^ x`, donde el exponente también depende de `x`, ni `tan`. Y `valor` no puede calcular expresiones con otras letras, como `a * x`. Cada cosa es un ejercicio.
+**Lo que no hace.** `simplifica` no junta términos (`x + x`), no saca factor común y no sabe que `(1 / x) * x` es 1. `deriva` no tiene ninguna regla para `tan`, y con `x ^ x`, donde el exponente también depende de `x`, da un resultado malo sin avisar. Y `valor` no puede calcular expresiones con otras letras, como `a * x`. Cada cosa es un ejercicio.
 ::::
 
 :::{admonition} La misma idea en tres lenguajes
@@ -393,7 +393,7 @@ R trae un derivador simbólico de serie, `D`, que trabaja con el árbol de una e
 ## Conexiones
 
 - **Expresiones** (capítulo 20): `deriva` recibe y construye `Expr` con `:( … )` y `$`, y `simplifica` hace cuentas con `eval`.
-- **Despacho múltiple** (capítulo 18): un método por tipo de nodo, `Number`, `Symbol` y `Expr`, para `deriva`, `simplifica` y `valor`.
+- **Despacho múltiple** (capítulo 18): un método por tipo de nodo, `Number`, `Symbol` y `Expr`, para `deriva` y `valor`; a `simplifica` le bastan dos, uno para `Expr` y otro para todo lo demás.
 - **Funciones y recursión** (capítulo 5): las tres funciones se llaman a sí mismas con las piezas del árbol.
 - **Errores y pruebas** (capítulo 22): `error("no sé derivar …")`, las pruebas escritas primero y la prueba que encontró el fallo del `cos`.
 - **Paquetes y cuadernos** (capítulos 23 y 24): un paquete con su `Project.toml` y sus pruebas, y un cuaderno para el aula.

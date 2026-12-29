@@ -101,7 +101,7 @@ On each pass, `grade` has the value of a different box: 9.0, 6.5, 4.0, 7.5 and 3
 `grade` is a **local** variable of the loop: it is created on each pass and disappears when the `for` ends. If you type `grade` afterward, Julia answers that it doesn't exist.
 
 :::{note} A loop or a mask?
-What you have just done with a `for` can be written with the masks from the previous chapter: `count(grades .>= 5)` and `sum(grades[grades .>= 5])`. In R or in Python people usually prefer the version with a mask, because their loops are slow. In Julia, once the code is inside a function, loops are as fast as operations with the dot: choose whichever is easier to read.
+What you have just done with a `for` can be written with the masks from the previous chapter: `count(grades .>= 5)` and `sum(grades[grades .>= 5])`. In R or in Python people usually prefer the version with a mask, because their loops are slow. In Julia, once the code is inside a function (the next chapter), loops are as fast as operations with the dot: choose whichever is easier to read.
 :::
 
 ### 3 · Going through two vectors at once

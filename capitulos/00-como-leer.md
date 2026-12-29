@@ -33,10 +33,10 @@ Debajo de los programas clave hay un visualizador. Así se usa:
 - En **Memoria** aparece cada variable con la etiqueta de su **tipo**: `Int64`, `Float64`, `String`… Un número suelto es una casilla; un vector, una fila de casillas numeradas **desde 1**. Lo que acaba de cambiar se resalta en vino.
 - Las variables **locales** de un bucle o de una función llevan el borde discontinuo: existen mientras dura el bucle o la llamada, y después desaparecen.
 - Cuando el programa evalúa una condición, la ves en tres tiempos: la expresión, la expresión con los valores de ese momento y el resultado (`true` o `false`).
-- La **tabla de traza** se rellena sola, una fila por vuelta del bucle.
+- La **tabla de traza** se rellena sola, una fila por vuelta del bucle (o una fila por línea, si no hay bucle).
 
 Los programas se ejecutan como en el REPL de Julia, la ventana donde se escribe línea a línea. En la consola del visualizador se ve el valor de cada línea que no es una asignación.
 
 ## La misma idea en tres lenguajes
 
-En algunos capítulos hay un recuadro con el mismo problema resuelto en Julia, en Python y en R. Sirve para ver qué es propio de Julia y qué es común a todos los lenguajes.
+A partir de aquí, cada capítulo tiene un recuadro con el mismo problema resuelto en Julia, en Python y en R. Sirve para ver qué es propio de Julia y qué es común a todos los lenguajes.

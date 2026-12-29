@@ -44,7 +44,7 @@ Y se avanza en cinco pasos: **mirar** los datos (capítulos 2 y 6), escribir **e
 El modelo tiene dos números que no conocemos, β y γ, y los datos son catorce. Si dos números bastan para seguir catorce datos, el modelo ha capturado algo de verdad sobre la gripe. Y donde no los siga, también nos estará diciendo algo: qué le falta.
 :::
 
-La carpeta entera se puede descargar: [gripe.zip](https://julia.antonychanes.com/datos/proyectos/gripe.zip). Para repetir el proyecto basta con abrir Julia en ella y escribir `julia --project=. analisis.jl`.
+La carpeta entera se puede descargar: [gripe.zip](https://julia.antonychanes.com/datos/proyectos/gripe.zip). Para repetir el proyecto, abre un terminal en ella, instala sus paquetes la primera vez con `julia --project=. -e "using Pkg; Pkg.instantiate()"` y escribe `julia --project=. analisis.jl`.
 
 ## Construcción
 
@@ -85,7 +85,7 @@ El archivo del proyecto tiene cuatro columnas: el día, la fecha (del 22 de ener
 El modelo más sencillo de una epidemia reparte a los chicos en tres grupos: **S**, los sanos que se pueden contagiar; **I**, los enfermos, que contagian; y **R**, los recuperados, que ya no se contagian ni contagian. Cada día pasan dos cosas:
 
 - **contagios** = β · S · I / N: cuantos más enfermos y más sanos haya, más encuentros entre ellos, y una parte de esos encuentros contagia. N = 763 es el total de chicos, y β mide lo contagiosa que es la gripe.
-- **curas** = γ · I: cada día se cura una parte fija de los enfermos. Si γ = 0,5, la mitad; un enfermo pasa en cama, de media, 1/γ días.
+- **curas** = γ · I: en cada momento, los enfermos se curan a un ritmo proporcional a cuántos hay. Si γ = 0,5, ese ritmo es la mitad de los enfermos al día; un enfermo pasa en cama, de media, 1/γ días.
 
 Los contagios pasan de S a I, y las curas, de I a R. Es un sistema de tres ecuaciones diferenciales, como el muelle del capítulo 15, y `sir` calcula, para unos valores de S, I y R, cuánto cambia cada uno en un día.
 
@@ -257,11 +257,11 @@ R0 = 1.67 / 0.44
 {"archivo":"datos/trazas/26-proyecto-gripe-5.json","config":{"etiqueta":"pruebas","idea":"Un paso del modelo no crea ni destruye chicos: S + I + R sigue siendo 763. Y sin contagios, los enfermos solo pueden bajar. Las dos pruebas pasan. R0, el número de contagios de cada enfermo al principio, sale casi 3,8.","titulo":"Lo que tiene que pasar"}}
 ```
 
-Las dos pasan. La primera usa `≈` porque las cuentas con decimales pueden dejar una diferencia en la última cifra (capítulo 1). Aquí da exactamente `763.0`, pero una prueba no debe depender de esa suerte. En el proyecto, `test/runtests.jl` reúne ocho, en un `@testset`: además de estas dos, que se leen 14 días, que el primero tiene 3 y el máximo es 298, que el pico del modelo cae el sexto día y que `ajusta` da 1,67 y 0,44.
+Las dos pasan. La primera usa `≈` porque las cuentas con decimales pueden dejar una diferencia en la última cifra (capítulo 1). Aquí da exactamente `763.0`, pero una prueba no debe depender de esa suerte. En el proyecto, `test/runtests.jl` reúne ocho, en un `@testset`. Además de pruebas como estas dos, comprueban, entre otras cosas, que se leen 14 días, que el primero tiene 3 y el máximo es 298, que el pico del modelo cae el sexto día y que `ajusta` da 1,67 y 0,44.
 
 Y ahora podemos contar lo que hemos aprendido de la gripe:
 
-- **γ = 0,44**: cada día se cura el 44 % de los enfermos. Un chico pasa en cama, de media, 1/0,44 ≈ 2,3 días.
+- **γ = 0,44**: los enfermos se curan a un ritmo del 44 % al día (en un día entero se cura un 36 %, más o menos, porque cada vez quedan menos). Un chico pasa en cama, de media, 1/0,44 ≈ 2,3 días.
 - **β = 1,67**: al principio, cuando casi todos están sanos, cada enfermo contagia a 1,67 chicos al día.
 - **R₀ = β/γ ≈ 3,8**: en sus 2,3 días de enfermedad, cada enfermo contagia, al principio, a unos 3,8 chicos. Es el **número básico de reproducción**. Si fuera menor que 1, cada enfermo contagiaría a menos de uno, y el brote no arrancaría.
 
@@ -347,7 +347,7 @@ function ajusta_hilos(datos, βs, γs)
 end
 ```
 
-Con una rejilla de milésimas (226 051 parejas) y `julia -t 2`, en el ordenador de pruebas, `ajusta` tardó entre 0,84 y 0,91 segundos y `ajusta_hilos`, entre 0,61 y 0,68: solo 1,3 o 1,4 veces menos, no el doble. La razón es la del capítulo 19: cada simulación crea muchos vectores pequeños, y los dos hilos tienen que esperar al recolector de basura. Una versión que guarda S e I en dos números en lugar de un vector no crea ninguno: tardó 0,10 segundos con un hilo y 0,06 con dos, de 1,7 a 1,9 veces menos. Primero se arregla la memoria; después se reparte. Las dos dan el mismo mínimo: β = 1,676, γ = 0,444.
+Con una rejilla de dos en dos milésimas (226 051 parejas) y `julia -t 2`, en el ordenador de pruebas, `ajusta` tardó entre 0,84 y 0,91 segundos y `ajusta_hilos`, entre 0,61 y 0,68: solo 1,3 o 1,4 veces menos, no el doble. La razón es la del capítulo 19: cada simulación crea muchos vectores pequeños, y los dos hilos tienen que esperar al recolector de basura. Una versión que guarda S e I en dos números en lugar de un vector no crea ninguno: tardó 0,10 segundos con un hilo y 0,06 con dos, de 1,7 a 1,9 veces menos. Primero se arregla la memoria; después se reparte. Las dos dan el mismo mínimo: β = 1,676, γ = 0,444.
 
 **Que funcione mañana.** El `Project.toml` del proyecto dice qué paquetes usa, con `[compat] Plots = "1.41"` y `julia = "1.13"`, y el `Manifest.toml`, sus versiones exactas. En otro ordenador, `using Pkg; Pkg.activate("."); Pkg.instantiate()` instala justo esas versiones (capítulo 23). Las rutas se escriben con `joinpath(@__DIR__, …)`, desde la carpeta del archivo, para que funcionen se ejecute desde donde se ejecute. Y el cuaderno guarda dentro su propio `Project.toml` y su `Manifest.toml`.
 
@@ -357,7 +357,7 @@ Con una rejilla de milésimas (226 051 parejas) y `julia -t 2`, en el ordenador 
 :::{admonition} La misma idea en tres lenguajes
 :class: seealso
 
-El ajuste de verdad, con una ecuación diferencial resuelta con precisión y Nelder–Mead para buscar el mínimo, comprobado en los tres lenguajes:
+El ajuste de verdad, con una ecuación diferencial resuelta con precisión (tolerancias de 10⁻⁸ en Julia y en Python) y Nelder–Mead para buscar el mínimo, comprobado en los tres lenguajes:
 
 | | Julia | Python | R |
 |---|---|---|---|
@@ -365,7 +365,7 @@ El ajuste de verdad, con una ecuación diferencial resuelta con precisión y Nel
 | Buscar el mínimo | `optimize(err, [1.5, 0.5], NelderMead())` (Optim) | `minimize(err, [1.5, 0.5], method = "Nelder-Mead")` (SciPy) | `optim(c(1.5, 0.5), err)` (Nelder–Mead por defecto) |
 | Resultado | β = 1,6692, γ = 0,4435, error 4 121,9 | β = 1,6692, γ = 0,4434, error 4 121,9 | β = 1,6692, γ = 0,4434, error 4 121,9 |
 
-Los tres coinciden en cuatro cifras. Los números de la sección 4 son algo distintos (error 4 113,5) porque allí el modelo da un solo paso de Runge–Kutta por día. Lo que Julia añade no es otro resultado: es que la simulación escrita a mano, con bucles, ya es rápida (9 211 simulaciones en centésimas de segundo), sin tener que buscar una biblioteca que la haga por nosotros. En Python y en R, un bucle escrito a mano suele ser mucho más lento: el capítulo 19 lo midió con una suma.
+Los tres coinciden en unas cuatro cifras. Los números de la sección 4 son algo distintos (error 4 113,5) porque allí el modelo da un solo paso de Runge–Kutta por día. Lo que Julia añade no es otro resultado: es que la simulación escrita a mano, con bucles, ya es rápida (9 211 simulaciones en centésimas de segundo), sin tener que buscar una biblioteca que la haga por nosotros. En Python y en R, un bucle escrito a mano suele ser mucho más lento: el capítulo 19 lo midió con una suma.
 :::
 
 ## Conexiones
