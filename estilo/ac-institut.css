@@ -70,3 +70,25 @@ html.dark .myst-top-nav-item a[href*="antonychanes"]::before, html.dark .myst-pr
   .myst-home-link > span{ font-size:1rem; }
   .myst-top-nav-bar .myst-theme-button{ margin-left:.35rem; }
 }
+
+/* Tableta: entre móvil y ordenador, el buscador se queda en su lupa. Con el nombre del libro y la vuelta al hub, la barra
+   no cabía y ensanchaba la página entre 521 y 855 px. En los móviles más estrechos, el logo se encoge un poco más (21 px de
+   más a 320). Las mismas reglas que en R, SQL y TypeScript. */
+@media (min-width:640px) and (max-width:1023px){
+  .myst-top-nav-bar .myst-search-bar{ width:2.5rem; flex:none; }
+  .myst-top-nav-bar .myst-search-shortcut{ display:none; }
+}
+@media (max-width:1023px){
+  /* solo se esconde a la vista: es el nombre del botón para los lectores de pantalla */
+  .myst-top-nav-bar .myst-search-text-placeholder{ display:block; position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+}
+/* y de 521 a 579, del hub solo queda el monograma, como en los móviles y como en TypeScript y Git */
+@media (min-width:521px) and (max-width:579px){
+  .myst-top-nav-item a[href*="/antonychanes.com"]{ font-size:0; }
+  .myst-top-nav-item a[href*="/antonychanes.com"]::before{ margin-right:0; }
+}
+@media (max-width:359px){
+  .myst-home-link{ margin-left:.2rem; }
+  .myst-top-nav-bar .myst-home-link-logo img{ height:1.15rem; }
+  .myst-home-link > span{ font-size:.9rem; margin-right:0; }
+}
