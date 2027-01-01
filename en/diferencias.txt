@@ -13,7 +13,6 @@ lab.md | texto | Se dice que el cuaderno de Binder da la bienvenida en español:
 17-type-system.md | texto | Pareja → Duo: Pair ya es un tipo de Julia.
 16-data-and-statistics.md | cifras | «de 0,0005 en 0,0005» → «in steps of 0.0005»: una cifra menos.
 19-performance.md | texto | El texto que copia C es "home" en vez de "hola" (también cuatro letras); strchr busca la "m".
-19-performance.md | texto | El enlace al libro de Rust va a la edición en español, con «(in Spanish)»: aún no está en inglés.
 20-metaprogramming.md | texto | @dime → @tell.
 22-errors-and-testing.md | texto | SinStock → OutOfStock, y la tiza, chalk. NotaFuera → GradeOutOfRange.
 23-environments-and-packages.md | texto | El aviso de R se cita en inglés, como lo da R: «NAs introduced by coercion» (cap. 22) y «The following objects are masked from 'package:stats'».
